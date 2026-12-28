@@ -60,11 +60,14 @@ async function firefox(){
  assert.ok(await ev('[...document.querySelectorAll(".story-card")].every(card=>card.querySelector(".story").href===card.querySelector(".copy-original").href)'));
  assert.ok(await ev('[...document.querySelectorAll(".story-card")].some(card=>{const t=card.querySelector(".copy-translate");return !t.hidden&&new URL(t.href).searchParams.get("sl")==="es"&&new URL(t.href).searchParams.get("u")===card.querySelector(".story").href})'));
  assert.ok(await ev('[...document.querySelectorAll(".story[data-language=en]")].every(s=>s.closest(".story-card").querySelector(".copy-translate").hidden)'));
+ assert.ok(await ev('(()=>{const src={images:["i0.wp.com"],imagePaths:{"i0.wp.com":["/example.org/wp-content/uploads/"]}},a="https://i0.wp.com/";return approvedPhoto(a+"example.org/wp-content/uploads/lily.jpg",src)!==""&&!approvedPhoto(a+"unrelated.org/wp-content/uploads/lily.jpg",src)&&!approvedPhoto(a+"example.org/wp-content/uploads/%2e%2e/page.jpg",src)&&!approvedPhoto(a+"example.org/wp-content/uploads/leaf.svg",src)&&!approvedPhoto("https://127.0.0.1/test.jpg",src)})()'));
  assert.ok(await ev('[...document.querySelectorAll(".story img")].every(i=>new URL(i.src).pathname.startsWith("/assets/backdrops/"))'));
- // The actual compositor moves fractional CSS pixels between sparse native scroll writes.
- await wait(()=>ev('state.laneMotion.some(m=>Math.abs(m.visualOffset||0)>.01 && m.virtual?.layer.style.transform.includes("translate3d"))'),"fractional scrolling");
- const elapsed=await ev('(()=>{const m=state.laneMotion[0],ownRAF=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;try{const measure=(hz)=>{m.position=0;m.scrollAnchor=0;m.track.scrollTop=0;m.hoverScale=1;m.hoverEngaged=false;m.actionHovering=false;m.smoothStep=paceFromSlider(state.speed)*m.laneDrift*viewportAutoPaceScale()+m.speedBias;state.lastFrameTime=1000;for(let i=1;i<=hz;i++)autoScroll(1000+i*1000/hz);return m.position;};const a=measure(30),b=measure(60),c=measure(120);return Math.max(a,b,c)-Math.min(a,b,c);}finally{window.requestAnimationFrame=ownRAF;state.lastFrameTime=performance.now();}})()');assert.ok(elapsed<.03,"dt cadence diverged by "+elapsed);
- // Exercise native pointer routing. Observe then prevent navigation in the test
+ // Production default is the original stable native scroll path.
+ const nativeBefore=await ev('state.laneMotion[0].track.scrollTop');
+ await wait(()=>ev('state.laneMotion[0].track.scrollTop>'+String(nativeBefore+8)),"native scrolling");
+ assert.ok(await ev('[...document.querySelectorAll(".virtual-lane")].every(x=>x.style.transform===""&&getComputedStyle(x).transform==="none"&&getComputedStyle(x).willChange!=="transform")'));
+ assert.ok(await ev('[...state.laneMotion].every(m=>!m.virtual||Math.abs(m.position-m.track.scrollTop)<2)'));
+  // Exercise native pointer routing. Observe then prevent navigation in the test
  // document only: no external publisher, translator or archive is contacted.
  await ev('setPaused(true,{announce:false});window.readerClicks=[];document.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(a){window.readerClicks.push([a.className,e.defaultPrevented]);e.preventDefault()}});true');
  for(const [sel,c,drag] of [["a.story","story",false],["a.copy-archive","copy-archive",false],["a.copy-translate:not([hidden])","copy-translate",false],["a.story","story",true]]){
@@ -88,6 +91,6 @@ async function firefox(){
  await ev('document.querySelector("#statsToggle").click();true');assert.equal(await ev('document.querySelector("#readerStats").hidden'),false);
  await size(390,844);await sleep(180);assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth+1'));assert.ok(await ev('document.querySelector("#feedSetSelect").getBoundingClientRect().width>100'));
  await launched.goto(base+"/#unknown-desk");await wait(()=>showing("world"),"unknown hash fallback");assert.equal(await ev('location.hash'),"#world");assert.ok(!hits.includes("/editions/unknown-desk.json"));
- assert.deepEqual(javascriptErrors,[]);console.log((testFirefox?"Firefox":"Chromium")+" passed: World/desk list, old URLs, languages, card click targets, approved art, 30/60/120Hz motion, races/back, delayed/unavailable, native mouse click/drag, module mount/unmount, hash failure, mobile. Drift "+elapsed.toFixed(5)+"px.");
+ assert.deepEqual(javascriptErrors,[]);console.log((testFirefox?"Firefox":"Chromium")+" passed: World/desk list, old URLs, languages, card click targets, approved art, native scrolling and virtual range, races/back, delayed/unavailable, native mouse click/drag, module mount/unmount, hash failure, mobile.");
  }catch(e){console.error(e.stack);console.error("Browser exceptions:",javascriptErrors);process.exitCode=1;}finally{if(launched)await launched.close();server.closeAllConnections();server.close();}
 })()

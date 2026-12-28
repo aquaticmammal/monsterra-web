@@ -8,6 +8,7 @@ from urllib.parse import urljoin
 from collect import (ROOT,sources,desks,screens,DATA_DESKS,MAIN,DAY,AGGREGATE_CAP,config,make,validate,
     extract,assemble,validate_package,validate_catalog,fetch,collect_feeds,json_bytes,safe,picture_ok,https_host)
 from build import registry,secure_path,header_and_meta,STATIC
+from collect import robots_permission,head_image,assist_article_photos,ARTICLE_METADATA_SOURCES,ARTICLE_HEAD_LIMIT,ROBOTS_LIMIT
 
 NOW=1800000000
 
@@ -84,6 +85,102 @@ class Desk(unittest.TestCase):
         v['feedFormat']='wordpress-json'
         rows=[{'title':{'rendered':'Public essay'},'link':'https://publisher.example.com/a','date_gmt':'2026-01-01T00:00:00','_embedded':{'wp:featuredmedia':[{'source_url':'https://publisher.example.com/p.jpg'}]}}]
         self.assertEqual(next(extract(json_bytes(rows),v))[-1],'https://publisher.example.com/p.jpg')
+    def test_nested_media_and_publisher_cdn_quality(self):
+        v=sources['guardian-world-f0f6ff70']
+        xml=b"""<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Headline</title><link>https://www.theguardian.com/world/test</link><pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>
+        <media:group><media:content url="https://i.guim.co.uk/img/media/test.jpg?width=140&amp;s=small" width="140" />
+        <media:content url="https://i.guim.co.uk/img/media/test.jpg?width=700&amp;s=large" width="700" />
+        <media:content url="https://i.guim.co.uk/img/media/test.jpg?width=1400&amp;s=huge" width="1400" /></media:group>
+        </item></channel></rss>"""
+        row=next(extract(xml,v))
+        self.assertEqual(row[3],'https://i.guim.co.uk/img/media/test.jpg?width=700&s=large')
+        self.assertFalse(picture_ok(row[3],sources['nyt-world-d1ad923e']))
+        self.assertFalse(safe(row[3],v)) # CDN does not broaden article links
+    def test_literal_image_type_and_preserve_legacy(self):
+        v=sources['undark-f5e6bb8e']
+        xml=b"""<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Science</title><link>https://undark.org/story/</link><pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>
+        <media:content type="image" medium="image" url="https://undark.org/wp-content/uploads/test.jpg" />
+        </item></channel></rss>"""
+        self.assertEqual(next(extract(xml,v))[3],'https://undark.org/wp-content/uploads/test.jpg')
+        v=sources['middle-east-eye-48194092']
+        xml=b"""<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Headline</title><link>https://www.middleeasteye.net/news/test</link><pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>
+        <media:content url="https://www.middleeasteye.net/old.jpg" type="image/jpeg" />
+        <media:group><media:content url="https://www.middleeasteye.net/new.jpg" type="image/jpeg" width="720"/></media:group></item></channel></rss>"""
+        self.assertEqual(next(extract(xml,v))[3],'https://www.middleeasteye.net/old.jpg')
+    def test_shared_cdn_tenant_and_tracking(self):
+        trnn=sources['the-real-news-network-ca012ec3'];tech=sources['techdirt-d6aef8b9']
+        good='https://i0.wp.com/therealnews.com/wp-content/uploads/test.jpg'
+        self.assertTrue(picture_ok(good,trnn));self.assertFalse(picture_ok(good,tech))
+        self.assertFalse(picture_ok('https://i0.wp.com/unrelated.example.com/test.jpg',trnn))
+        self.assertFalse(picture_ok('https://i0.wp.com/therealnews.com/wp-content/uploads/../tracking.gif',trnn))
+        self.assertFalse(picture_ok('https://i0.wp.com/therealnews.com/wp-content/uploads/test.m3u8',trnn))
+        ghost=sources['404-media-be6d5392']
+        self.assertTrue(picture_ok('https://storage.ghost.io/c/0f/76/0f76b548-bc58-4f25-abc3-3f5ebca07da4/content/images/test.jpg',ghost))
+        self.assertFalse(picture_ok('https://storage.ghost.io/c/6f/ad/6fad5a21-601b-4ea2-b70d-6b3c28cd62be/content/images/test.jpg',ghost))
+        friend=sources['motherhood-and-marxism-2615ce7d']
+        self.assertTrue(picture_ok('https://substackcdn.com/image/fetch/f_auto/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Ftest.png',friend))
+        self.assertFalse(picture_ok('https://substackcdn.com/image/fetch/f_auto/https%3A%2F%2Funrelated.example.com%2Ftest.png',friend))
+        npr=sources['npr-us-news-a5a20d82']
+        self.assertFalse(picture_ok('https://npr.brightspotcdn.com/dims3/?url=https%3A%2F%2Funrelated.example.com%2Ftest.png',npr))
+        self.assertEqual(registry()['404-media-be6d5392']['imagePaths'],ghost['photoPaths'])
+    def test_encoded_html_and_no_video(self):
+        v=sources['techdirt-d6aef8b9']
+        xml=b"""<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Headline</title><link>https://www.techdirt.com/story/</link><pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>
+        <description><![CDATA[<img src="https://i0.wp.com/unrelated.example.com/test.jpg"><img data-src="https://i0.wp.com/www.techdirt.com/wp-content/uploads/test.jpg" width="700">]]></description>
+        </item></channel></rss>"""
+        self.assertEqual(next(extract(xml,v))[3],'https://i0.wp.com/www.techdirt.com/wp-content/uploads/test.jpg')
+        v=sources['nbc-news-48c777cc']
+        xml=b"""<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Headline</title><link>https://www.nbcnews.com/story/</link><pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>
+        <media:content url="https://media-cldnry.s-nbcnews.com/test.gif" medium="video" />
+        </item></channel></rss>"""
+        self.assertFalse(next(extract(xml,v))[3])
+    def test_robots_head_only_conservative(self):
+        u='https://www.aljazeera.com/news/public'
+        v=sources['al-jazeera-fcfd0998']
+        self.assertTrue(robots_permission(b"User-agent: *\nAllow: /",u)[0])
+        self.assertFalse(robots_permission(b"User-agent: *\nDisallow: /news/*",u)[0])
+        self.assertFalse(robots_permission(b"User-agent: *\nCrawl-delay: 10",u)[0])
+        self.assertFalse(robots_permission(b"publisher error page",u)[0])
+        good=b'<head><meta property="og:image" content="https://www.aljazeera.com/wp-content/uploads/photo.jpg"></head>'
+        self.assertEqual(head_image(good,u,v),'https://www.aljazeera.com/wp-content/uploads/photo.jpg')
+        self.assertFalse(head_image(b'<head></head><body><meta property="og:image" content="https://www.aljazeera.com/wrong.jpg"></body>',u,v))
+        self.assertFalse(head_image(b'<head><meta property="og:image" content="https://other.example.com/wrong.jpg"></head>',u,v))
+        self.assertFalse(head_image(b'<head><meta property="og:image" content="https://www.aljazeera.com/og-default.jpg"></head>',u,v))
+        self.assertTrue(picture_ok('https://static.dw.com/image/test.jpg',sources['dw-6ba6f022']))
+        self.assertFalse(picture_ok('https://static.dw.com/other/test.jpg',sources['dw-6ba6f022']))
+    def test_bounded_article_enrichment_and_matching_retention(self):
+        sid='al-jazeera-fcfd0998';v=sources[sid]
+        rows=[['Title',v['site']+'news/test-'+str(i),NOW-i,''] for i in range(4)]
+        # Prior accepted image matches exact source ID and story URL, nothing else.
+        old='https://www.aljazeera.com/wp-content/uploads/old-photo.jpg'
+        prior={'main':{'stories':{'a':[sid,rows[0][0],rows[0][1],NOW,old],
+            'b':['inside-climate-news-24314789',rows[3][0],rows[3][1],NOW,'https://insideclimatenews.org/wp-content/uploads/other.jpg']}}}
+        calls=[]
+        def fake(url,cap,head):
+            calls.append((url,cap,head))
+            if not head:return 200,b'User-agent: *\nAllow: /',True
+            suffix=url.rsplit('-',1)[1]
+            return 200,('<head><meta property="og:image" content="https://www.aljazeera.com/wp-content/uploads/test-'+suffix+'.jpg"></head>').encode(),True
+        with patch('collect.metadata_prefix',side_effect=fake),patch('collect.time.sleep'):
+            stats=assist_article_photos({sid:rows},prior,NOW)
+        self.assertEqual(stats['robots_checks'],1);self.assertEqual(stats['article_requests'],2);self.assertEqual(stats['accepted'],2)
+        self.assertEqual(len(calls),3)
+        self.assertEqual(calls[0][1:],(ROBOTS_LIMIT,False))
+        self.assertTrue(all(c[1:]==(ARTICLE_HEAD_LIMIT,True) for c in calls[1:]))
+        self.assertEqual(rows[0][3],old);self.assertTrue(rows[1][3] and rows[2][3]);self.assertFalse(rows[3][3])
+        # A source with a native feed photo does not trigger article lookup.
+        with patch('collect.metadata_prefix') as req:
+            assist_article_photos({sid:rows},prior,NOW)
+            req.assert_not_called()
+    def test_article_metadata_blocked_policy(self):
+        sid='dw-6ba6f022';v=sources[sid]
+        rows=[['Title',v['site']+'test-'+str(i),NOW-i,''] for i in range(3)]
+        with patch('collect.metadata_prefix',return_value=(403,b'',False)) as request:
+            stats=assist_article_photos({sid:rows},{},NOW)
+        self.assertEqual(stats['article_requests'],0)
+        self.assertEqual(request.call_count,1)
+        self.assertFalse(any(r[3] for r in rows))
+        self.assertEqual(len(ARTICLE_METADATA_SOURCES),3)
     def test_network_pin_and_no_private_or_uncatalogued_fetch(self):
         with patch('collect.socket.getaddrinfo',return_value=[(None,None,None,None,('127.0.0.1',443))]),patch('collect.subprocess.run') as run:
             with self.assertRaises(ValueError):fetch('https://publisher.example.com/feed')

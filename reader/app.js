@@ -80,17 +80,6 @@ const LANE_SPEED_RESET_EPSILON = 0.002;
 const LANE_SPEED_PERSIST_DELAY_MS = 320;
 const WHEEL_BIAS_SCALE = 0.00075;
 const KEY_BIAS_STEP = 0.16;
-const DRAG_THRESHOLD_PX = 7;
-const THROW_PERSIST_SCALE = 0.72;
-const THROW_MIN_BIAS = 0.045;
-const THROW_IDLE_GRACE_MS = 110;
-const THROW_IDLE_FADE_MS = 260;
-const HOVER_DWELL_MS = 380;
-const HOVER_RELEASE_GRACE_MS = 260;
-const HOVER_LANE_SCALE = 0.78;
-const HOVER_ACTION_SCALE = 0.06;
-const AUTO_SCROLL_ANCHOR_PX = 96;
-const MAX_MOTION_FRAME_SCALE = 3;
 const FAST_SCROLL_THRESHOLD = 5.2;
 const FRAME_TARGET_MS = 16.67;
 const FRAME_SMOOTHING_ALPHA = 0.08;
@@ -744,61 +733,15 @@ function updateLaneMetrics(index) {
 }
 
 function laneViewportPosition(motion, track) {
-  return Number.isFinite(motion?.position) ? motion.position : track?.scrollTop || 0;
+  return track?.scrollTop || 0;
 }
 
-function setVirtualLayerOffset(motion, offset = 0) {
-  const layer = motion?.virtual?.layer;
-  if (!layer) return;
-
-  const nextOffset = Math.abs(offset) < 0.001 ? 0 : offset;
-  if (Math.abs((motion.visualOffset || 0) - nextOffset) < 0.001) return;
-  motion.visualOffset = nextOffset;
-  layer.style.transform = nextOffset
-    ? `translate3d(0, ${nextOffset.toFixed(3)}px, 0)`
-    : "translate3d(0, 0, 0)";
-}
-
-function syncLaneToNativePosition(index) {
-  const motion = state.laneMotion[index];
-  const track = motion?.track;
-  if (!motion || !track) return;
-
-  const bottom = motion.scrollBottom || updateLaneMetrics(index);
-  const position = Math.max(0, Math.min(bottom, laneViewportPosition(motion, track)));
-  motion.lastProgrammaticScrollTime = performance.now();
-  motion.programmaticScrollTop = position;
-  track.scrollTop = position;
+function applyAutonomousLanePosition(index, now = performance.now()) {
+  const motion = state.laneMotion[index], track = motion?.track;
+  if (!track || !motion) return;
+  motion.lastProgrammaticScrollTime = now;
+  track.scrollTop = Math.max(0, Math.min(motion.scrollBottom, motion.position));
   motion.position = track.scrollTop;
-  motion.scrollAnchor = track.scrollTop;
-  setVirtualLayerOffset(motion, 0);
-}
-
-function applyAutonomousLanePosition(index, now = performance.now(), { force = false } = {}) {
-  const motion = state.laneMotion[index];
-  const track = motion?.track;
-  if (!motion || !track || !motion.virtual) return;
-
-  const bottom = motion.scrollBottom || updateLaneMetrics(index);
-  const position = Math.max(0, Math.min(bottom, laneViewportPosition(motion, track)));
-  let anchor = Number.isFinite(motion.scrollAnchor) ? motion.scrollAnchor : track.scrollTop;
-  const nativePositionChanged = Math.abs(track.scrollTop - anchor) > 1;
-  const crossedAnchor = position < anchor || position >= anchor + AUTO_SCROLL_ANCHOR_PX;
-
-  if (force || nativePositionChanged || crossedAnchor || anchor > bottom) {
-    const nextAnchor = Math.max(
-      0,
-      Math.min(bottom, Math.floor(position / AUTO_SCROLL_ANCHOR_PX) * AUTO_SCROLL_ANCHOR_PX)
-    );
-    motion.lastProgrammaticScrollTime = now;
-    motion.programmaticScrollTop = nextAnchor;
-    track.scrollTop = nextAnchor;
-    anchor = track.scrollTop;
-    motion.scrollAnchor = anchor;
-  }
-
-  motion.position = position;
-  setVirtualLayerOffset(motion, anchor - position);
 }
 
 function isStoryOpened(url) {
@@ -852,30 +795,20 @@ function renderLanes(feedSet) {
   state.laneMotion = feedSet.feeds.map((feed, index) => ({
     track: null,
     isStatic: Boolean(feed.moduleId),
+    velocity: 0,
     speedBias: getStoredLaneSpeedBias(feedSet.id, feed.lane),
     laneDrift: laneDriftFor(feedSet.id, feed.lane, index),
     smoothStep: 0,
     position: 0,
-    scrollAnchor: 0,
-    visualOffset: 0,
     scrollBottom: 0,
     lastMetricTime: 0,
     lastProgrammaticScrollTime: 0,
-    programmaticScrollTop: null,
     dragging: false,
     dragged: false,
     lastY: 0,
     lastTime: 0,
     lastDY: 0,
-    dragDistance: 0,
-    throwVelocity: 0,
     pointerInside: false,
-    hoverEngaged: false,
-    hoverScale: 1,
-    hoverEnterTimer: 0,
-    hoverLeaveTimer: 0,
-    actionPointerInside: false,
-    actionFocusInside: false,
     actionHovering: false
   }));
 
@@ -1266,10 +1199,9 @@ function renderVirtualLane(index, { force = false } = {}) {
   const track = motion?.track;
   if (!motion || !virtual || !track) return;
 
-  const viewportPosition = laneViewportPosition(motion, track);
   const viewport = Math.max(1, track.clientHeight);
-  const startPosition = Math.max(0, viewportPosition - viewport * virtualOverscanBefore());
-  const endPosition = Math.min(virtual.totalHeight, viewportPosition + viewport * (1 + virtualOverscanAfter()));
+  const startPosition = Math.max(0, track.scrollTop - viewport * virtualOverscanBefore());
+  const endPosition = Math.min(virtual.totalHeight, track.scrollTop + viewport * (1 + virtualOverscanAfter()));
   const start = Math.max(0, firstVirtualIndexAt(virtual.items, startPosition));
   let end = start;
 
@@ -1278,7 +1210,7 @@ function renderVirtualLane(index, { force = false } = {}) {
   }
 
   if (!force && start === virtual.start && end === virtual.end) {
-    virtual.lastRenderPosition = viewportPosition;
+    virtual.lastRenderPosition = track.scrollTop;
     virtual.lastRenderTime = performance.now();
     state.virtualRenderMs[index] = 0;
     return;
@@ -1299,7 +1231,7 @@ function renderVirtualLane(index, { force = false } = {}) {
   virtual.layer.replaceChildren(fragment);
   virtual.start = start;
   virtual.end = end;
-  virtual.lastRenderPosition = viewportPosition;
+  virtual.lastRenderPosition = track.scrollTop;
   virtual.lastRenderTime = performance.now();
   state.virtualRenderMs[index] = virtual.lastRenderTime - renderStart;
   state.virtualRenderSamples.push(state.virtualRenderMs[index]);
@@ -1338,7 +1270,7 @@ function maybeRenderVirtualLane(index, now, { force = false } = {}) {
   }
 
   const lastPosition = Number.isFinite(virtual.lastRenderPosition) ? virtual.lastRenderPosition : -Infinity;
-  const movedEnough = Math.abs(laneViewportPosition(motion, track) - lastPosition) >= virtualRenderDistance();
+  const movedEnough = Math.abs(track.scrollTop - lastPosition) >= virtualRenderDistance();
 
   if (movedEnough) {
     scheduleVirtualLaneRender(index);
@@ -1359,15 +1291,12 @@ function renderLane(laneElement, feed, feedResult, options = {}) {
 
   const track = laneElement.querySelector(".feed-track");
   const motion = state.laneMotion[Number(laneElement.dataset.feedIndex)];
-  const previousScrollTop = preserveScroll ? laneViewportPosition(motion, track) : 0;
+  const previousScrollTop = preserveScroll ? track.scrollTop : 0;
   track.replaceChildren();
   track.scrollTop = previousScrollTop;
   if (motion) {
     motion.position = previousScrollTop;
-    motion.scrollAnchor = previousScrollTop;
-    motion.visualOffset = 0;
-    motion.programmaticScrollTop = null;
-    motion.throwVelocity = 0;
+    motion.velocity = 0;
     motion.smoothStep = 0;
     motion.scrollBottom = 0;
     motion.lastMetricTime = 0;
@@ -1398,7 +1327,6 @@ function renderLane(laneElement, feed, feedResult, options = {}) {
     if (preserveScroll && bottom > 0) {
       motion.position = Math.min(bottom, Math.max(0, previousScrollTop));
       track.scrollTop = motion.position;
-      motion.scrollAnchor = track.scrollTop;
     }
     renderVirtualLane(Number(laneElement.dataset.feedIndex), { force: true });
   }
@@ -1447,7 +1375,7 @@ function primeLaneMotion(laneElement) {
     if (state.paused || bottom <= 0) return;
 
     motion.position = Math.min(bottom, Math.max(track.scrollTop, 0) + paceFromSlider(state.speed) * motion.laneDrift);
-    applyAutonomousLanePosition(index, performance.now(), { force: true });
+    track.scrollTop = motion.position;
     maybeRenderVirtualLane(index, performance.now(), { force: true });
   });
 }
@@ -1724,14 +1652,13 @@ function whisperFriendlySummary(value = "") {
 }
 
 function autoScroll(now = performance.now()) {
-  const elapsed = state.lastFrameTime ? Math.max(1, Math.min(50, now - state.lastFrameTime)) : FRAME_TARGET_MS;
+  const elapsed = state.lastFrameTime ? Math.max(1, Math.min(80, now - state.lastFrameTime)) : FRAME_TARGET_MS;
   state.smoothedFrameMs += (elapsed - state.smoothedFrameMs) * FRAME_SMOOTHING_ALPHA;
-  const frameScale = Math.min(MAX_MOTION_FRAME_SCALE, elapsed / FRAME_TARGET_MS);
+  const frameScale = Math.max(0.9, Math.min(1.06, state.smoothedFrameMs / FRAME_TARGET_MS));
   state.lastFrameTime = now;
   recordFrameSample(now, state.smoothedFrameMs);
 
   if (document.hidden) {
-    state.lastFrameTime = now;
     requestAnimationFrame(autoScroll);
     return;
   }
@@ -1748,18 +1675,13 @@ function autoScroll(now = performance.now()) {
       const bottom = motion.scrollBottom || updateLaneMetrics(index);
       if (bottom <= 0) return;
 
-      const hoverTarget = motion.actionHovering
-        ? HOVER_ACTION_SCALE
-        : motion.hoverEngaged
-          ? HOVER_LANE_SCALE
-          : 1;
-      const hoverEaseBase = motion.actionHovering ? 0.24 : hoverTarget < motion.hoverScale ? 0.16 : 0.2;
-      const hoverEase = 1 - Math.pow(1 - hoverEaseBase, frameScale);
-      motion.hoverScale += (hoverTarget - motion.hoverScale) * hoverEase;
-      const autoPace = paceFromSlider(state.speed) * motion.laneDrift * viewportAutoPaceScale();
-      const targetStep = clampScrollStep((autoPace + motion.speedBias) * motion.hoverScale);
-      const easingBase = Math.abs(targetStep) > 4 ? 0.085 : 0.12;
-      const easing = 1 - Math.pow(1 - easingBase, frameScale);
+      const hoverBias = motion.actionHovering ? 0.16 : motion.pointerInside ? 0.58 : 1;
+      const focusBias = index === state.activeLaneIndex ? 0.82 : 1;
+      const autoPace = paceFromSlider(state.speed) * motion.laneDrift * focusBias * viewportAutoPaceScale();
+      const persistentStep = (autoPace + motion.speedBias) * hoverBias;
+      const releaseStep = motion.velocity * (motion.actionHovering ? 0.24 : 1);
+      const targetStep = clampScrollStep(persistentStep + releaseStep);
+      const easing = Math.abs(targetStep) > 4 ? 0.085 : 0.12;
       motion.smoothStep += (targetStep - motion.smoothStep) * easing;
 
       const step = motion.smoothStep * frameScale;
@@ -1774,10 +1696,13 @@ function autoScroll(now = performance.now()) {
         motion.position = next;
       }
 
-      applyAutonomousLanePosition(index, now);
+      motion.lastProgrammaticScrollTime = now;
+      track.scrollTop = motion.position;
       maybeRenderVirtualLane(index, now);
-      fastScrolling = fastScrolling || Math.abs(motion.smoothStep) >= FAST_SCROLL_THRESHOLD;
-      if (Math.abs(motion.smoothStep) < 0.003) motion.smoothStep = 0;
+      fastScrolling = fastScrolling || Math.abs(step) >= FAST_SCROLL_THRESHOLD;
+      motion.velocity *= 0.992;
+      if (Math.abs(motion.velocity) < 0.003) motion.velocity = 0;
+      if (Math.abs(motion.smoothStep) < 0.003 && !motion.velocity) motion.smoothStep = 0;
     });
 
     if (fastScrolling !== state.isFastScrolling) {
@@ -1911,40 +1836,17 @@ function setupLaneInteraction() {
     const motion = state.laneMotion[index];
     if (!track || !motion) return;
 
-    function syncActionHover() {
-      motion.actionHovering = motion.actionPointerInside || motion.actionFocusInside;
-      lane.classList.toggle("is-action-hover-lane", motion.actionHovering);
-    }
-
-    function engageHoverAfterDwell() {
-      window.clearTimeout(motion.hoverEnterTimer);
-      motion.hoverEnterTimer = window.setTimeout(() => {
-        if (!motion.pointerInside || motion.dragging) return;
-        motion.hoverEngaged = true;
-        lane.classList.add("is-hover-dwell-lane");
-      }, HOVER_DWELL_MS);
-    }
-
     lane.addEventListener("pointerenter", (event) => {
       setActiveLane(index);
       if (event.pointerType === "touch") return;
-      window.clearTimeout(motion.hoverLeaveTimer);
       motion.pointerInside = true;
       lane.classList.add("is-pointer-lane");
-      if (!motion.hoverEngaged) engageHoverAfterDwell();
     });
     lane.addEventListener("pointerleave", (event) => {
       if (event.pointerType === "touch") return;
       motion.pointerInside = false;
-      motion.actionPointerInside = false;
-      syncActionHover();
-      window.clearTimeout(motion.hoverEnterTimer);
-      window.clearTimeout(motion.hoverLeaveTimer);
-      lane.classList.remove("is-pointer-lane");
-      motion.hoverLeaveTimer = window.setTimeout(() => {
-        motion.hoverEngaged = false;
-        lane.classList.remove("is-hover-dwell-lane");
-      }, HOVER_RELEASE_GRACE_MS);
+      motion.actionHovering = false;
+      lane.classList.remove("is-pointer-lane", "is-action-hover-lane");
     });
     lane.addEventListener("focusin", () => setActiveLane(index));
 
@@ -1957,16 +1859,8 @@ function setupLaneInteraction() {
 
     track.addEventListener("scroll", () => {
       const now = performance.now();
-      if (motion.dragging) return;
-      if (Number.isFinite(motion.programmaticScrollTop)) {
-        const reachedProgrammaticTarget = Math.abs(track.scrollTop - motion.programmaticScrollTop) < 1;
-        motion.programmaticScrollTop = null;
-        if (reachedProgrammaticTarget) return;
-      }
-      if (now - motion.lastProgrammaticScrollTime < 32) return;
       motion.position = track.scrollTop;
-      motion.scrollAnchor = track.scrollTop;
-      setVirtualLayerOffset(motion, 0);
+      if (motion.dragging || now - motion.lastProgrammaticScrollTime < 80) return;
       maybeRenderVirtualLane(index, now);
     }, { passive: true });
 
@@ -1979,44 +1873,31 @@ function setupLaneInteraction() {
     track.addEventListener("pointerover", (event) => {
       if (event.pointerType === "touch") return;
       if (!event.target.closest(".story-actions, .story-footer")) return;
-      motion.actionPointerInside = true;
-      syncActionHover();
+      motion.actionHovering = true;
+      lane.classList.add("is-action-hover-lane");
     });
 
     track.addEventListener("pointerout", (event) => {
       if (event.pointerType === "touch") return;
+      if (!motion.actionHovering) return;
       if (event.relatedTarget instanceof Element && event.relatedTarget.closest(".story-actions, .story-footer")) return;
-      motion.actionPointerInside = false;
-      syncActionHover();
-    });
-
-    track.addEventListener("focusin", (event) => {
-      if (!event.target.closest(".story-actions a")) return;
-      motion.actionFocusInside = true;
-      syncActionHover();
-    });
-
-    track.addEventListener("focusout", (event) => {
-      if (event.relatedTarget instanceof Element && event.relatedTarget.closest(".story-actions a")) return;
-      motion.actionFocusInside = false;
-      syncActionHover();
+      motion.actionHovering = false;
+      lane.classList.remove("is-action-hover-lane");
     });
 
     track.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       if (event.pointerType === "touch") return;
       setActiveLane(index);
-      if (event.target.closest(".story-actions a")) return;
-      syncLaneToNativePosition(index);
       motion.dragging = true;
       motion.dragged = false;
       motion.lastY = event.clientY;
       motion.lastTime = performance.now();
       motion.lastDY = 0;
-      motion.dragDistance = 0;
-      motion.throwVelocity = 0;
+      motion.velocity = 0;
       motion.smoothStep = 0;
       track.classList.add("is-dragging");
+      // Keep the release on the pressed link until a real scroll starts.
       motion.pressId=event.pointerId;
       motion.pressTarget=event.target.closest("a[href],button") || track;
       motion.pressTarget.setPointerCapture(event.pointerId);
@@ -2024,27 +1905,22 @@ function setupLaneInteraction() {
 
     track.addEventListener("pointermove", (event) => {
       if (!motion.dragging || event.pointerId !== motion.pressId) return;
-      if (!motion.dragged && Math.abs(event.clientY - motion.lastY) < DRAG_THRESHOLD_PX) return;
+
       const now = performance.now();
       const dy = event.clientY - motion.lastY;
+      if (!motion.dragged) {
+        if (Math.abs(dy) < 5) return;
+        motion.dragged=true;
+        track.setPointerCapture(event.pointerId);
+        clearLaneSpeedBias(index, { announce: true });
+      }
       const dt = Math.max(8, now - motion.lastTime);
       const dragStep = dy * 1.08;
 
       track.scrollTop -= dragStep;
-      motion.programmaticScrollTop = null;
       motion.position = track.scrollTop;
-      motion.scrollAnchor = track.scrollTop;
-      setVirtualLayerOffset(motion, 0);
       renderVirtualLane(index);
-      motion.dragDistance += Math.abs(dy);
-      if (motion.dragDistance >= DRAG_THRESHOLD_PX && !motion.dragged) {
-        motion.dragged = true;
-        track.setPointerCapture(event.pointerId);
-        clearLaneSpeedBias(index);
-      }
-      const instantVelocity = clampVelocity((-dragStep / dt) * FRAME_TARGET_MS);
-      const sampleWeight = motion.throwVelocity ? 0.34 : 0.62;
-      motion.throwVelocity += (instantVelocity - motion.throwVelocity) * sampleWeight;
+      motion.velocity = clampVelocity((-dragStep / dt) * 18.5);
       motion.lastDY = dragStep;
       motion.lastY = event.clientY;
       motion.lastTime = now;
@@ -2052,27 +1928,18 @@ function setupLaneInteraction() {
 
     function releasePointer(event) {
       if (!motion.dragging || event.pointerId !== motion.pressId) return;
-      motion.pressId = null;
-      motion.pressTarget = null;
+      motion.pressTarget=null;
+      motion.pressId=null;
       motion.dragging = false;
       motion.position = track.scrollTop;
       if (motion.dragged) {
-        const idleTime = Math.max(0, performance.now() - motion.lastTime);
-        const idleScale = idleTime <= THROW_IDLE_GRACE_MS
-          ? 1
-          : Math.max(0, 1 - ((idleTime - THROW_IDLE_GRACE_MS) / THROW_IDLE_FADE_MS));
-        const rawThrow = clampVelocity(motion.throwVelocity * THROW_PERSIST_SCALE * idleScale);
-        const basePace = paceFromSlider(state.speed) * motion.laneDrift * viewportAutoPaceScale();
-        const throwBias = Math.abs(rawThrow) >= THROW_MIN_BIAS ? rawThrow - basePace : 0;
-        setLaneSpeedBias(index, throwBias, { announce: true, immediate: true });
-        motion.smoothStep = clampScrollStep(rawThrow || basePace);
+        motion.velocity = clampVelocity(motion.velocity * 1.42);
+        motion.smoothStep = clampScrollStep((motion.smoothStep * 0.28) + (motion.velocity * 0.86));
       }
-      motion.throwVelocity = 0;
       track.classList.remove("is-dragging");
       if (track.hasPointerCapture(event.pointerId)) {
         track.releasePointerCapture(event.pointerId);
       }
-      if (motion.pointerInside && !motion.hoverEngaged) engageHoverAfterDwell();
     }
 
     track.addEventListener("pointerup", releasePointer);

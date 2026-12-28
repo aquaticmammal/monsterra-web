@@ -31,7 +31,7 @@ def secure_path(path):
 
 def registry():
     return {sid:dict(name=v['name'],site=v['site'],hosts=publisher_hosts(v),images=photo_hosts(v),
-        language=v.get('language','en'),family=v.get('family',''),enabled=v['enabled']) for sid,v in sources.items()}
+        language=v.get('language','en'),family=v.get('family',''),enabled=v['enabled'],imagePaths=v.get('photoPaths',{})) for sid,v in sources.items()}
 
 def header_and_meta(s):
     # Pages restricts every header line to 2,000 characters. The header allows

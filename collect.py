@@ -9,6 +9,11 @@ import concurrent.futures as futures
 import hashlib
 import html
 import ipaddress
+import http.client
+import ssl
+from urllib.robotparser import RobotFileParser
+import math
+from html.parser import HTMLParser
 import json
 import re
 import socket
@@ -20,7 +25,7 @@ from collections import defaultdict, deque
 from datetime import datetime,timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from urllib.parse import urlsplit,urljoin
+from urllib.parse import urlsplit,urljoin,unquote,parse_qs
 
 ROOT=Path(__file__).resolve().parent
 config=json.loads((ROOT/'sources.json').read_text('utf8'))
@@ -76,12 +81,36 @@ def publisher_hosts(v):
 def safe(link,v):
     return https_host(link) in publisher_hosts(v)
 
-def photo_hosts(v):
+
+def legacy_photo_hosts(v):
     return sorted(set(publisher_hosts(v))|{h for h in EXTRA_PHOTOS.get(v['name'],[]) if public_host(h)})
 
+def photo_hosts(v):
+    return sorted(set(legacy_photo_hosts(v))|{h for h in v.get('photoHosts',[]) if public_host(h)})
+
 def picture_ok(link,v):
-    return bool(https_host(link,1500) in photo_hosts(v) and
-        not re.search(r'/pixel|gravatar|\.svg|\.mp[34]|\.pdf|tracking',link,re.I))
+    host=https_host(link,1500)
+    if host not in photo_hosts(v) or not isinstance(link,str) or re.search(r'/pixel|gravatar|\.svg|\.mp[34]|\.m3u8|\.mpd|\.pdf|tracking',link,re.I):return False
+    parsed=urlsplit(link)
+    path=unquote(parsed.path)
+    prefixes=v.get('photoPaths',{}).get(host)
+    if prefixes and not any(path.startswith(p) for p in prefixes):return False
+    if '..' in path.split('/') or '\\' in path:return False
+    # These shared image-transformation services must not point to arbitrary
+    # external fetches. Their verified source-specific paths remain constrained.
+    if host=='substackcdn.com':
+        if '/https://' not in path:return False
+        target='https://'+path.split('/https://',1)[1]
+        origin=https_host(target)
+        if origin not in ('substack-post-media.s3.amazonaws.com','substack-video.s3.amazonaws.com'):return False
+        if not any(urlsplit(target).path.startswith(p) for p in ('/public/images/','/video_upload/post/')):return False
+    if host=='npr.brightspotcdn.com':
+        query=parse_qs(parsed.query)
+        if 'url' in query:
+            if len(query['url'])!=1:return False
+            target=query['url'][0]
+            if https_host(target)!='npr-production-npr.s3.us-east-1.amazonaws.com' or not urlsplit(target).path.startswith('/brightspot/'):return False
+    return True
 
 def desk_sources(s):
     if s['kind']=='aggregate':
@@ -106,6 +135,12 @@ def validate_catalog():
         require(ID_RE.fullmatch(sid) and isinstance(v['name'],str) and 1<=len(v['name'])<=120,'bad source')
         require(isinstance(v['enabled'],bool),'source enabled')
         require(re.fullmatch(r'[a-z]{2}(?:-[a-zA-Z]{2})?',v.get('language','en')),'source language')
+
+        ph=v.get('photoHosts',[])
+        pp=v.get('photoPaths',{})
+        require(isinstance(ph,list) and len(ph)<=24 and len(ph)==len(set(ph)) and all(public_host(h) for h in ph),'invalid source photo hosts')
+        require(isinstance(pp,dict) and all(h in ph and isinstance(prefixes,list) and bool(prefixes) and all(isinstance(p,str) and p.startswith('/') and not p.startswith('//') and len(p)<=200 and not re.search(r'[\x00-\x20\\]',p) for p in prefixes) for h,prefixes in pp.items()),'invalid photo path policy')
+        require(v.get('articleImageFallback',False) is (sid in ARTICLE_METADATA_SOURCES),'unexpected article metadata source')
         if v['enabled']:
             require(https_host(v['site']) and https_host(v['url']) and not urlsplit(v['url']).fragment,'unsafe configured source')
             require(v.get('feedFormat','') in SUPPORTED_FORMATS,'unknown enabled feed format')
@@ -137,20 +172,85 @@ def fetch(url,timeout=16,allowed_endpoints=None):
     require(code==b'200' and 0<len(data)<=MAX_RAW,'not a bounded 200 response')
     return data
 
-def picture(i,v):
+
+def media_candidates(item):
+    """Read image references from nested Media RSS, enclosure and encoded HTML.
+    No link or media requests, no arbitrary attribute harvesting, and no video.
+    Dimensions, where supplied, prefer a usable card-sized photo over a tiny
+    thumbnail or multi-megabyte original.
+    """
+    found=[]
+    def dimension(v):
+        try:return int(str(v or '').rstrip('px'))
+        except (TypeError,ValueError):return 0
+    def add(url,width=0,height=0,priority=2):
+        if not isinstance(url,str) or not url.strip() or len(url)>1800:return
+        w,h=dimension(width),dimension(height)
+        if (w and w<80) or (h and h<60):return
+        found.append((url,w,h,priority))
+    class HTMLImages(HTMLParser):
+        def handle_starttag(self,tag,attrs):
+            if tag.lower()!='img':return
+            a=dict(attrs)
+            for k in ('data-src','data-original','src'):
+                if a.get(k):add(a[k],a.get('width'),a.get('height'),3)
+            # Only conventional width descriptors. If an URL has commas,
+            # retain the literal URL when followed by a width descriptor.
+            for match in re.finditer(r'(https://[^\s]+)\s+(\d+)w(?:\s*,|\s*$)',a.get('srcset','') or ''):
+                add(match[1].rstrip(','),int(match[2]),0,3)
+    for x in item.iter():
+        tag=x.tag.split('}')[-1].lower() if isinstance(x.tag,str) else ''
+        if tag in ('content','thumbnail','enclosure','image','img'):
+            mime=(x.get('type') or '').lower()
+            medium=(x.get('medium') or '').lower()
+            url=x.get('url') or x.get('src') or x.get('data-src')
+            if tag=='image' and not url:url=x.findtext('url') or x.text
+            if tag=='img':
+                add(url,x.get('width'),x.get('height'),3)
+            elif medium not in ('','image') or mime and not (mime=='image' or mime.startswith('image/')):
+                pass
+            elif tag in ('thumbnail','image') or medium=='image' or mime=='image' or mime.startswith('image/') or (
+                url and re.search(r'\.(?:jpe?g|png|webp|avif|gif)(?:$|[?#])',url,re.I)):
+                add(url,x.get('width'),x.get('height'),0 if tag=='content' else 1)
+        if tag in ('description','encoded','content','summary') and x.text and '<img' in x.text.lower():
+            try:HTMLImages().feed(x.text[:300000])
+            except (ValueError,TypeError):pass
+    return found[:256]
+
+def legacy_picture_urls(i):
     urls=[]
     for x in i:
-        if x.tag in ('thumbnail','content','enclosure') and x.get('url') and x.get('type','image/').startswith('image/'):urls.append(x.get('url'))
+        if x.tag in ('thumbnail','content','enclosure') and x.get('url') and x.get('type','image/').startswith('image/') and x.get('medium','image').lower()=='image':urls.append(x.get('url'))
         if x.tag=='image' and x.text:urls.append(x.text)
     for tag in ('description','encoded','content'):
         urls.extend(re.findall(r'<img[^>]*?\s(?:data-)?src=["\x27]([^"\x27]+)',i.findtext(tag) or '',re.I))
-    return first_photo(urls,v)
+    return urls
 
-def first_photo(urls,v):
+def picture(i,v):
+    # Keep previously accepted pictures byte-for-byte. New metadata/CDNs fill
+    # holes rather than changing familiar images on the original desk.
+    legacy=first_photo(legacy_picture_urls(i),v,legacy=True)
+    if legacy:return legacy
+    ranked=[]
+    seen=set()
+    for num,(raw,w,h,priority) in enumerate(media_candidates(i)):
+        link=urljoin(v['site'],html.unescape(raw.strip()))
+        if link in seen or not picture_ok(link,v):continue
+        seen.add(link)
+        # Target ~720 px for a scrolling newspaper card. Prefer actual photo
+        # metadata to encoded thumbnails of unknown dimensions.
+        score=abs(math.log(w/720)) if w else .85
+        if w and w<320:score+=2
+        if '/thumbnail/' in link or 'width=140' in link:score+=1
+        ranked.append((score+.06*priority,num,link))
+    if ranked:return min(ranked)[2]
+    return ''
+
+def first_photo(urls,v,legacy=False):
     for raw in urls:
         if not isinstance(raw,str):continue
         link=urljoin(v['site'],html.unescape(raw.strip()))
-        if picture_ok(link,v):return link
+        if picture_ok(link,v) and (not legacy or https_host(link) in legacy_photo_hosts(v)):return link
     return ''
 
 def title_text(raw):
@@ -239,6 +339,182 @@ def collect_feeds():
             for key,value in metrics.items():totals[key]+=value
     print('Feed collection summary',json.dumps(dict(unique_endpoints=len(grouped),**totals,elapsed_seconds=round(time.monotonic()-started,2))),flush=True)
     return result
+
+
+# Optional, narrowly scoped metadata assistance for three publishers whose
+# actual RSS samples contained no image references. No arbitrary article or
+# image requests are accepted. Only canonical story links from those fetched
+# feeds are eligible and each source gets at most two head requests per run.
+ARTICLE_METADATA_SOURCES=frozenset(('al-jazeera-fcfd0998','dw-6ba6f022','inside-climate-news-24314789'))
+ARTICLE_HEAD_LIMIT=131072
+ROBOTS_LIMIT=65536
+ARTICLE_LIMIT_PER_SOURCE=2
+METADATA_AGENT='Monsterra'
+
+class PinnedHTTPS(http.client.HTTPSConnection):
+    def __init__(self,host,ip):
+        super().__init__(host,443,timeout=5,context=ssl.create_default_context())
+        self.ip=ip
+    def connect(self):
+        sock=socket.create_connection((self.ip,443),timeout=self.timeout)
+        try:self.sock=self._context.wrap_socket(sock,server_hostname=self.host)
+        except BaseException:
+            sock.close()
+            raise
+
+def metadata_prefix(url,cap,head_only):
+    """Memory-only bounded HTTPS read. Never follow redirects or proxy."""
+    host=https_host(url)
+    require(host and not urlsplit(url).fragment,'unsafe metadata URL')
+    require(cap in (ROBOTS_LIMIT,ARTICLE_HEAD_LIMIT),'bad metadata byte budget')
+    u=urlsplit(url)
+    ips=sorted({a[4][0] for a in socket.getaddrinfo(host,443,socket.AF_INET,socket.SOCK_STREAM)})
+    require(ips and all(ipaddress.ip_address(i).is_global for i in ips),'nonpublic DNS response')
+    con=PinnedHTTPS(host,ips[0]);body=bytearray();done=False
+    deadline=time.monotonic()+8
+    try:
+        path=u.path or '/'
+        if u.query:path+='?'+u.query
+        headers={'User-Agent':'Monsterra/1.0 (public RSS image metadata reader)',
+            'Accept':'text/html,application/xhtml+xml' if head_only else 'text/plain',
+            'Accept-Encoding':'identity','Connection':'close'}
+        if head_only:headers['Range']=f'bytes=0-{cap-1}'
+        con.request('GET',path,headers=headers)
+        r=con.getresponse();status=r.status;typ=(r.getheader('Content-Type','') or '').lower()
+        if status not in ((200,206) if head_only else (200,)):return status,b'',False
+        if head_only and not any(t in typ for t in ('text/html','application/xhtml+xml')):return status,b'',False
+        if not head_only and 'text/plain' not in typ:return status,b'',False
+        if r.getheader('Content-Encoding','identity').lower() not in ('','identity'):return status,b'',False
+        while len(body)<cap and time.monotonic()<deadline:
+            if con.sock:con.sock.settimeout(max(.1,min(5,deadline-time.monotonic())))
+            chunk=r.read(min(8192,cap-len(body)))
+            if not chunk:done=True;break
+            body.extend(chunk)
+            if head_only and (b'</head>' in body.lower() or b'<body' in body.lower()):done=True;break
+            if r.isclosed() or r.length==0:done=True;break
+        return status,bytes(body),done
+    finally:con.close()
+
+def robots_permission(body,url):
+    """Conservative publisher policy: parser plus wildcard disallow guard.
+    Unknown/partial policy is rejected before this function is called.
+    A matching disallow is treated as a stop even when an allow might override.
+    """
+    text=body.decode('utf8','replace')
+    if not re.search(r'^\s*user-agent\s*:',text,re.I|re.M):return False,0
+    parser=RobotFileParser();parser.parse(text.splitlines())
+    if not parser.can_fetch(METADATA_AGENT,url):return False,0
+    ua=[];rules=False
+    target=urlsplit(url).path or '/'
+    if urlsplit(url).query:target+='?'+urlsplit(url).query
+    for raw in text.splitlines():
+        fields=raw.split('#',1)[0].split(':',1)
+        if len(fields)!=2:continue
+        key,value=(x.strip() for x in fields)
+        key=key.lower()
+        if key=='user-agent':
+            if rules:ua=[];rules=False
+            ua.append(value.lower())
+        elif key in ('allow','disallow'):
+            rules=True
+            if key=='disallow' and value and any(u=='*' or METADATA_AGENT.lower().startswith(u) for u in ua if u):
+                pattern=re.escape(value.rstrip('$')).replace(r'\*','.*')+('$' if value.endswith('$') else '')
+                if re.match(pattern,target) or re.match(pattern,unquote(target)):return False,0
+    delay=parser.crawl_delay(METADATA_AGENT) or parser.crawl_delay('*') or 0
+    rate=parser.request_rate(METADATA_AGENT) or parser.request_rate('*')
+    if rate and rate.requests>0:delay=max(delay,rate.seconds/rate.requests)
+    if delay>1:return False,delay
+    return True,max(.5,delay)
+
+def head_image(body,url,v):
+    """Read only declared OpenGraph/Twitter image metadata, never body content."""
+    class Meta(HTMLParser):
+        def __init__(self):super().__init__(convert_charrefs=True);self.refs=[];self.finished=False
+        def handle_endtag(self,tag):
+            if tag=='head':self.finished=True
+        def handle_starttag(self,tag,attrs):
+            if tag=='body':self.finished=True
+            if self.finished or tag!='meta':return
+            a=dict(attrs);key=(a.get('property') or a.get('name') or '').lower()
+            if key in ('og:image:secure_url','og:image','og:image:url','twitter:image','twitter:image:src'):
+                if a.get('content'):self.refs.append((0 if key.startswith('og:') else 1,a['content']))
+    parser=Meta()
+    try:parser.feed(body.decode('utf8','replace'))
+    except (ValueError,TypeError):return ''
+    for _,value in sorted(parser.refs,key=lambda x:x[0]):
+        link=urljoin(url,html.unescape(value.strip()))
+        if picture_ok(link,v) and not re.search(r'/(?:logo|favicon|avatar|placeholder|default-social|og-default)(?:[/_.-]|$)',urlsplit(link).path,re.I):return link
+    return ''
+
+def retain_matching_photos(result,prior):
+    saved={}
+    for d in prior.values():
+        for r in d['stories'].values():
+            if len(r)>4 and r[0] in sources and sources[r[0]]['enabled'] and picture_ok(r[4],sources[r[0]]):
+                saved.setdefault((r[0],r[2]),r[4])
+    reused=0
+    for sid,rows in result.items():
+        for r in rows or []:
+            url=r[1]
+            if not r[3] and (sid,url) in saved:
+                r[3]=saved[sid,url];reused+=1
+    return reused
+
+def assist_article_photos(result,prior,now):
+    """Only source-approved, metadata-absent RSS; max 2 canonical heads/source.
+    Check robots once per host, avoid redirects, paywall/403 workarounds,
+    arbitrary URLs, body storage or image downloads. Retain previously accepted
+    metadata for identical stories so later passes need fewer requests.
+    """
+    started=time.monotonic()
+    absent=[sid for sid in sorted(ARTICLE_METADATA_SOURCES) if sources[sid].get('articleImageFallback') is True
+        and result.get(sid) and not any(r[3] for r in result[sid])]
+    reused=retain_matching_photos(result,prior)
+    def source_assist(sid):
+        stats=dict(robots_checks=0,article_requests=0,received_bytes=0,accepted=0,blocked=0)
+        v=sources[sid]
+        candidates=[r for r in sorted(result[sid],key=lambda r:-r[2])[:24]
+            if not r[3] and -600<=now-r[2]<=7*DAY and safe(r[1],v)]
+        if not candidates:return stats
+        host=https_host(candidates[0][1])
+        candidates=[r for r in candidates if https_host(r[1])==host][:ARTICLE_LIMIT_PER_SOURCE]
+        try:
+            stats['robots_checks']+=1
+            status,body,done=metadata_prefix('https://'+host+'/robots.txt',ROBOTS_LIMIT,False)
+            stats['received_bytes']+=len(body)
+            if status!=200 or not body or not done:
+                stats['blocked']+=len(candidates);return stats
+        except Exception:
+            stats['blocked']+=len(candidates);return stats
+        picked=[]
+        for row in candidates:
+            url=row[1]
+            try:
+                permitted,delay=robots_permission(body,url)
+                if not permitted:stats['blocked']+=1;continue
+                time.sleep(delay)
+                stats['article_requests']+=1
+                status,prefix,_=metadata_prefix(url,ARTICLE_HEAD_LIMIT,True)
+                stats['received_bytes']+=len(prefix)
+                if status not in (200,206) or not prefix:stats['blocked']+=1;continue
+                photo=head_image(prefix,url,v)
+                if photo:picked.append((row,photo))
+                else:stats['blocked']+=1
+            except Exception:stats['blocked']+=1
+        # An identical social image on two different articles may be a generic
+        # site preview. Do not use it as an article photo in this bounded pass.
+        repeats=defaultdict(int)
+        for _,photo in picked:repeats[photo]+=1
+        for row,photo in picked:
+            if repeats[photo]==1:row[3]=photo;stats['accepted']+=1
+            else:stats['blocked']+=1
+        return stats
+    totals=dict(robots_checks=0,article_requests=0,received_bytes=0,accepted=0,blocked=0)
+    with futures.ThreadPoolExecutor(3) as pool:
+        for stats in pool.map(source_assist,absent):
+            for key,val in stats.items():totals[key]+=val
+    print('Article metadata summary',json.dumps(dict(**totals,retained_matching_photos=reused,elapsed_seconds=round(time.monotonic()-started,2))),flush=True)
+    return totals
 
 def interleave(keys,stories):
     queues={}
@@ -386,7 +662,7 @@ def assemble(result,now,prior=None,archive=False,fixture_desks=None):
             else:chosen,state,reason=None,'unavailable','No validated main edition'
         if chosen:editions[sid]=chosen
         infos.append(desk_info(s,state,chosen,reason))
-        print('Desk',sid,state,len(chosen['stories']) if chosen else 0,flush=True)
+        print('Desk',sid,state,'stories',len(chosen['stories']) if chosen else 0,'photos',sum(bool(r[4]) for r in chosen['stories'].values() if len(r)>4) if chosen else 0,flush=True)
     manifest=dict(version=1,checked=now,desks=infos)
     if archive:manifest['archive']=True
     return dict(manifest=manifest,editions=editions)
@@ -446,6 +722,7 @@ def main():
     else:
         prior=previous_editions(args.previous) if args.previous else {}
         result=collect_feeds()
+        assist_article_photos(result,prior,int(time.time()))
         package=assemble(result,int(time.time()),prior)
     validate_package(package,int(time.time()),fixture=bool(args.fixture))
     path=ROOT/('fixture-data.json' if args.fixture else 'editions-data.json')

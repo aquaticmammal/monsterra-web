@@ -73,11 +73,39 @@ function installManifest(m) {
 // Never trust a URL from JSON until its protocol and publisher-specific host match.
 function approvedUrl(value, hosts, max) {
   if (typeof value !== "string" || !value.startsWith("https://") || value.length > max ||
-      /[\\\s\u0000-\u001f]/.test(value) || !Array.isArray(hosts)) return "";
+      /[\\\u0000-\u0020]/.test(value) || !Array.isArray(hosts)) return "";
   try {
     const url = new URL(value);
     return url.protocol === "https:" && !url.username && !url.password && !url.port &&
       hosts.includes(url.hostname.toLowerCase()) ? value : "";
+  } catch { return ""; }
+}
+// Match the collector's source-specific image path rules as a second line of
+// protection. A shared CDN is not authority to load arbitrary tenant content.
+function approvedPhoto(value, source) {
+  if (!source || !approvedUrl(value,source.images,1500) ||
+      /\/pixel|gravatar|\.svg|\.mp[34]|\.m3u8|\.mpd|\.pdf|tracking/i.test(value)) return "";
+  try {
+    const url = new URL(value), host = url.hostname;
+    const path = decodeURIComponent(url.pathname);
+    if (path.includes("\\") || path.split("/").includes("..")) return "";
+    const paths = source.imagePaths;
+    if (objectRecord(paths) && own(paths,host) &&
+        (!Array.isArray(paths[host]) || !paths[host].some(prefix=>typeof prefix==="string" && path.startsWith(prefix)))) return "";
+    if (host === "substackcdn.com") {
+      const index = path.indexOf("/https://");
+      if (index === -1) return "";
+      const target = path.slice(index + 1);
+      if (!approvedUrl(target,["substack-post-media.s3.amazonaws.com","substack-video.s3.amazonaws.com"],1800)) return "";
+      if (!["/public/images/","/video_upload/post/"].some(prefix=>new URL(target).pathname.startsWith(prefix))) return "";
+    }
+    if (host === "npr.brightspotcdn.com" && url.searchParams.has("url")) {
+      const targets = url.searchParams.getAll("url");
+      if (targets.length !== 1 ||
+          !approvedUrl(targets[0],["npr-production-npr.s3.us-east-1.amazonaws.com"],1800) ||
+          !new URL(targets[0]).pathname.startsWith("/brightspot/")) return "";
+    }
+    return value;
   } catch { return ""; }
 }
 function checkEdition(d, expected) {
@@ -92,7 +120,7 @@ function checkEdition(d, expected) {
     const [sid,title,url,published,photo] = row;
     if (typeof sid !== "string" || !own(d.sources,sid) || !own(PUBLISHERS,sid) || !safeString(title,280) ||
         !unixTime(published) || !approvedUrl(url,PUBLISHERS[sid].hosts,1810)) throw Error("Invalid story link");
-    if (photo && !approvedUrl(photo,PUBLISHERS[sid].images,1510)) row[4] = "";
+    if (photo && !approvedPhoto(photo,PUBLISHERS[sid])) row[4] = "";
   }
   for (const list of d.lanes) {
     if (!Array.isArray(list) || list.length > 2000 || list.some(key => !own(d.stories,key))) throw Error("Invalid lane stories");

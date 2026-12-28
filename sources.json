@@ -1529,7 +1529,15 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "storage.ghost.io"
+      ],
+      "photoPaths": {
+        "storage.ghost.io": [
+          "/c/0f/76/0f76b548-bc58-4f25-abc3-3f5ebca07da4/content/images/"
+        ]
+      }
     },
     "a-piece-of-rainbow-ea7d5f96": {
       "name": "A Piece of Rainbow",
@@ -1565,7 +1573,15 @@
       "family": "culture",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "images.aeonmedia.co"
+      ],
+      "photoPaths": {
+        "images.aeonmedia.co": [
+          "/images/"
+        ]
+      }
     },
     "africa-is-a-country-12f14be0": {
       "name": "Africa Is a Country",
@@ -1601,7 +1617,15 @@
       "family": "africa",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "images.euronews.com"
+      ],
+      "photoPaths": {
+        "images.euronews.com": [
+          "/articles/stories/"
+        ]
+      }
     },
     "agencia-brasil-badb6eb2": {
       "name": "Agencia Brasil",
@@ -1637,7 +1661,8 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "articleImageFallback": true
     },
     "al-monitor-8eeb4e16": {
       "name": "Al-Monitor",
@@ -1709,7 +1734,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "cdn.arstechnica.net"
+      ]
     },
     "asia-pacific-report-48fffce6": {
       "name": "Asia Pacific Report",
@@ -1772,7 +1800,15 @@
       "family": "earth",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i0.wp.com"
+      ],
+      "photoPaths": {
+        "i0.wp.com": [
+          "/baynature.org/wp-content/uploads/"
+        ]
+      }
     },
     "bbc-europe-8bd92b11": {
       "name": "BBC Europe",
@@ -1799,7 +1835,10 @@
       "family": "wire",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "ichef.bbci.co.uk"
+      ]
     },
     "beirut-today-11b07fc8": {
       "name": "Beirut Today",
@@ -1871,7 +1910,15 @@
       "family": "culture",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "assets.bonappetit.com"
+      ],
+      "photoPaths": {
+        "assets.bonappetit.com": [
+          "/photos/"
+        ]
+      }
     },
     "brasil-de-fato-b7cfdf25": {
       "name": "Brasil de Fato",
@@ -2214,7 +2261,10 @@
       "family": "africa",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i.dawn.com"
+      ]
     },
     "democracy-in-africa-6e2ed006": {
       "name": "Democracy in Africa",
@@ -2297,7 +2347,16 @@
       "family": "wire",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "articleImageFallback": true,
+      "photoHosts": [
+        "static.dw.com"
+      ],
+      "photoPaths": {
+        "static.dw.com": [
+          "/image/"
+        ]
+      }
     },
     "dw-a9591767": {
       "name": "DW",
@@ -2414,7 +2473,10 @@
       "family": "wire",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "s.france24.com"
+      ]
     },
     "freedom-news-397cc38e": {
       "name": "Freedom News",
@@ -2522,7 +2584,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i.guim.co.uk"
+      ]
     },
     "guardian-culture-86d89f4b": {
       "name": "Guardian Culture",
@@ -2531,7 +2596,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i.guim.co.uk"
+      ]
     },
     "guardian-environment-1c64da15": {
       "name": "Guardian Environment",
@@ -2540,7 +2608,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i.guim.co.uk"
+      ]
     },
     "guardian-film-8bb0bc4b": {
       "name": "Guardian Film",
@@ -2549,7 +2620,10 @@
       "family": "culture",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i.guim.co.uk"
+      ]
     },
     "guardian-music-81a3ac6f": {
       "name": "Guardian Music",
@@ -2558,7 +2632,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i.guim.co.uk"
+      ]
     },
     "guardian-science-ab0a67b2": {
       "name": "Guardian Science",
@@ -2567,7 +2644,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i.guim.co.uk"
+      ]
     },
     "guardian-travel-8a6410e4": {
       "name": "Guardian Travel",
@@ -2576,7 +2656,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i.guim.co.uk"
+      ]
     },
     "guardian-ukraine-cbea0567": {
       "name": "Guardian Ukraine",
@@ -2585,7 +2668,10 @@
       "family": "wire",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i.guim.co.uk"
+      ]
     },
     "guardian-us-fd04cb44": {
       "name": "Guardian US",
@@ -2594,7 +2680,10 @@
       "family": "wire",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i.guim.co.uk"
+      ]
     },
     "guardian-world-f0f6ff70": {
       "name": "Guardian World",
@@ -2603,7 +2692,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i.guim.co.uk"
+      ]
     },
     "hakai-magazine-e9f86acd": {
       "name": "Hakai Magazine",
@@ -2639,7 +2731,15 @@
       "family": "earth",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i0.wp.com"
+      ],
+      "photoPaths": {
+        "i0.wp.com": [
+          "/www.hcn.org/wp-content/uploads/"
+        ]
+      }
     },
     "houseplant-journal-ae578761": {
       "name": "Houseplant Journal",
@@ -2702,7 +2802,8 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "articleImageFallback": true
     },
     "insteading-058b873c": {
       "name": "Insteading",
@@ -2765,7 +2866,10 @@
       "family": "movement",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "media.jacobin.com"
+      ]
     },
     "jewish-currents-074a95f1": {
       "name": "Jewish Currents",
@@ -3269,7 +3373,10 @@
       "family": "wire",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "media-cldnry.s-nbcnews.com"
+      ]
     },
     "netblocks-597cdab3": {
       "name": "NetBlocks",
@@ -3368,7 +3475,15 @@
       "family": "wire",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "npr.brightspotcdn.com"
+      ],
+      "photoPaths": {
+        "npr.brightspotcdn.com": [
+          "/dims3/"
+        ]
+      }
     },
     "nyt-arts-e4aeb06c": {
       "name": "NYT Arts",
@@ -3377,7 +3492,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "static01.nyt.com"
+      ]
     },
     "nyt-business-bab39b46": {
       "name": "NYT Business",
@@ -3386,7 +3504,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "static01.nyt.com"
+      ]
     },
     "nyt-food-56c46bf8": {
       "name": "NYT Food",
@@ -3395,7 +3516,10 @@
       "family": "culture",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "static01.nyt.com"
+      ]
     },
     "nyt-health-6d613dbc": {
       "name": "NYT Health",
@@ -3404,7 +3528,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "static01.nyt.com"
+      ]
     },
     "nyt-music-0547d030": {
       "name": "NYT Music",
@@ -3413,7 +3540,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "static01.nyt.com"
+      ]
     },
     "nyt-science-6438230a": {
       "name": "NYT Science",
@@ -3422,7 +3552,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "static01.nyt.com"
+      ]
     },
     "nyt-technology-d0415684": {
       "name": "NYT Technology",
@@ -3431,7 +3564,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "static01.nyt.com"
+      ]
     },
     "nyt-travel-803c81be": {
       "name": "NYT Travel",
@@ -3440,7 +3576,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "static01.nyt.com"
+      ]
     },
     "nyt-u-s-4c568781": {
       "name": "NYT U.S.",
@@ -3449,7 +3588,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "static01.nyt.com"
+      ]
     },
     "nyt-world-d1ad923e": {
       "name": "NYT World",
@@ -3458,7 +3600,10 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "static01.nyt.com"
+      ]
     },
     "ocean-wise-dd8ef13b": {
       "name": "Ocean Wise",
@@ -3638,7 +3783,15 @@
       "family": "china",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "substackcdn.com"
+      ],
+      "photoPaths": {
+        "substackcdn.com": [
+          "/image/fetch/"
+        ]
+      }
     },
     "pen-america-fe4f8362": {
       "name": "PEN America",
@@ -3946,7 +4099,15 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "fastly.restofworld.org"
+      ],
+      "photoPaths": {
+        "fastly.restofworld.org": [
+          "/uploads/"
+        ]
+      }
     },
     "rethinking-schools-8d65f41c": {
       "name": "Rethinking Schools",
@@ -3973,7 +4134,10 @@
       "family": "wire",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "s.rfi.fr"
+      ]
     },
     "rioonwatch-566f68dd": {
       "name": "RioOnWatch",
@@ -4279,7 +4443,15 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i0.wp.com"
+      ],
+      "photoPaths": {
+        "i0.wp.com": [
+          "/www.techdirt.com/wp-content/uploads/"
+        ]
+      }
     },
     "tehran-times-699d7a17": {
       "name": "Tehran Times",
@@ -4495,7 +4667,10 @@
       "family": "africa",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "th-i.thgim.com"
+      ]
     },
     "the-houseplant-guru-3dbdc5a2": {
       "name": "The Houseplant Guru",
@@ -4531,7 +4706,15 @@
       "family": "movement",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "storage.ghost.io"
+      ],
+      "photoPaths": {
+        "storage.ghost.io": [
+          "/c/6f/ad/6fad5a21-601b-4ea2-b70d-6b3c28cd62be/content/images/"
+        ]
+      }
     },
     "the-lever-45855536": {
       "name": "The Lever",
@@ -4540,7 +4723,15 @@
       "family": "movement",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "storage.ghost.io"
+      ],
+      "photoPaths": {
+        "storage.ghost.io": [
+          "/c/6f/ad/6fad5a21-601b-4ea2-b70d-6b3c28cd62be/content/images/"
+        ]
+      }
     },
     "the-maple-519f472a": {
       "name": "The Maple",
@@ -4711,7 +4902,15 @@
       "family": "movement",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i0.wp.com"
+      ],
+      "photoPaths": {
+        "i0.wp.com": [
+          "/therealnews.com/wp-content/uploads/"
+        ]
+      }
     },
     "the-register-206fb72d": {
       "name": "The Register",
@@ -4954,7 +5153,15 @@
       "family": "africa",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i0.wp.com"
+      ],
+      "photoPaths": {
+        "i0.wp.com": [
+          "/wordinblack.com/wp-content/uploads/"
+        ]
+      }
     },
     "workday-magazine-355766b1": {
       "name": "Workday Magazine",
@@ -5008,7 +5215,15 @@
       "family": "earth",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "photoHosts": [
+        "i0.wp.com"
+      ],
+      "photoPaths": {
+        "i0.wp.com": [
+          "/yaleclimateconnections.org/wp-content/uploads/"
+        ]
+      }
     },
     "yale-e360-944eb186": {
       "name": "Yale E360",
@@ -5053,7 +5268,23 @@
       "family": "movement",
       "site": "https://motherhoodandmarxism.substack.com/",
       "language": "en",
-      "feedFormat": ""
+      "feedFormat": "",
+      "photoHosts": [
+        "substack-post-media.s3.amazonaws.com",
+        "substack-video.s3.amazonaws.com",
+        "substackcdn.com"
+      ],
+      "photoPaths": {
+        "substackcdn.com": [
+          "/image/fetch/"
+        ],
+        "substack-post-media.s3.amazonaws.com": [
+          "/public/images/"
+        ],
+        "substack-video.s3.amazonaws.com": [
+          "/video_upload/post/"
+        ]
+      }
     }
   },
   "lanes": [

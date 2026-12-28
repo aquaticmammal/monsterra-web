@@ -7,7 +7,7 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main, preview/full-restoration]
+    branches: [main, 'preview/**']
   schedule:
     - cron: '17 */2 * * *'
 permissions:

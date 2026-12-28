@@ -571,13 +571,6 @@ time {
   border-right-color: color-mix(in srgb, var(--lane-accent), var(--ink) 18%);
 }
 
-.feed-lane.is-hover-dwell-lane header {
-  border-bottom-color: color-mix(in srgb, var(--lane-accent), var(--line) 34%);
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--lane-accent), transparent 88%), rgba(16, 17, 19, 0.94)),
-    rgba(16, 17, 19, 0.92);
-}
-
 .feed-lane.is-action-hover-lane {
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--lane-accent), transparent 34%),
@@ -717,7 +710,6 @@ time {
   position: relative;
   min-height: 0;
   overflow-y: auto;
-  overflow-anchor: none;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: auto;
@@ -759,8 +751,6 @@ time {
 .virtual-lane {
   position: relative;
   min-height: 100%;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
 }
 
 .virtual-item {
@@ -1015,7 +1005,6 @@ body[data-visual-quality="smooth"] .source-ornaments {
 body[data-visual-quality="smooth"] .feed-lane,
 body[data-visual-quality="smooth"] .feed-lane.is-active-lane,
 body[data-visual-quality="smooth"] .feed-lane.is-pointer-lane,
-body[data-visual-quality="smooth"] .feed-lane.is-hover-dwell-lane,
 body[data-visual-quality="smooth"] .feed-lane.is-action-hover-lane,
 body[data-visual-quality="smooth"] .story,
 body[data-visual-quality="smooth"] .story-card,
