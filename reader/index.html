@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monsterra</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20260517-leaf">
+  <meta name="theme-color" content="#10291f">
+  <link rel="stylesheet" href="styles.css?v=20260519-breaking7">
+<link rel="stylesheet" href="web.css?v=photos1">
+</head>
+<body>
+  <main class="app-shell">
+    <section id="toolbarControls" class="toolbar" aria-label="Feed controls">
+      <div class="toolbar-garden" aria-hidden="true"></div>
+
+      <div class="toolbar-main">
+        <p class="brand">Monsterra</p>
+        <div id="worldClocks" class="world-clocks" aria-label="World clocks"></div>
+
+        <div class="controls">
+          <button id="pauseToggle" type="button" aria-pressed="false">Pause</button>
+          <button id="refreshFeeds" type="button">Refresh</button>
+          <button id="qualityToggle" type="button" aria-pressed="false" title="Toggle Rich/Smooth visuals">Rich</button>
+          <button id="imageAssistToggle" type="button" aria-pressed="true" title="Show or hide publisher photos">Images</button>
+          <button id="toolbarToggle" type="button" aria-pressed="false" title="Hide topbar">Hide</button>
+          <button id="share">Copy link</button><span id="edition" role="status">Opening edition…</span><label hidden class="screen-control">
+            Screen
+            <select id="feedSetSelect"></select>
+          </label>
+          <label class="pace-control">
+            Pace
+            <input id="speedRange" type="range" min="0" max="160" value="74">
+          </label>
+        </div>
+      </div>
+
+      <div class="ticker" aria-label="Live headline ticker">
+        <span id="tickerText">Loading the wires...</span>
+      </div>
+    </section>
+
+    <section id="feedGrid" class="feed-grid" aria-live="polite"></section>
+  </main>
+
+  <template id="storyTemplate">
+    <div class="story-card">
+      <a class="story" target="_blank" rel="noopener noreferrer" draggable="false">
+        <img alt="" loading="lazy" decoding="async" draggable="false">
+        <div class="story-copy">
+          <h3></h3>
+          <p class="summary"></p>
+        </div>
+      </a>
+      <div class="story-footer">
+        <div class="story-actions" aria-label="Story link actions">
+          <a class="copy-original" href="#" target="_blank" rel="noopener noreferrer">Original</a>
+          <a class="copy-archive" href="#" target="_blank" rel="noopener noreferrer">Archive</a>
+          <a class="copy-translate" href="#" target="_blank" rel="noopener noreferrer" hidden>Translate</a>
+        </div>
+        <div class="plant-divider" aria-hidden="true"></div>
+        <div class="story-meta">
+          <span class="source"></span>
+          <time></time>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <script defer src="edition.js?v=photos1"></script><script defer src="app.js"></script></body></html>

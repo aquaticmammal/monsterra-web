@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Monsterra leaf">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="25%" r="78%">
+      <stop offset="0" stop-color="#244b32"/>
+      <stop offset="0.55" stop-color="#10291f"/>
+      <stop offset="1" stop-color="#071411"/>
+    </radialGradient>
+    <linearGradient id="leaf" x1="115" y1="90" x2="410" y2="430" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d7f27a"/>
+      <stop offset="0.3" stop-color="#77d65c"/>
+      <stop offset="0.72" stop-color="#20a760"/>
+      <stop offset="1" stop-color="#08704d"/>
+    </linearGradient>
+    <linearGradient id="stem" x1="246" y1="188" x2="292" y2="463" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e3f88e"/>
+      <stop offset="1" stop-color="#28a965"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path fill="#f6c96b" opacity="0.95" d="M80 450c52-23 90-56 114-98 18-31 31-70 39-117l34 5c-6 58-23 109-52 151-25 37-65 67-121 90z"/>
+
+  <path fill="url(#leaf)" d="M279 56c-52 5-97 26-131 61-38 39-57 91-55 150 2 73 37 124 93 136 39 9 77-8 101-39 12 40 42 71 79 72 50 2 87-48 89-114 1-45-14-92-43-135-32-48-77-84-133-131z"/>
+
+  <path fill="url(#stem)" d="M250 166c16 54 25 108 26 162 1 57-11 103-33 139h48c19-42 27-91 24-147-3-57-14-113-34-167z"/>
+
+  <g fill="#0b241b" opacity="0.92">
+    <path d="M137 192c32 6 59 14 82 26-31 8-64 10-99 4 3-11 9-21 17-30z"/>
+    <path d="M120 282c36-7 70-6 101 3-25 18-57 31-94 39-4-13-7-27-7-42z"/>
+    <path d="M189 113c24 26 41 54 50 82-29-15-54-38-77-67 8-6 17-11 27-15z"/>
+    <path d="M364 154c-34 17-60 39-78 66 35-3 68-16 99-38-6-10-13-19-21-28z"/>
+    <path d="M417 260c-35-5-68-2-98 9 26 17 58 29 96 34 2-14 3-29 2-43z"/>
+    <path d="M367 377c-26-26-47-52-63-78 3 41 15 75 37 102 10-5 19-13 26-24z"/>
+  </g>
+
+  <path fill="none" stroke="#e8f59a" stroke-linecap="round" stroke-width="18" opacity="0.78" d="M259 126c33 84 45 169 36 255"/>
+  <rect x="60" y="60" width="392" height="392" rx="88" fill="none" stroke="#f8d77d" stroke-width="14" opacity="0.95"/>
+</svg>

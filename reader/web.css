@@ -1,0 +1,33 @@
+.screen-control[hidden],.story .summary:empty,.quiet .story img { display:none!important }
+#edition {font-size:12px;color:#fff2c8;white-space:nowrap;font-variant-numeric:tabular-nums}
+#outage {position:fixed;inset:0;margin:auto;width:max-content;height:3em;z-index:200}
+.story-card .story img {opacity:.94;filter:none}
+.story-card .story .story-copy {background:linear-gradient(transparent,rgba(4,18,16,.8) 42%,#051715f5);padding-top:3.5rem}
+.story-card .story h3 {text-shadow:0 2px 5px #000}
+@media(max-width:720px){#edition{font-size:11px}#share{font-size:12px}}
+.story-card .story {min-height:0;height:clamp(224px,32vh,340px)}
+.story-card .story .story-copy {padding:22px 14px 14px;margin:0;border:0;border-radius:0}
+.story-card .story h3 {line-height:1.12;-webkit-line-clamp:5;font-size:clamp(18px,1.4vw,25px)}
+.story-card.has-placeholder-image .story img {opacity:1;filter:saturate(1.6) brightness(1.22)}
+.story-card .story-footer {min-height:32px}
+.perf-readout {display:none!important}
+@media(max-width:720px){
+ .toolbar-main .controls {grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .controls .pace-control {grid-column:span 2}
+ .story-card .story h3 {font-size:19px}
+}
+@media(max-width:720px){
+ .toolbar .toolbar-main .controls{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px}
+ .toolbar .controls .pace-control {grid-column:span 2!important}
+ .toolbar .controls #edition{align-self:center;white-space:normal}
+ .story-card .story-footer{align-content:center}
+}
+@media(min-width:721px) and (max-width:1380px){
+ .feed-grid {grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:50%;overflow-x:auto;scroll-snap-type:x mandatory}
+ .feed-grid>section{scroll-snap-align:start}
+}
+
+.story-card.has-real-image .story img {opacity:1;object-fit:cover;object-position:center}
+.story-card.has-real-image .story .story-copy {padding-top:52px;background:linear-gradient(transparent,rgba(0,6,9,.78) 46%,rgba(0,6,9,.95))}
+.story-card.has-real-image .story::after {background:linear-gradient(transparent 52%,rgba(5,15,14,.33))}
+.story-card.has-real-image .story img{object-position:50% 22%!important}

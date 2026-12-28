@@ -1,0 +1,13 @@
+*
+!.gitignore
+!README.md
+!build.py
+!collect.py
+!tests.py
+!check.cjs
+!sources.json
+!reader/
+!reader/**
+!.github/
+!.github/workflows/
+!.github/workflows/edition.yml

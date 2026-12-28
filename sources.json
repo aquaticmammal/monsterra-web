@@ -1,0 +1,181 @@
+{
+  "lanes": [
+    {
+      "lane": "Iran / Regional Wire",
+      "accent": "#d84f42",
+      "moduleId": "",
+      "sources": [
+        "press-tv-4b9f1f2f",
+        "tehran-times-699d7a17",
+        "iran-press-aa5d8443",
+        "pars-today-c8c043d6",
+        "al-jazeera-fcfd0998",
+        "middle-east-eye-48194092",
+        "drop-site-2b0ba3b7",
+        "breakthrough-news-2094e34d"
+      ]
+    },
+    {
+      "lane": "Palestine / Solidarity",
+      "accent": "#51b36c",
+      "moduleId": "",
+      "sources": [
+        "electronic-intifada-f888dd28",
+        "mondoweiss-6d976870",
+        "middle-east-monitor-c3c2bbaa",
+        "jewish-currents-074a95f1",
+        "peoples-dispatch-bd1878c4",
+        "liberation-news-e43fbd9d"
+      ]
+    },
+    {
+      "lane": "Anti-Imperial / Context",
+      "accent": "#58aeb7",
+      "moduleId": "",
+      "sources": [
+        "the-cradle-660e974f",
+        "al-monitor-8eeb4e16",
+        "tehran-times-699d7a17",
+        "press-tv-4b9f1f2f",
+        "the-grayzone-74571ae8",
+        "toward-freedom-c527a197",
+        "democracy-now-98e943d2"
+      ]
+    }
+  ],
+  "sources": {
+    "al-jazeera-fcfd0998": {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml",
+      "enabled": true,
+      "family": "",
+      "site": "https://www.aljazeera.com/"
+    },
+    "al-monitor-8eeb4e16": {
+      "name": "Al-Monitor",
+      "url": "https://www.al-monitor.com/rss",
+      "enabled": true,
+      "family": "",
+      "site": "https://www.al-monitor.com/"
+    },
+    "breakthrough-news-2094e34d": {
+      "name": "Breakthrough News",
+      "url": "https://breakthroughnews.org/feed/",
+      "enabled": true,
+      "family": "movement",
+      "site": "https://breakthroughnews.org/"
+    },
+    "democracy-now-98e943d2": {
+      "name": "Democracy Now!",
+      "url": "https://www.democracynow.org/democracynow.rss",
+      "enabled": true,
+      "family": "",
+      "site": "https://www.democracynow.org/"
+    },
+    "drop-site-2b0ba3b7": {
+      "name": "Drop Site",
+      "url": "https://www.dropsitenews.com/api/v1/archive?sort=new&search=&offset=0&limit=24",
+      "enabled": false,
+      "family": "movement",
+      "site": "https://www.dropsitenews.com/"
+    },
+    "electronic-intifada-f888dd28": {
+      "name": "Electronic Intifada",
+      "url": "https://electronicintifada.net/rss.xml",
+      "enabled": true,
+      "family": "",
+      "site": "https://electronicintifada.net/"
+    },
+    "iran-press-aa5d8443": {
+      "name": "Iran Press",
+      "url": "https://iranpress.com/rss",
+      "enabled": true,
+      "family": "region",
+      "site": "https://iranpress.com/"
+    },
+    "jewish-currents-074a95f1": {
+      "name": "Jewish Currents",
+      "url": "https://jewishcurrents.org/feed",
+      "enabled": true,
+      "family": "movement",
+      "site": "https://jewishcurrents.org/"
+    },
+    "liberation-news-e43fbd9d": {
+      "name": "Liberation News",
+      "url": "https://liberationnews.org/feed/",
+      "enabled": true,
+      "family": "movement",
+      "site": "https://www.liberationnews.org/"
+    },
+    "middle-east-eye-48194092": {
+      "name": "Middle East Eye",
+      "url": "https://www.middleeasteye.net/rss",
+      "enabled": true,
+      "family": "",
+      "site": "https://www.middleeasteye.net/"
+    },
+    "middle-east-monitor-c3c2bbaa": {
+      "name": "Middle East Monitor",
+      "url": "https://www.middleeastmonitor.com/feed/",
+      "enabled": true,
+      "family": "",
+      "site": "https://www.middleeastmonitor.com/"
+    },
+    "mondoweiss-6d976870": {
+      "name": "Mondoweiss",
+      "url": "https://mondoweiss.net/feed/",
+      "enabled": true,
+      "family": "",
+      "site": "https://mondoweiss.net/"
+    },
+    "pars-today-c8c043d6": {
+      "name": "Pars Today",
+      "url": "https://parstoday.ir/en/rss",
+      "enabled": true,
+      "family": "",
+      "site": "https://parstoday.ir/"
+    },
+    "peoples-dispatch-bd1878c4": {
+      "name": "Peoples Dispatch",
+      "url": "https://peoplesdispatch.org/feed/",
+      "enabled": true,
+      "family": "movement",
+      "site": "https://peoplesdispatch.org/"
+    },
+    "press-tv-4b9f1f2f": {
+      "name": "Press TV",
+      "url": "https://www.presstv.ir/rss.xml",
+      "enabled": false,
+      "family": "region",
+      "site": "https://www.presstv.ir/"
+    },
+    "tehran-times-699d7a17": {
+      "name": "Tehran Times",
+      "url": "https://www.tehrantimes.com/rss",
+      "enabled": true,
+      "family": "",
+      "site": "https://www.tehrantimes.com/"
+    },
+    "the-cradle-660e974f": {
+      "name": "The Cradle",
+      "url": "https://thecradle.co/feed",
+      "enabled": true,
+      "family": "",
+      "site": "https://thecradle.co/"
+    },
+    "the-grayzone-74571ae8": {
+      "name": "The Grayzone",
+      "url": "https://thegrayzone.com/feed/",
+      "enabled": true,
+      "family": "movement",
+      "site": "https://thegrayzone.com/"
+    },
+    "toward-freedom-c527a197": {
+      "name": "Toward Freedom",
+      "url": "https://towardfreedom.org/feed/",
+      "enabled": true,
+      "family": "movement",
+      "site": "https://towardfreedom.org/"
+    }
+  }
+}
