@@ -739,9 +739,13 @@ function laneViewportPosition(motion, track) {
 function applyAutonomousLanePosition(index, now = performance.now()) {
   const motion = state.laneMotion[index], track = motion?.track;
   if (!track || !motion) return;
+  // Keep the continuous position even when the UA quantizes scrollTop to its
+  // physical scroll units. The read-back is only a marker for our own event.
+  const position = Math.max(0, Math.min(motion.scrollBottom, motion.position));
+  motion.position = position;
   motion.lastProgrammaticScrollTime = now;
-  track.scrollTop = Math.max(0, Math.min(motion.scrollBottom, motion.position));
-  motion.position = track.scrollTop;
+  track.scrollTop = position;
+  motion.programmaticScrollTop = track.scrollTop;
 }
 
 function isStoryOpened(url) {
@@ -803,6 +807,8 @@ function renderLanes(feedSet) {
     scrollBottom: 0,
     lastMetricTime: 0,
     lastProgrammaticScrollTime: 0,
+    programmaticScrollTop: null,
+    lastNativeScrollAt: -Infinity,
     dragging: false,
     dragged: false,
     lastY: 0,
@@ -1296,6 +1302,8 @@ function renderLane(laneElement, feed, feedResult, options = {}) {
   track.scrollTop = previousScrollTop;
   if (motion) {
     motion.position = previousScrollTop;
+    motion.programmaticScrollTop = null;
+    motion.lastNativeScrollAt = -Infinity;
     motion.velocity = 0;
     motion.smoothStep = 0;
     motion.scrollBottom = 0;
@@ -1326,7 +1334,7 @@ function renderLane(laneElement, feed, feedResult, options = {}) {
     const bottom = updateLaneMetrics(Number(laneElement.dataset.feedIndex));
     if (preserveScroll && bottom > 0) {
       motion.position = Math.min(bottom, Math.max(0, previousScrollTop));
-      track.scrollTop = motion.position;
+      applyAutonomousLanePosition(Number(laneElement.dataset.feedIndex));
     }
     renderVirtualLane(Number(laneElement.dataset.feedIndex), { force: true });
   }
@@ -1375,7 +1383,7 @@ function primeLaneMotion(laneElement) {
     if (state.paused || bottom <= 0) return;
 
     motion.position = Math.min(bottom, Math.max(track.scrollTop, 0) + paceFromSlider(state.speed) * motion.laneDrift);
-    track.scrollTop = motion.position;
+    applyAutonomousLanePosition(index, performance.now());
     maybeRenderVirtualLane(index, performance.now(), { force: true });
   });
 }
@@ -1652,9 +1660,11 @@ function whisperFriendlySummary(value = "") {
 }
 
 function autoScroll(now = performance.now()) {
-  const elapsed = state.lastFrameTime ? Math.max(1, Math.min(80, now - state.lastFrameTime)) : FRAME_TARGET_MS;
+  const elapsed = state.lastFrameTime ? Math.max(0, now - state.lastFrameTime) : FRAME_TARGET_MS;
+  // Use elapsed time rather than frame count. A quarter-second ceiling
+  // prevents a long suspended frame from teleporting the news lanes.
+  const frameScale = Math.min(250, elapsed) / FRAME_TARGET_MS;
   state.smoothedFrameMs += (elapsed - state.smoothedFrameMs) * FRAME_SMOOTHING_ALPHA;
-  const frameScale = Math.max(0.9, Math.min(1.06, state.smoothedFrameMs / FRAME_TARGET_MS));
   state.lastFrameTime = now;
   recordFrameSample(now, state.smoothedFrameMs);
 
@@ -1672,6 +1682,15 @@ function autoScroll(now = performance.now()) {
       if (!motion || motion.dragging || motion.isStatic) return;
 
       if (!motion.track) motion.track = track;
+      // A native scrollbar, keyboard or touch pan may have moved the track
+      // since the last frame. Respect it rather than overwriting that input.
+      if (Number.isFinite(motion.programmaticScrollTop) &&
+          Math.abs(track.scrollTop - motion.programmaticScrollTop) > 0.01) {
+        motion.position = track.scrollTop;
+        motion.programmaticScrollTop = null;
+        motion.lastNativeScrollAt = now;
+      }
+      if (now - motion.lastNativeScrollAt < 100) return;
       const bottom = motion.scrollBottom || updateLaneMetrics(index);
       if (bottom <= 0) return;
 
@@ -1681,7 +1700,7 @@ function autoScroll(now = performance.now()) {
       const persistentStep = (autoPace + motion.speedBias) * hoverBias;
       const releaseStep = motion.velocity * (motion.actionHovering ? 0.24 : 1);
       const targetStep = clampScrollStep(persistentStep + releaseStep);
-      const easing = Math.abs(targetStep) > 4 ? 0.085 : 0.12;
+      const easing = 1 - Math.pow(1 - (Math.abs(targetStep) > 4 ? 0.085 : 0.12), frameScale);
       motion.smoothStep += (targetStep - motion.smoothStep) * easing;
 
       const step = motion.smoothStep * frameScale;
@@ -1696,11 +1715,10 @@ function autoScroll(now = performance.now()) {
         motion.position = next;
       }
 
-      motion.lastProgrammaticScrollTime = now;
-      track.scrollTop = motion.position;
+      applyAutonomousLanePosition(index, now);
       maybeRenderVirtualLane(index, now);
-      fastScrolling = fastScrolling || Math.abs(step) >= FAST_SCROLL_THRESHOLD;
-      motion.velocity *= 0.992;
+      fastScrolling = fastScrolling || Math.abs(motion.smoothStep) >= FAST_SCROLL_THRESHOLD;
+      motion.velocity *= Math.pow(0.992, frameScale);
       if (Math.abs(motion.velocity) < 0.003) motion.velocity = 0;
       if (Math.abs(motion.smoothStep) < 0.003 && !motion.velocity) motion.smoothStep = 0;
     });
@@ -1859,8 +1877,13 @@ function setupLaneInteraction() {
 
     track.addEventListener("scroll", () => {
       const now = performance.now();
-      motion.position = track.scrollTop;
-      if (motion.dragging || now - motion.lastProgrammaticScrollTime < 80) return;
+      if (motion.dragging) return;
+      const native = track.scrollTop;
+      if (Number.isFinite(motion.programmaticScrollTop) &&
+          Math.abs(native - motion.programmaticScrollTop) <= 0.01) return;
+      motion.position = native;
+      motion.programmaticScrollTop = null;
+      motion.lastNativeScrollAt = now;
       maybeRenderVirtualLane(index, now);
     }, { passive: true });
 
@@ -1887,8 +1910,14 @@ function setupLaneInteraction() {
 
     track.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
-      if (event.pointerType === "touch") return;
+      if (event.pointerType === "touch") {
+        motion.lastNativeScrollAt = performance.now();
+        return;
+      }
       setActiveLane(index);
+      motion.position = track.scrollTop;
+      motion.programmaticScrollTop = null;
+      motion.lastNativeScrollAt = -Infinity;
       motion.dragging = true;
       motion.dragged = false;
       motion.lastY = event.clientY;
@@ -1932,6 +1961,8 @@ function setupLaneInteraction() {
       motion.pressId=null;
       motion.dragging = false;
       motion.position = track.scrollTop;
+      motion.programmaticScrollTop = motion.position;
+      motion.lastNativeScrollAt = -Infinity;
       if (motion.dragged) {
         motion.velocity = clampVelocity(motion.velocity * 1.42);
         motion.smoothStep = clampScrollStep((motion.smoothStep * 0.28) + (motion.velocity * 0.86));
@@ -2103,6 +2134,8 @@ window.addEventListener("hashchange", () => {
   const requested = initialFeedSetId();
   if (requested !== state.selectedSetId || location.hash !== "#" + requested) selectFeedSet(requested, { persist: false });
 });
+
+document.addEventListener("visibilitychange", () => { state.lastFrameTime = 0; });
 
 window.addEventListener("pagehide", () => {
   persistLaneSpeedBiases();

@@ -67,6 +67,16 @@ async function firefox(){
  await wait(()=>ev('state.laneMotion[0].track.scrollTop>'+String(nativeBefore+8)),"native scrolling");
  assert.ok(await ev('[...document.querySelectorAll(".virtual-lane")].every(x=>x.style.transform===""&&getComputedStyle(x).transform==="none"&&getComputedStyle(x).willChange!=="transform")'));
  assert.ok(await ev('[...state.laneMotion].every(m=>!m.virtual||Math.abs(m.position-m.track.scrollTop)<2)'));
+ // Exercise exact native render loop at 15/30/60/120 Hz; inject its own
+ // native scroll events each frame, including subpixel quantization.
+ const timing=JSON.parse(await ev('JSON.stringify((()=>{const m=state.laneMotion[0],ownRAF=window.requestAnimationFrame,others=state.laneMotion.slice(1),priorStatic=others.map(x=>x.isStatic);window.requestAnimationFrame=()=>0;others.forEach(x=>x.isStatic=true);try{const measure=hz=>{m.track.scrollTop=200;m.position=200;m.programmaticScrollTop=m.track.scrollTop;m.lastNativeScrollAt=-Infinity;m.velocity=0;m.pointerInside=false;m.actionHovering=false;m.speedBias=0;m.smoothStep=paceFromSlider(state.speed)*m.laneDrift*.82*viewportAutoPaceScale();state.activeLaneIndex=0;state.lastFrameTime=1000;for(let i=1;i<=hz;i++){autoScroll(1000+i*1000/hz);m.track.dispatchEvent(new Event("scroll"));}return [m.position-200,m.track.scrollTop-200]};const rates=[15,30,60,120].map(measure);const logical=rates.map(r=>r[0]),native=rates.map(r=>r[1]);return {logicalDrift:Math.max(...logical)-Math.min(...logical),nativeDrift:Math.max(...native)-Math.min(...native),rates};}finally{others.forEach((m,i)=>m.isStatic=priorStatic[i]);window.requestAnimationFrame=ownRAF;state.lastFrameTime=performance.now();}})())'));
+ assert.ok(timing.logicalDrift<0.02,"Elapsed logical drift "+JSON.stringify(timing));
+ assert.ok(timing.nativeDrift<=1.1,"Native quantized travel drift "+JSON.stringify(timing));
+ // External scroll changes (e.g. touch/scrollbar navigation) retain authority.
+ await ev('(()=>{setPaused(true,{announce:false});const m=state.laneMotion[0];m.track.scrollTop=321;m.track.dispatchEvent(new Event("scroll"));return true})()');
+ assert.ok(await ev('Math.abs(state.laneMotion[0].position-state.laneMotion[0].track.scrollTop)<.001 && state.laneMotion[0].track.scrollTop===321'));
+ await ev('setPaused(false,{announce:false});true');
+
   // Exercise native pointer routing. Observe then prevent navigation in the test
  // document only: no external publisher, translator or archive is contacted.
  await ev('setPaused(true,{announce:false});window.readerClicks=[];document.addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(a){window.readerClicks.push([a.className,e.defaultPrevented]);e.preventDefault()}});true');
@@ -91,6 +101,6 @@ async function firefox(){
  await ev('document.querySelector("#statsToggle").click();true');assert.equal(await ev('document.querySelector("#readerStats").hidden'),false);
  await size(390,844);await sleep(180);assert.ok(await ev('document.documentElement.scrollWidth<=innerWidth+1'));assert.ok(await ev('document.querySelector("#feedSetSelect").getBoundingClientRect().width>100'));
  await launched.goto(base+"/#unknown-desk");await wait(()=>showing("world"),"unknown hash fallback");assert.equal(await ev('location.hash'),"#world");assert.ok(!hits.includes("/editions/unknown-desk.json"));
- assert.deepEqual(javascriptErrors,[]);console.log((testFirefox?"Firefox":"Chromium")+" passed: World/desk list, old URLs, languages, card click targets, approved art, native scrolling and virtual range, races/back, delayed/unavailable, native mouse click/drag, module mount/unmount, hash failure, mobile.");
+ assert.deepEqual(javascriptErrors,[]);console.log((testFirefox?"Firefox":"Chromium")+" passed: World/desk list, old URLs, languages, card click targets, approved art, native scrolling, time-correct 15/30/60/120 Hz travel and virtual range, races/back, delayed/unavailable, native mouse click/drag, module mount/unmount, hash failure, mobile.");
  }catch(e){console.error(e.stack);console.error("Browser exceptions:",javascriptErrors);process.exitCode=1;}finally{if(launched)await launched.close();server.closeAllConnections();server.close();}
 })()
