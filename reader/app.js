@@ -58,112 +58,39 @@ const SCREEN_ALIASES = {
   "nature-lens": "wild-earth",
   "books-art-ideas": "wonder-cabinet"
 };
-const MONSTERRA = window.MONSTERRA || {
-  name: "Monsterra",
-  modules: [],
-  adapters: [],
-  sourcePacks: [],
-  getModule() {
-    return null;
-  }
-};
 const CUSTOM_SOURCE_WINDOW_KEY = "WORLDSTREAM_CUSTOM_SOURCES";
 const MONSTERRA_CUSTOM_SOURCE_WINDOW_KEY = "MONSTERRA_CUSTOM_SOURCES";
 const LOCAL_CUSTOM_SOURCE_STORAGE_KEY = "monsterra.customSources.local";
 const AGGREGATE_MODE_STORAGE_KEY = "monsterra.aggregate.mode";
 const AGGREGATE_DEPTH_STORAGE_KEY = "monsterra.aggregate.depth";
 const BACKUP_EXPORTED_STORAGE_KEY = "monsterra.backup.lastExportedAt";
-const DROP_SITE_ARCHIVE_URL = "https://www.dropsitenews.com/api/v1/archive?sort=new&search=&offset=0&limit=24";
 const CLOCK_PRESETS = [
   { label: "Vancouver", zone: "America/Vancouver" },
   { label: "D.C.", zone: "America/New_York" },
   { label: "Beirut", zone: "Asia/Beirut" },
   { label: "Tehran", zone: "Asia/Tehran" }
 ];
-const ARTICLE_IMAGE_PAGE_LIMIT = 6;
-const ARTICLE_IMAGE_CONCURRENCY = 2;
-const UNIVERSAL_ARTICLE_IMAGE_PAGE_LIMIT = 3;
-const AGGREGATE_ARTICLE_IMAGE_PAGE_LIMIT = 0;
-
 const PLACEHOLDER_IMAGES=BACKDROP_IMAGES;
-const FEED_SETS = [
-  {
-    id: "iran-palestine",
-    label: "West Asia / Palestine / Empire",
-    group: "news",
-    feeds: [
-      createFeed("Iran / Regional Wire", "#d84f42", [
-        pressTvSource(),
-        source("Tehran Times", "https://www.tehrantimes.com/rss", "https://www.tehrantimes.com/"),
-        source("Iran Press", "https://iranpress.com/rss", "https://iranpress.com/", { family: "region" }),
-        source("Pars Today", "https://parstoday.ir/en/rss", "https://parstoday.ir/"),
-        source("Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml", "https://www.aljazeera.com/"),
-        source("Middle East Eye", "https://www.middleeasteye.net/rss", "https://www.middleeasteye.net/"),
-        dropSiteSource(),
-        movementSource("Breakthrough News", "https://breakthroughnews.org/feed/", "https://breakthroughnews.org/")
-      ]),
-      createFeed("Palestine / Solidarity", "#51b36c", [
-        source("Electronic Intifada", "https://electronicintifada.net/rss.xml", "https://electronicintifada.net/"),
-        source("Mondoweiss", "https://mondoweiss.net/feed/", "https://mondoweiss.net/"),
-        source("Middle East Monitor", "https://www.middleeastmonitor.com/feed/", "https://www.middleeastmonitor.com/"),
-        movementSource("Jewish Currents", "https://jewishcurrents.org/feed", "https://jewishcurrents.org/", {
-          imagePageFallback: true,
-          pageImageLimit: 6
-        }),
-        movementSource("Peoples Dispatch", "https://peoplesdispatch.org/feed/", "https://peoplesdispatch.org/"),
-        movementSource("Liberation News", "https://www.liberationnews.org/feed/", "https://www.liberationnews.org/")
-      ]),
-      createFeed("Anti-Imperial / Context", "#58aeb7", [
-        source("The Cradle", "https://thecradle.co/feed/", "https://thecradle.co/"),
-        source("Al-Monitor", "https://www.al-monitor.com/rss", "https://www.al-monitor.com/"),
-        source("Tehran Times", "https://www.tehrantimes.com/rss", "https://www.tehrantimes.com/"),
-        pressTvSource(),
-        movementSource("The Grayzone", "https://thegrayzone.com/feed/", "https://thegrayzone.com/", {
-          imagePageFallback: true,
-          pageImageLimit: 6
-        }),
-        movementSource("Toward Freedom", "https://towardfreedom.org/feed/", "https://towardfreedom.org/", {
-          imagePageFallback: true,
-          pageImageLimit: 6
-        }),
-        movementSource("Democracy Now!", "https://www.democracynow.org/democracynow.rss", "https://www.democracynow.org/")
-      ])
-    ]
-  }
-];
+// The build has checked and compacted the feeds. Only entries from the public
+// edition manifest become screens in the hosted reader.
+const FEED_SETS = [];
 const RECENT_STORY_MS = 1000 * 60 * 60 * 6;
-const ARTICLE_IMAGE_INITIAL_WAIT_MS = 2400;
-const UNIVERSAL_ARTICLE_IMAGE_INITIAL_WAIT_MS = 900;
-const DEFAULT_AGGREGATE_STORY_LIMIT = 420;
-const AGGREGATE_STORY_LIMITS = {
-  all: 540,
-  "all-news-2": 420,
-  "all-all": 900,
-  "breaking-news-desk": 180
-};
-const AGGREGATE_APPEND_HEADROOM = 1.65;
 const AGGREGATE_SCREEN_ORDER = ["all", "all-news-2", "all-all"];
-const AGGREGATE_PARTIAL_RENDER_MS = 900;
-const AGGREGATE_PARTIAL_MIN_STORY_DELTA = 18;
-const AGGREGATE_FIRST_PAINT_MIN_SOURCES = 7;
-const AGGREGATE_FIRST_PAINT_MIN_STORIES = 24;
-const AGGREGATE_FIRST_PAINT_SETTLED_FALLBACK = 18;
-const LANE_PARTIAL_RENDER_MS = 850;
-const LANE_PARTIAL_MIN_STORY_DELTA = 8;
-const ALL_NEWS_CONCURRENCY = 8;
-const BREAKING_URGENT_RE = /\b(breaking|shooting|shooter|shot|gunfire|killed|dead|dies|fatal|attack|stabbing|crash|collision|explosion|blast|fire|wildfire|smoke|flood|tornado|hurricane|earthquake|evacuat|emergency|lockdown|arrest|charged|indict|convict|sentenc|court|judge|supreme court|lawsuit|blocks|strike|walkout|lockout|recall|outbreak|missing|amber alert|hostage|riot|protest|raid)\b/i;
-const BREAKING_CIVIC_RE = /\b(election|primary|vote|ballot|governor|mayor|senate|congress|parliament|minister|police|sheriff|school|university|hospital|airport|border|immigration|labor|union|workers|strike|court|judge|law|bill|budget|corruption|investigation|housing|homeless|climate|pipeline|oil|gas|power outage|transit)\b/i;
-const BREAKING_SOFT_RE = /\b(opinion|review|movie|tv|television|celebrity|sports|recipe|restaurant|lifestyle|travel|study suggests|researchers say|what to know|how to|why|guide|explainer|morning news brief|newsletter|podcast)\b/i;
-const BREAKING_CANADA_RE = /\b(canada|canadian|ontario|toronto|vancouver|british columbia|b\.c\.|alberta|calgary|edmonton|saskatchewan|manitoba|winnipeg|quebec|montreal|ottawa|nova scotia|new brunswick|newfoundland|yukon|nunavut|northwest territories|rcmp|gta|niagara|hamilton|halton|vaughan)\b/i;
-const BREAKING_US_RE = /\b(united states|u\.s\.|us\b|america|american|white house|congress|senate|supreme court|federal|california|texas|florida|new york|washington|oregon|illinois|georgia|san diego|los angeles|chicago|houston|dallas|atlanta|seattle|portland)\b/i;
-const BREAKING_LOCAL_PLACE_RE = /\b(alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|oregon|pennsylvania|rhode island|south carolina|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming|san diego|los angeles|chicago|houston|dallas|atlanta|seattle|portland|boston|philadelphia|detroit|phoenix|miami|ontario|toronto|vancouver|british columbia|alberta|calgary|edmonton|saskatchewan|manitoba|winnipeg|quebec|montreal|ottawa|nova scotia|new brunswick|newfoundland|yukon|nunavut|niagara|hamilton|halton|vaughan)\b/i;
-const BREAKING_FOREIGN_FOCUS_RE = /\b(iran|iraq|israel|gaza|hamas|hezbollah|lebanon|syria|yemen|ukraine|russia|putin|china|xi\b|taiwan|north korea|dprk|cuba|venezuela|haiti|sudan|congo|drc|afghanistan|pakistan|india|united kingdom|u\.k\.|uk\b|britain|british|european union|nato|ebola|global health emergency|foreign minister|sanctions|missile|airstrike)\b/i;
-const BREAKING_TOKEN_STOPWORDS = new Set("about above after again against along also among around because before being between could every first from have into more most other over said says since still than that their them then there these they this those through under when where which while with would your".split(" "));
-const SOURCE_FEED_CACHE_TTL_MS = 1000 * 60 * 18;
 const LANE_SPEED_RESET_EPSILON = 0.002;
 const LANE_SPEED_PERSIST_DELAY_MS = 320;
 const WHEEL_BIAS_SCALE = 0.00075;
 const KEY_BIAS_STEP = 0.16;
+const DRAG_THRESHOLD_PX = 7;
+const THROW_PERSIST_SCALE = 0.72;
+const THROW_MIN_BIAS = 0.045;
+const THROW_IDLE_GRACE_MS = 110;
+const THROW_IDLE_FADE_MS = 260;
+const HOVER_DWELL_MS = 380;
+const HOVER_RELEASE_GRACE_MS = 260;
+const HOVER_LANE_SCALE = 0.78;
+const HOVER_ACTION_SCALE = 0.06;
+const AUTO_SCROLL_ANCHOR_PX = 96;
+const MAX_MOTION_FRAME_SCALE = 3;
 const FAST_SCROLL_THRESHOLD = 5.2;
 const FRAME_TARGET_MS = 16.67;
 const FRAME_SMOOTHING_ALPHA = 0.08;
@@ -219,7 +146,7 @@ let lanes = [];
 const state = {
   paused: false,
   speed: initialSpeed(),
-  selectedSetId: "iran-palestine",
+  selectedSetId: "world",
   stories: [],
   laneMotion: [],
   laneSpeedBiases: initialLaneSpeedBiases(),
@@ -264,6 +191,9 @@ toolbarReveal.setAttribute("aria-expanded", "true");
 document.body.appendChild(toolbarReveal);
 
 perfReadout.className = "perf-readout";
+perfReadout.id = "readerStats";
+perfReadout.setAttribute("role","button");
+perfReadout.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();togglePerfReadoutMode();}});
 perfReadout.setAttribute("aria-label", "Monsterra local diagnostics");
 perfFpsValue.textContent = "FPS --";
 perfSummary.className = "perf-summary";
@@ -280,52 +210,6 @@ applyPerfReadoutMode();
 applyToolbarCollapsed();
 
 speedRange.value = String(state.speed);
-
-function source(name, url, site, linkModeOrOptions = defaultLinkMode(name, site), options = {}) {
-  // Source metadata keeps feeds easy to amalgamate without a full catalog refactor.
-  const sourceOptions = typeof linkModeOrOptions === "object" && linkModeOrOptions
-    ? linkModeOrOptions
-    : options;
-  const linkMode = typeof linkModeOrOptions === "string"
-    ? linkModeOrOptions
-    : sourceOptions.linkMode || defaultLinkMode(name, site);
-  const normalizedOptions = normalizeSourceOptions(sourceOptions);
-
-  return {
-    name,
-    url,
-    displayUrl: normalizedOptions.displayUrl || url,
-    site,
-    linkMode,
-    ...normalizedOptions,
-    sourceVisual: sourceVisualFor({ name, site, ...normalizedOptions })
-  };
-}
-
-function defaultLinkMode(name, site) {
-  return /nyt|nytimes/i.test(`${name} ${site}`) ? "archive" : "direct";
-}
-
-function normalizeSourceOptions(options = {}) {
-  const family = normalizedFamily(options.family);
-  const pageImageLimit = Number.parseInt(options.pageImageLimit, 10);
-  const pageImageConcurrency = Number.parseInt(options.pageImageConcurrency, 10);
-
-  return {
-    enabled: options.enabled !== false,
-    notes: cleanOptionText(options.notes),
-    family,
-    dividerLabel: cleanOptionText(options.dividerLabel),
-    visualKey: cleanOptionText(options.visualKey),
-    displayUrl: cleanOptionText(options.displayUrl),
-    feedFormat: cleanOptionText(options.feedFormat),
-    language: normalizeLanguageCode(options.language),
-    disableImagePageFallback: Boolean(options.disableImagePageFallback),
-    imagePageFallback: Boolean(options.imagePageFallback),
-    pageImageLimit: Number.isFinite(pageImageLimit) && pageImageLimit > 0 ? pageImageLimit : ARTICLE_IMAGE_PAGE_LIMIT,
-    pageImageConcurrency: Number.isFinite(pageImageConcurrency) && pageImageConcurrency > 0 ? pageImageConcurrency : ARTICLE_IMAGE_CONCURRENCY
-  };
-}
 
 function cleanOptionText(value) {
   return typeof value === "string" ? value.trim() : "";
@@ -395,134 +279,17 @@ function createFeed(lane, accent, sources) {
   };
 }
 
-function moduleContext() {
-  return {
-    source,
-    createFeed,
-    movementSource,
-    DROP_SITE_ARCHIVE_URL,
-    allConfiguredSources,
-    sourceEntriesForHealth,
-    sourceHealthSnapshot,
-    loadSourceFeed,
-    mirrorUrlFor,
-    uniqueStories,
-    showWhisper,
-    formatBytes,
-    aggregateSettings,
-    setAggregateSettings,
-    readLocalCustomSources,
-    writeLocalCustomSources,
-    exportMonsterraBackup,
-    importMonsterraBackup,
-    validateCustomSourceConfig,
-    feedSets: () => FEED_SETS,
-    applyLaneWarningState,
-    selectedSetId: () => state.selectedSetId,
-    selectedFeedSet: () => getSelectedFeedSet(),
-    motionForLane(laneElement) {
-      return state.laneMotion[Number(laneElement.dataset.feedIndex)];
-    }
-  };
-}
-
-function createOptionalModuleFeedSets() {
-  return (MONSTERRA.modules || []).flatMap((module) => {
-    if (!module || typeof module.createFeedSet !== "function") return [];
-    try {
-      const feedSet = module.createFeedSet(moduleContext());
-      return feedSet ? [feedSet] : [];
-    } catch (error) {
-      console.warn(`[Monsterra] Optional module "${module.id || "unknown"}" could not create a screen.`, error);
-      return [];
-    }
-  });
-}
-
-function createRegisteredSourcePackFeedSets() {
-  return (MONSTERRA.sourcePacks || []).flatMap((pack) => {
-    try {
-      if (typeof pack?.createFeedSets === "function") return pack.createFeedSets(moduleContext()).filter(Boolean);
-      return Array.isArray(pack?.feedSets) ? pack.feedSets.filter(Boolean) : [];
-    } catch (error) {
-      console.warn(`[Monsterra] Source pack "${pack?.id || "unknown"}" could not be loaded.`, error);
-      return [];
-    }
-  });
-}
-
-function moduleForFeed(feed) {
-  return feed?.moduleId ? MONSTERRA.getModule?.(feed.moduleId) || null : null;
-}
-
-function destroyOptionalModules() {
-  (MONSTERRA.modules || []).forEach((module) => {
-    try {
-      module?.destroy?.(moduleContext());
-    } catch (error) {
-      console.warn(`[Monsterra] Optional module "${module.id || "unknown"}" cleanup failed.`, error);
-    }
-  });
-}
-
 function feedSourceSummary(feed, diagnostics = null) {
   const sourceNames = feed.sources?.map((item) => item.name).filter(Boolean) || [];
   const feedLine = sourceNames.length ? `Feeds: ${sourceNames.join(", ")}` : feed.url;
   if (!diagnostics || !diagnostics.totalSources) return feedLine;
 
-  const healthLine = `Loaded ${diagnostics.successfulSources}/${diagnostics.totalSources} sources`;
+  const healthLine = `In this edition: ${diagnostics.successfulSources} publishers`;
   const failureLine = diagnostics.failedSourceNames?.length
     ? `Unavailable: ${diagnostics.failedSourceNames.join(", ")}`
     : "";
 
   return [feedLine, healthLine, failureLine].filter(Boolean).join("\n");
-}
-
-function waterSource(name, url, site, options = {}) {
-  return source(name, url, site, { family: "water", ...options });
-}
-
-function earthSource(name, url, site, options = {}) {
-  return source(name, url, site, { family: "earth", ...options });
-}
-
-function movementSource(name, url, site, options = {}) {
-  return source(name, url, site, { family: "movement", ...options });
-}
-
-function dropSiteSource(options = {}) {
-  return movementSource("Drop Site", DROP_SITE_ARCHIVE_URL, "https://www.dropsitenews.com/", {
-    feedFormat: "substack-archive",
-    displayUrl: "https://www.dropsitenews.com/feed",
-    imagePageFallback: true,
-    pageImageLimit: 6,
-    ...options
-  });
-}
-
-function pressTvSource(options = {}) {
-  return source("Press TV", "https://www.presstv.ir/rss.xml", "https://www.presstv.ir/", {
-    family: "region",
-    imagePageFallback: true,
-    pageImageLimit: 12,
-    ...options
-  });
-}
-
-function africaSource(name, url, site, options = {}) {
-  return source(name, url, site, { family: "africa", ...options });
-}
-
-function genderSource(name, url, site, options = {}) {
-  return source(name, url, site, { family: "gender", ...options });
-}
-
-function chinaSource(name, url, site, options = {}) {
-  return source(name, url, site, { family: "china", ...options });
-}
-
-function scienceSource(name, url, site, options = {}) {
-  return source(name, url, site, { family: "science", ...options });
 }
 
 function hashString(value) {
@@ -549,7 +316,7 @@ function backdropImageFor(seed) {
 }
 
 function getSelectedFeedSet() {
-  return FEED_SETS.find((set) => set.id === state.selectedSetId) || FEED_SETS[0];
+  return FEED_SETS.find((set) => set.id === state.selectedSetId);
 }
 
 function feedSetGroup(feedSet) {
@@ -589,11 +356,11 @@ function applyFeedGroup(feedSet) {
 }
 
 function initialFeedSetId() {
-  const requested = normalizeFeedSetId(window.location.hash.replace(/^#/, ""));
-  if (FEED_SETS.some((set) => set.id === requested)) return requested;
-
-  const stored = normalizeFeedSetId(readStoredValue(STORAGE_KEYS.selectedSetId));
-  return FEED_SETS.some((set) => set.id === stored) ? stored : "world";
+  const hash = normalizeFeedSetId(location.hash.slice(1));
+  if (FEED_SETS.some((set) => set.id === hash)) return hash;
+  return FEED_SETS.find((set) => set.id === "world" && ["ready","delayed"].includes(set.entry.state))?.id
+    || FEED_SETS.find((set) => ["ready","delayed"].includes(set.entry.state))?.id
+    || FEED_SETS[0]?.id;
 }
 
 function initialSpeed() {
@@ -611,9 +378,8 @@ function initialImageAssist() {
 }
 
 function initialPerfReadoutMode() {
-  const stored = readStoredValue(STORAGE_KEYS.perfReadoutMode);
-  if (stored === "hidden") return "collapsed";
-  return ["collapsed", "compact", "expanded"].includes(stored) ? stored : "collapsed";
+  const v = readStoredValue(STORAGE_KEYS.perfReadoutMode);
+  return ["compact","expanded"].includes(v) ? v : "hidden";
 }
 
 function initialStats() {
@@ -692,54 +458,6 @@ function writeStorageMaybe(key, value) {
   }
 }
 
-function exportMonsterraBackup({ includeOpened = false } = {}) {
-  const keys = [
-    STORAGE_KEYS.selectedSetId,
-    STORAGE_KEYS.speed,
-    STORAGE_KEYS.visualQuality,
-    STORAGE_KEYS.imageAssist,
-    STORAGE_KEYS.toolbarCollapsed,
-    STORAGE_KEYS.laneSpeedBiases,
-    STORAGE_KEYS.localCustomSources,
-    STORAGE_KEYS.aggregateMode,
-    STORAGE_KEYS.aggregateDepth,
-    "monsterra.redditDesk.subreddits",
-    "monsterra.redditDesk.autoscroll",
-    "monsterra.keywordWatch.term",
-    "monsterra.keywordWatch.savedTerms",
-    "monsterra.keywordWatch.autoscroll"
-  ];
-  if (includeOpened) keys.push(STORAGE_KEYS.openedStoryUrls);
-
-  const settings = {};
-  keys.forEach((key) => {
-    const value = readStorageMaybe(key);
-    if (value !== null) settings[key] = value;
-  });
-  writeStorageMaybe(STORAGE_KEYS.backupLastExportedAt, new Date().toISOString());
-
-  return {
-    app: "Monsterra",
-    version: 1,
-    exportedAt: new Date().toISOString(),
-    includeOpened,
-    settings
-  };
-}
-
-function importMonsterraBackup(bundle) {
-  if (!bundle || typeof bundle !== "object" || bundle.app !== "Monsterra" || !bundle.settings || typeof bundle.settings !== "object") {
-    throw new Error("This does not look like a Monsterra backup bundle.");
-  }
-
-  let count = 0;
-  Object.entries(bundle.settings).forEach(([key, value]) => {
-    if (typeof key !== "string") return;
-    if (writeStorageMaybe(key, value)) count += 1;
-  });
-  return { count };
-}
-
 function readJsonValue(key, fallback) {
   const stored = readStoredValue(key);
   if (!stored) return fallback;
@@ -765,6 +483,10 @@ function clampSpeed(value) {
   return Math.max(Number(speedRange.min), Math.min(Number(speedRange.max), Number(value)));
 }
 
+function optionLabel(set) {
+  return set.label + (set.entry.state === "unavailable" ? " (unavailable)" : set.entry.state === "delayed" ? " (delayed)" : "");
+}
+
 function populateFeedSetSelect() {
   const fragment = document.createDocumentFragment();
 
@@ -777,7 +499,7 @@ function populateFeedSetSelect() {
     groupSets.forEach((feedSet) => {
       const option = document.createElement("option");
       option.value = feedSet.id;
-      option.textContent = feedSet.label;
+      option.textContent = optionLabel(feedSet);
       option.dataset.group = group;
       optgroup.appendChild(option);
     });
@@ -787,7 +509,7 @@ function populateFeedSetSelect() {
   sortFeedSetsForSelector(FEED_SETS.filter((feedSet) => !FEED_GROUP_ORDER.includes(feedSetGroup(feedSet)))).forEach((feedSet) => {
     const option = document.createElement("option");
     option.value = feedSet.id;
-    option.textContent = feedSet.label;
+    option.textContent = optionLabel(feedSet);
     option.dataset.group = feedSetGroup(feedSet);
     fragment.appendChild(option);
   });
@@ -801,7 +523,7 @@ function shouldUseCompactScreenPicker() {
 }
 
 function openCompactScreenPicker(event) {
-  if (!shouldUseCompactScreenPicker() || feedSetSelect.size > 1) return;
+  if (event?.pointerType === "touch" || !shouldUseCompactScreenPicker() || feedSetSelect.size > 1) return;
   event?.preventDefault();
   feedSetSelect.size = Math.min(12, Math.max(6, feedSetSelect.options.length));
   feedSetSelect.classList.add("is-screen-listbox");
@@ -868,30 +590,34 @@ function setVisualQuality(value = state.visualQuality === "rich" ? "smooth" : "r
 function applyImageAssistState() {
   document.body.dataset.imageAssist = state.imageAssist ? "on" : "off";
   if (!imageAssistToggle) return;
-  imageAssistToggle.textContent = state.imageAssist ? "Images" : "RSS only";
+  imageAssistToggle.textContent = state.imageAssist ? "Images" : "Images off";
   imageAssistToggle.classList.toggle("is-active", state.imageAssist);
   imageAssistToggle.setAttribute("aria-pressed", String(state.imageAssist));
   imageAssistToggle.title = state.imageAssist
-    ? "Article image lookup is on"
-    : "RSS-only images: no article-page image lookup";
+    ? "Display publisher photos when available"
+    : "Pictures are hidden";
 }
 
 function setImageAssist(enabled = !state.imageAssist, { announce = true, reload = true } = {}) {
   state.imageAssist = Boolean(enabled);
   writeStoredValue(STORAGE_KEYS.imageAssist, state.imageAssist ? "on" : "off");
   applyImageAssistState();
-  if (announce) showWhisper(state.imageAssist ? "Image assist on" : "RSS images only");
+  if (announce) showWhisper(state.imageAssist ? "Images on" : "Images off");
   document.body.classList.toggle("quiet", !state.imageAssist);
   state.laneMotion.forEach((m,i)=>{if(m.virtual){m.virtual.start=-1;renderVirtualLane(i,{force:true});}});
 }
 
 function applyPerfReadoutMode() {
   perfReadout.dataset.mode = state.perfReadoutMode;
+  const active = state.perfReadoutMode !== "hidden";
+  perfReadout.hidden = !active;
+  perfReadout.tabIndex = active ? 0 : -1;
+  document.querySelector("#statsToggle")?.setAttribute("aria-expanded",String(active));
   perfReadout.setAttribute("aria-expanded", String(state.perfReadoutMode === "expanded"));
 }
 
 function togglePerfReadoutMode({ announce = true } = {}) {
-  const order = ["compact", "expanded", "collapsed"];
+  const order = ["hidden", "compact", "expanded"];
   const current = order.includes(state.perfReadoutMode) ? order.indexOf(state.perfReadoutMode) : 0;
   state.perfReadoutMode = order[(current + 1) % order.length];
   writeStoredValue(STORAGE_KEYS.perfReadoutMode, state.perfReadoutMode);
@@ -927,7 +653,7 @@ function laneSpeedKey(feedSetId, laneName) {
 
 function selectedLaneSpeedKey(index) {
   const feedSet = getSelectedFeedSet();
-  const feed = feedSet.feeds[index];
+  const feed = feedSet?.feeds?.[index];
   return feed ? laneSpeedKey(feedSet.id, feed.lane) : "";
 }
 
@@ -1017,6 +743,64 @@ function updateLaneMetrics(index) {
   return motion.scrollBottom;
 }
 
+function laneViewportPosition(motion, track) {
+  return Number.isFinite(motion?.position) ? motion.position : track?.scrollTop || 0;
+}
+
+function setVirtualLayerOffset(motion, offset = 0) {
+  const layer = motion?.virtual?.layer;
+  if (!layer) return;
+
+  const nextOffset = Math.abs(offset) < 0.001 ? 0 : offset;
+  if (Math.abs((motion.visualOffset || 0) - nextOffset) < 0.001) return;
+  motion.visualOffset = nextOffset;
+  layer.style.transform = nextOffset
+    ? `translate3d(0, ${nextOffset.toFixed(3)}px, 0)`
+    : "translate3d(0, 0, 0)";
+}
+
+function syncLaneToNativePosition(index) {
+  const motion = state.laneMotion[index];
+  const track = motion?.track;
+  if (!motion || !track) return;
+
+  const bottom = motion.scrollBottom || updateLaneMetrics(index);
+  const position = Math.max(0, Math.min(bottom, laneViewportPosition(motion, track)));
+  motion.lastProgrammaticScrollTime = performance.now();
+  motion.programmaticScrollTop = position;
+  track.scrollTop = position;
+  motion.position = track.scrollTop;
+  motion.scrollAnchor = track.scrollTop;
+  setVirtualLayerOffset(motion, 0);
+}
+
+function applyAutonomousLanePosition(index, now = performance.now(), { force = false } = {}) {
+  const motion = state.laneMotion[index];
+  const track = motion?.track;
+  if (!motion || !track || !motion.virtual) return;
+
+  const bottom = motion.scrollBottom || updateLaneMetrics(index);
+  const position = Math.max(0, Math.min(bottom, laneViewportPosition(motion, track)));
+  let anchor = Number.isFinite(motion.scrollAnchor) ? motion.scrollAnchor : track.scrollTop;
+  const nativePositionChanged = Math.abs(track.scrollTop - anchor) > 1;
+  const crossedAnchor = position < anchor || position >= anchor + AUTO_SCROLL_ANCHOR_PX;
+
+  if (force || nativePositionChanged || crossedAnchor || anchor > bottom) {
+    const nextAnchor = Math.max(
+      0,
+      Math.min(bottom, Math.floor(position / AUTO_SCROLL_ANCHOR_PX) * AUTO_SCROLL_ANCHOR_PX)
+    );
+    motion.lastProgrammaticScrollTime = now;
+    motion.programmaticScrollTop = nextAnchor;
+    track.scrollTop = nextAnchor;
+    anchor = track.scrollTop;
+    motion.scrollAnchor = anchor;
+  }
+
+  motion.position = position;
+  setVirtualLayerOffset(motion, anchor - position);
+}
+
 function isStoryOpened(url) {
   return Boolean(url && state.openedStoryUrls.includes(url));
 }
@@ -1040,24 +824,27 @@ function markStoryOpened(url) {
   });
 }
 
-function selectFeedSet(setId, { persist = true, force = true } = {}) {
-  setId = normalizeFeedSetId(setId);
-  if (!FEED_SETS.some((set) => set.id === setId)) return;
+function selectFeedSet(id, { persist = true } = {}) {
+  id = normalizeFeedSetId(id);
+  if (!FEED_SETS.some(set => set.id === id)) return;
+  if (location.hash !== "#" + id) {
+    window.history[persist ? "pushState" : "replaceState"](null, "", "#" + id);
+  }
+  if (persist) writeStoredValue(STORAGE_KEYS.selectedSetId, id);
+  void openHostedDesk(id);
+}
 
-  state.selectedSetId = setId;
-  state.loadToken++;
-  feedSetSelect.value = setId;
-  window.history.replaceState(null, "", `#${setId}`);
-  if (persist) writeStoredValue(STORAGE_KEYS.selectedSetId, setId);
-
-  renderLanes(getSelectedFeedSet());
-  updateTicker();
-  showWhisper(getSelectedFeedSet().label);
-  loadFeeds({ force });
+function clearLaneInteractionTimers(motion) {
+  if (!motion) return;
+  window.clearTimeout(motion.hoverEnterTimer);
+  window.clearTimeout(motion.hoverLeaveTimer);
+  motion.hoverEnterTimer = 0;
+  motion.hoverLeaveTimer = 0;
 }
 
 function renderLanes(feedSet) {
-  destroyOptionalModules();
+  window.MonsterraModules?.unmount();
+  state.laneMotion.forEach(clearLaneInteractionTimers);
   applyFeedGroup(feedSet);
   state.activeLaneIndex = 0;
   state.isFastScrolling = false;
@@ -1065,20 +852,30 @@ function renderLanes(feedSet) {
   state.laneMotion = feedSet.feeds.map((feed, index) => ({
     track: null,
     isStatic: Boolean(feed.moduleId),
-    velocity: 0,
     speedBias: getStoredLaneSpeedBias(feedSet.id, feed.lane),
     laneDrift: laneDriftFor(feedSet.id, feed.lane, index),
     smoothStep: 0,
     position: 0,
+    scrollAnchor: 0,
+    visualOffset: 0,
     scrollBottom: 0,
     lastMetricTime: 0,
     lastProgrammaticScrollTime: 0,
+    programmaticScrollTop: null,
     dragging: false,
     dragged: false,
     lastY: 0,
     lastTime: 0,
     lastDY: 0,
+    dragDistance: 0,
+    throwVelocity: 0,
     pointerInside: false,
+    hoverEngaged: false,
+    hoverScale: 1,
+    hoverEnterTimer: 0,
+    hoverLeaveTimer: 0,
+    actionPointerInside: false,
+    actionFocusInside: false,
     actionHovering: false
   }));
 
@@ -1132,69 +929,6 @@ function renderLanes(feedSet) {
   setupLaneInteraction();
 }
 
-function progressMessageFor(progress, { aggregate = false } = {}) {
-  const total = progress?.total || 0;
-  const settled = progress?.settled || 0;
-  const failed = progress?.failed || 0;
-  const success = progress?.success || 0;
-  const pending = Math.max(0, total - settled);
-  const storiesLoaded = progress?.storiesLoaded || 0;
-  const lastSource = progress?.lastSource ? `Recent: ${progress.lastSource}` : "";
-  const failLine = progress?.failedNames?.length
-    ? `Unavailable so far: ${progress.failedNames.slice(0, 6).join(", ")}`
-    : "";
-  const statusLine = aggregate
-    ? `Checked ${settled}/${total} sources. ${storiesLoaded} stories ready. ${pending} still in flight.`
-    : `Loaded ${success} of ${total} sources. ${pending} still in flight.`;
-
-  return [statusLine, lastSource, failed ? `${failed} source${failed === 1 ? "" : "s"} unavailable so far.` : "", failLine]
-    .filter(Boolean)
-    .join("\n");
-}
-
-function setLaneProgress(laneElement, feed, progress, { aggregate = false } = {}) {
-  const title = `Loading ${progress?.settled || 0}/${progress?.total || 0}`;
-  setLaneStatus(laneElement, feed, title, progressMessageFor(progress, { aggregate }));
-}
-
-function aggregateProgressHeading(progress) {
-  const settled = progress?.settled || 0;
-  const total = progress?.total || 0;
-  return `Still gathering ${settled}/${total}`;
-}
-
-function updateAggregateProgressOverlay(laneElement, feed, progress) {
-  if (!laneElement) return;
-
-  let overlay = laneElement.querySelector(":scope > .aggregate-progress-overlay");
-  if (!overlay) {
-    overlay = document.createElement("div");
-    overlay.className = "status is-loading-status aggregate-progress-overlay";
-    laneElement.appendChild(overlay);
-  }
-
-  const flowers = document.createElement("div");
-  flowers.className = "status-flowers";
-  flowers.setAttribute("aria-hidden", "true");
-  flowers.textContent = statusFlowersFor(`${feed.lane} aggregate ${progress?.settled || 0}`);
-
-  const title = document.createElement("strong");
-  title.textContent = aggregateProgressHeading(progress);
-
-  const hydrate = document.createElement("span");
-  hydrate.className = "status-hydrate";
-  hydrate.textContent = "Breathe and hydrate. The river is already moving underneath.";
-
-  const body = document.createElement("pre");
-  body.textContent = progressMessageFor(progress, { aggregate: true });
-
-  overlay.replaceChildren(flowers, title, hydrate, body);
-}
-
-function removeAggregateProgressOverlay(laneElement) {
-  laneElement?.querySelector(":scope > .aggregate-progress-overlay")?.remove();
-}
-
 function statusFlowersFor(seed = "") {
   const offset = Math.abs(hashString(seed)) % PLANT_EMOJIS.length;
   return Array.from({ length: 7 }, (_, index) => PLANT_EMOJIS[(offset + index * 3) % PLANT_EMOJIS.length]).join(" ");
@@ -1204,7 +938,7 @@ function setLaneStatus(laneElement, feed, heading, message) {
   laneElement.querySelector("header p").textContent = feed.lane;
   laneElement.querySelector("header h2").textContent = heading;
   applyLaneWarningState(laneElement, null);
-  removeAggregateProgressOverlay(laneElement);
+
   const motion = state.laneMotion[Number(laneElement.dataset.feedIndex)];
   if (motion) {
     motion.virtual = null;
@@ -1226,7 +960,7 @@ function setLaneStatus(laneElement, feed, heading, message) {
   const hydrate = document.createElement("span");
   hydrate.className = "status-hydrate";
   hydrate.textContent = isLoading
-    ? "Breathe and hydrate. The vines are checking each source."
+    ? "Loading this published edition."
     : "Some wires are being stubborn. Monsterra will keep what it can.";
 
   const body = document.createElement("pre");
@@ -1237,129 +971,7 @@ function setLaneStatus(laneElement, feed, heading, message) {
   laneElement.querySelector(".feed-track").replaceChildren(status);
 }
 function preferredUrlFor(story) {
-  return story.linkMode === "archive" ? mirrorUrlFor(story.originalUrl) : story.originalUrl;
-}
-
-function sourceDiagnosticsForResults(sourceResults, sourceItems) {
-  const failures = sourceResults.flatMap((result, index) => {
-    if (result.status !== "rejected") return [];
-
-    return [{
-      name: sourceItems[index]?.name || `Source ${index + 1}`,
-      message: stripHtml(result.reason?.message) || "Feed fetch failed."
-    }];
-  });
-
-  const failedSourceNames = [...new Set(failures.map((item) => item.name))];
-  const failedMessages = [...new Set(failures.map((item) => item.message).filter(Boolean))].slice(0, 4);
-
-  return {
-    totalSources: sourceItems.length,
-    successfulSources: sourceItems.length - failures.length,
-    failedSources: failures.length,
-    failedSourceNames,
-    failedMessages
-  };
-}
-
-function sourceHealthKey(item = {}) {
-  return cleanOptionText(item.url) || `${cleanOptionText(item.name)}:${cleanOptionText(item.site)}`;
-}
-
-function feedResultImageStats(feedResult) {
-  const stories = Array.isArray(feedResult?.stories) ? feedResult.stories : [];
-  const placeholderCount = stories.filter((story) => story.imageStatus === "placeholder" || !story.hasRealImage).length;
-  const hydratedCount = stories.filter((story) => /html|page|encoded|description|summary|content|image-tag/i.test(story.imageStatus || "")).length;
-  const realImageCount = Math.max(0, stories.length - placeholderCount);
-
-  return {
-    storyCount: stories.length,
-    placeholderCount,
-    realImageCount,
-    hydratedCount,
-    placeholderPercent: stories.length ? Math.round((placeholderCount / stories.length) * 100) : 0
-  };
-}
-
-function updateSourceHealth(item = {}, patch = {}) {
-  const key = sourceHealthKey(item);
-  if (!key) return;
-  const previous = state.sourceHealth.get(key) || {};
-  state.sourceHealth.set(key, {
-    ...previous,
-    key,
-    name: item.name || previous.name || "Source",
-    url: item.url || previous.url || "",
-    site: item.site || previous.site || "",
-    family: item.family || previous.family || inferSourceFamily(item.name, item.site),
-    language: item.language || previous.language || "en",
-    notes: item.notes || previous.notes || "",
-    updatedAt: Date.now(),
-    ...patch
-  });
-}
-
-function sourceHealthSnapshot() {
-  return [...state.sourceHealth.values()].map((entry) => ({ ...entry }));
-}
-
-function sourceEntriesForHealth(scope = "all") {
-  const selected = getSelectedFeedSet();
-  const selectedGroup = feedSetGroup(selected);
-  const selectedAggregate = selected?.aggregate;
-  const seen = new Map();
-
-  function addSource(item, context = {}) {
-    if (!item || item.enabled === false) return;
-    const key = sourceHealthKey(item);
-    if (!key) return;
-    if (!seen.has(key)) {
-      seen.set(key, {
-        key,
-        source: { ...item },
-        name: item.name || "Source",
-        url: item.url || "",
-        site: item.site || "",
-        family: item.family || inferSourceFamily(item.name, item.site),
-        language: item.language || "en",
-        notes: item.notes || "",
-        contexts: []
-      });
-    }
-    if (context.screen || context.lane) {
-      seen.get(key).contexts.push(context);
-    }
-  }
-
-  if (scope === "current") {
-    if (selectedAggregate) {
-      aggregateSourcesFor(selected).forEach((item) => addSource(item, { screen: selected.label, lane: "Aggregate" }));
-    } else {
-      selected.feeds.forEach((feed) => {
-        feed.sources?.forEach((item) => addSource(item, { screen: selected.label, lane: feed.lane }));
-      });
-    }
-  } else {
-    FEED_SETS.filter((feedSet) => !feedSet.aggregate && (scope === "all" || feedSetGroup(feedSet) === selectedGroup))
-      .forEach((feedSet) => {
-        if (feedSet.aggregate) return;
-        feedSet.feeds.forEach((feed) => {
-          feed.sources?.forEach((item) => addSource(item, { screen: feedSet.label, lane: feed.lane }));
-        });
-      });
-  }
-
-  return [...seen.values()].map((entry) => ({
-    ...entry,
-    health: state.sourceHealth.get(entry.key) || {
-      key: entry.key,
-      name: entry.name,
-      url: entry.url,
-      status: "not-checked",
-      storyCount: 0,
-      placeholderPercent: 0
-    }
-  }));
+  return story.originalUrl;
 }
 
 function laneWarningText(diagnostics) {
@@ -1467,7 +1079,7 @@ function createStoryItem(story, now) {
   node.classList.toggle("is-opened-story", isStoryOpened(story.originalUrl));
   storyLink.href = preferredUrl;
   storyLink.draggable = false;
-  storyLink.style.setProperty("--story-backdrop", `url("${backdropImageFor(storySeed)}")`);
+  if (state.imageAssist && !story.hasRealImage) storyLink.style.setProperty("--story-backdrop", `url("${fallbackImage}")`);
   storyLink.setAttribute("aria-label", `Open ${story.linkMode === "archive" ? "archive copy" : "original story"} of ${story.title}`);
   storyLink.dataset.originalUrl = story.originalUrl;
   storyLink.dataset.archiveUrl = archiveUrl;
@@ -1476,7 +1088,7 @@ function createStoryItem(story, now) {
   storyLink.dataset.sourceFamily = story.sourceVisual?.family || "";
   image.referrerPolicy="no-referrer";
   image.loading="lazy";
-  image.src = state.imageAssist && story.image || fallbackImage;
+  if (state.imageAssist) image.src = story.image || fallbackImage;
   image.style.objectPosition = story.hasRealImage ? "center center" : placeholderFocus;
   image.alt = "";
   image.decoding = "async";
@@ -1500,7 +1112,7 @@ function createStoryItem(story, now) {
   originalAction.href = story.originalUrl;
   originalAction.title = "Open original story link";
   archiveAction.href = archiveUrl;
-  archiveAction.title = "Open archive story link";
+  archiveAction.title = "Find previous captures on the Internet Archive (a capture may not exist)";
   if (translateAction) {
     if (shouldShowTranslate(story)) {
       translateAction.hidden = false;
@@ -1514,7 +1126,7 @@ function createStoryItem(story, now) {
   }
   setupStoryLink(storyLink, story.originalUrl);
   setupOpenAction(originalAction, story.originalUrl, "Original", story.originalUrl);
-  archiveAction.remove();
+  setupOpenAction(archiveAction, archiveUrl, "Wayback", story.originalUrl);
   divider.textContent = generatePlantEmojis(storySeed);
 
   if (story.date) {
@@ -1654,9 +1266,10 @@ function renderVirtualLane(index, { force = false } = {}) {
   const track = motion?.track;
   if (!motion || !virtual || !track) return;
 
+  const viewportPosition = laneViewportPosition(motion, track);
   const viewport = Math.max(1, track.clientHeight);
-  const startPosition = Math.max(0, track.scrollTop - viewport * virtualOverscanBefore());
-  const endPosition = Math.min(virtual.totalHeight, track.scrollTop + viewport * (1 + virtualOverscanAfter()));
+  const startPosition = Math.max(0, viewportPosition - viewport * virtualOverscanBefore());
+  const endPosition = Math.min(virtual.totalHeight, viewportPosition + viewport * (1 + virtualOverscanAfter()));
   const start = Math.max(0, firstVirtualIndexAt(virtual.items, startPosition));
   let end = start;
 
@@ -1665,7 +1278,7 @@ function renderVirtualLane(index, { force = false } = {}) {
   }
 
   if (!force && start === virtual.start && end === virtual.end) {
-    virtual.lastRenderPosition = track.scrollTop;
+    virtual.lastRenderPosition = viewportPosition;
     virtual.lastRenderTime = performance.now();
     state.virtualRenderMs[index] = 0;
     return;
@@ -1686,7 +1299,7 @@ function renderVirtualLane(index, { force = false } = {}) {
   virtual.layer.replaceChildren(fragment);
   virtual.start = start;
   virtual.end = end;
-  virtual.lastRenderPosition = track.scrollTop;
+  virtual.lastRenderPosition = viewportPosition;
   virtual.lastRenderTime = performance.now();
   state.virtualRenderMs[index] = virtual.lastRenderTime - renderStart;
   state.virtualRenderSamples.push(state.virtualRenderMs[index]);
@@ -1725,27 +1338,10 @@ function maybeRenderVirtualLane(index, now, { force = false } = {}) {
   }
 
   const lastPosition = Number.isFinite(virtual.lastRenderPosition) ? virtual.lastRenderPosition : -Infinity;
-  const movedEnough = Math.abs(track.scrollTop - lastPosition) >= virtualRenderDistance();
+  const movedEnough = Math.abs(laneViewportPosition(motion, track) - lastPosition) >= virtualRenderDistance();
 
   if (movedEnough) {
     scheduleVirtualLaneRender(index);
-  }
-}
-
-function renderModuleLane(laneElement, feed) {
-  laneElement.querySelector("header p").textContent = getSelectedFeedSet().label;
-  laneElement.querySelector("header h2").textContent = feed.lane;
-  const module = moduleForFeed(feed);
-  if (!module || typeof module.render !== "function") {
-    renderError(laneElement, feed, new Error(`Optional module "${feed.moduleId || "unknown"}" is unavailable.`));
-    return;
-  }
-
-  try {
-    module.render(laneElement, feed, moduleContext());
-  } catch (error) {
-    console.warn(`[Monsterra] Optional module "${feed.moduleId || "unknown"}" failed to render.`, error);
-    renderError(laneElement, feed, error);
   }
 }
 
@@ -1763,19 +1359,22 @@ function renderLane(laneElement, feed, feedResult, options = {}) {
 
   const track = laneElement.querySelector(".feed-track");
   const motion = state.laneMotion[Number(laneElement.dataset.feedIndex)];
-  const previousScrollTop = preserveScroll ? track.scrollTop : 0;
+  const previousScrollTop = preserveScroll ? laneViewportPosition(motion, track) : 0;
   track.replaceChildren();
   track.scrollTop = previousScrollTop;
   if (motion) {
     motion.position = previousScrollTop;
-    motion.velocity = 0;
+    motion.scrollAnchor = previousScrollTop;
+    motion.visualOffset = 0;
+    motion.programmaticScrollTop = null;
+    motion.throwVelocity = 0;
     motion.smoothStep = 0;
     motion.scrollBottom = 0;
     motion.lastMetricTime = 0;
   }
 
   if (!feedResult.stories.length) {
-    setLaneStatus(laneElement, feed, "No stories", "The feed parsed, but there were no displayable items.");
+    setLaneStatus(laneElement, feed, "No stories", "No publishable stories in this lane at the last check.");
     return;
   }
 
@@ -1799,6 +1398,7 @@ function renderLane(laneElement, feed, feedResult, options = {}) {
     if (preserveScroll && bottom > 0) {
       motion.position = Math.min(bottom, Math.max(0, previousScrollTop));
       track.scrollTop = motion.position;
+      motion.scrollAnchor = track.scrollTop;
     }
     renderVirtualLane(Number(laneElement.dataset.feedIndex), { force: true });
   }
@@ -1842,17 +1442,14 @@ function primeLaneMotion(laneElement) {
   if (!motion) return;
 
   requestAnimationFrame(() => {
+    if (state.laneMotion[index] !== motion) return;
     const bottom = updateLaneMetrics(index);
     if (state.paused || bottom <= 0) return;
 
     motion.position = Math.min(bottom, Math.max(track.scrollTop, 0) + paceFromSlider(state.speed) * motion.laneDrift);
-    track.scrollTop = motion.position;
+    applyAutonomousLanePosition(index, performance.now(), { force: true });
     maybeRenderVirtualLane(index, performance.now(), { force: true });
   });
-}
-
-function renderError(laneElement, feed, error) {
-  setLaneStatus(laneElement, feed, "Offline", stripHtml(error.message) || "Feed fetch failed.");
 }
 
 function updateTicker() {
@@ -1868,40 +1465,17 @@ function updateTicker() {
 }
 
 function mirrorUrlFor(articleUrl) {
-  if (!articleUrl) return "";
-  return `https://archive.is/newest/${encodeURI(articleUrl)}`;
+  return articleUrl ? "https://web.archive.org/web/*/" + articleUrl : "";
 }
 
 function shouldShowTranslate(story) {
-  return normalizeLanguageCode(story?.language) !== "en";
+  return !/^en(?:-|$)/i.test(normalizeLanguageCode(story?.language));
 }
 
 function translateUrlFor(articleUrl, language = "auto") {
   if (!articleUrl) return "";
   const sourceLanguage = normalizeLanguageCode(language) === "en" ? "auto" : normalizeLanguageCode(language);
   return `https://translate.google.com/translate?sl=${encodeURIComponent(sourceLanguage)}&tl=en&u=${encodeURIComponent(articleUrl)}`;
-}
-
-function openStoryWindow(url) {
-  const opened = window.open(url, "_blank");
-  if (!opened) return false;
-
-  try {
-    opened.opener = null;
-    opened.blur();
-  } catch {
-    // Some browsers block tab focus control; the link still opened.
-  }
-
-  window.setTimeout(() => {
-    try {
-      window.focus();
-    } catch {
-      // Focus return is best-effort browser behavior.
-    }
-  }, 0);
-
-  return true;
 }
 
 function setupStoryLink(anchor, storyUrl) {
@@ -1942,7 +1516,7 @@ function recordFrameSample(now, frameMs) {
     state.frameMsSamples.splice(0, state.frameMsSamples.length - PERF_SAMPLE_LIMIT);
   }
 
-  if (now - state.lastPerfReadoutTime >= PERF_READOUT_INTERVAL_MS) {
+  if (state.perfReadoutMode !== "hidden" && now - state.lastPerfReadoutTime >= PERF_READOUT_INTERVAL_MS) {
     state.lastPerfReadoutTime = now;
     updatePerfReadout(fps);
   }
@@ -2014,12 +1588,12 @@ function statsTooltip(snapshot) {
   const stats = state.stats;
   return [
     `Monsterra diagnostics`,
-    `Screen ${snapshot.feedSet.label} (${snapshot.feedSet.id})`,
+    `Screen ${snapshot.feedSet?.label || "Opening"} (${snapshot.feedSet?.id || ""})`,
     `FPS ${snapshot.fps.toFixed(1)} avg ${snapshot.fpsAvg.toFixed(1)} low ${snapshot.fpsLow.toFixed(1)}`,
     `Frame ${state.smoothedFrameMs.toFixed(1)}ms avg ${snapshot.frameAvg.toFixed(1)} p95 ${snapshot.frameP95.toFixed(1)}`,
     `Virtual nodes ${snapshot.visibleNodes} lanes ${snapshot.visibleNodesByLane.join("/")}`,
     `Virtual render ${snapshot.renderNow.toFixed(2)}ms avg ${snapshot.renderAvg.toFixed(2)} p95 ${snapshot.renderP95.toFixed(2)}`,
-    `Feeds ${stats.feedRequests.success}/${stats.feedRequests.total} ok, ${stats.feedRequests.failed} failed, ${stats.feedRequests.pending} pending`,
+    `Edition requests ${stats.feedRequests.success}/${stats.feedRequests.total} ok, ${stats.feedRequests.failed} failed, ${stats.feedRequests.pending} pending`,
     `Cache ${stats.cache.hits} hits, ${stats.cache.misses} misses, ${stats.cache.stale} stale`,
     `Bytes total ${formatBytes(snapshot.byteTotal)} feed ${formatBytes(stats.bytes.feed)} json ${formatBytes(stats.bytes.json)} article ${formatBytes(stats.bytes.article)} img ${formatBytes(stats.bytes.images)}`,
     `Images RSS ${stats.images.realRss} hydrated ${stats.images.hydrated} placeholders ${stats.images.placeholders} broken ${stats.images.brokenFallbacks}`,
@@ -2048,7 +1622,7 @@ function updatePerfReadout(fps) {
     <span>frame <b>${state.smoothedFrameMs.toFixed(1)}ms</b> avg ${snapshot.frameAvg.toFixed(1)} p95 ${snapshot.frameP95.toFixed(1)}</span>
     <span>nodes <b>${snapshot.visibleNodes}</b> lanes ${snapshot.visibleNodesByLane.join("/")}</span>
     <span>render <b>${snapshot.renderNow.toFixed(2)}ms</b> avg ${snapshot.renderAvg.toFixed(2)} p95 ${snapshot.renderP95.toFixed(2)}</span>
-    <span>feeds <b>${stats.feedRequests.success}/${stats.feedRequests.total}</b> fail ${stats.feedRequests.failed} pending ${stats.feedRequests.pending}</span>
+    <span>requests <b>${stats.feedRequests.success}/${stats.feedRequests.total}</b> fail ${stats.feedRequests.failed} pending ${stats.feedRequests.pending}</span>
     <span>cache <b>${stats.cache.hits}</b> hit ${stats.cache.misses} miss ${stats.cache.stale} stale</span>
     <span>bytes <b>${formatBytes(snapshot.byteTotal)}</b> feed ${formatBytes(stats.bytes.feed)} article ${formatBytes(stats.bytes.article)} img ${formatBytes(stats.bytes.images)}</span>
     <span>images <b>${stats.images.realRss}</b> rss ${stats.images.hydrated} page ${stats.images.placeholders} ph ${stats.images.brokenFallbacks} broken</span>
@@ -2128,30 +1702,6 @@ function drawPerfChart() {
   context.shadowBlur = 0;
 }
 
-async function mapWithConcurrency(items, limit, mapper, { onSettled } = {}) {
-  const results = new Array(items.length);
-  let cursor = 0;
-
-  async function worker() {
-    while (cursor < items.length) {
-      const index = cursor;
-      cursor += 1;
-
-      try {
-        results[index] = { status: "fulfilled", value: await mapper(items[index], index) };
-      } catch (reason) {
-        results[index] = { status: "rejected", reason };
-      }
-
-      onSettled?.(items[index], results[index], index);
-    }
-  }
-
-  const workerCount = Math.min(limit, items.length);
-  await Promise.all(Array.from({ length: workerCount }, worker));
-  return results;
-}
-
 function paceFromSlider(value) {
   const normalized = Math.max(0, Math.min(1, Number(value) / 160));
   return 0.006 + Math.pow(normalized, 2.08) * 4.45;
@@ -2174,13 +1724,14 @@ function whisperFriendlySummary(value = "") {
 }
 
 function autoScroll(now = performance.now()) {
-  const elapsed = state.lastFrameTime ? Math.max(1, Math.min(80, now - state.lastFrameTime)) : FRAME_TARGET_MS;
+  const elapsed = state.lastFrameTime ? Math.max(1, Math.min(50, now - state.lastFrameTime)) : FRAME_TARGET_MS;
   state.smoothedFrameMs += (elapsed - state.smoothedFrameMs) * FRAME_SMOOTHING_ALPHA;
-  const frameScale = Math.max(0.9, Math.min(1.06, state.smoothedFrameMs / FRAME_TARGET_MS));
+  const frameScale = Math.min(MAX_MOTION_FRAME_SCALE, elapsed / FRAME_TARGET_MS);
   state.lastFrameTime = now;
   recordFrameSample(now, state.smoothedFrameMs);
 
   if (document.hidden) {
+    state.lastFrameTime = now;
     requestAnimationFrame(autoScroll);
     return;
   }
@@ -2197,13 +1748,18 @@ function autoScroll(now = performance.now()) {
       const bottom = motion.scrollBottom || updateLaneMetrics(index);
       if (bottom <= 0) return;
 
-      const hoverBias = motion.actionHovering ? 0.16 : motion.pointerInside ? 0.58 : 1;
-      const focusBias = index === state.activeLaneIndex ? 0.82 : 1;
-      const autoPace = paceFromSlider(state.speed) * motion.laneDrift * focusBias * viewportAutoPaceScale();
-      const persistentStep = (autoPace + motion.speedBias) * hoverBias;
-      const releaseStep = motion.velocity * (motion.actionHovering ? 0.24 : 1);
-      const targetStep = clampScrollStep(persistentStep + releaseStep);
-      const easing = Math.abs(targetStep) > 4 ? 0.085 : 0.12;
+      const hoverTarget = motion.actionHovering
+        ? HOVER_ACTION_SCALE
+        : motion.hoverEngaged
+          ? HOVER_LANE_SCALE
+          : 1;
+      const hoverEaseBase = motion.actionHovering ? 0.24 : hoverTarget < motion.hoverScale ? 0.16 : 0.2;
+      const hoverEase = 1 - Math.pow(1 - hoverEaseBase, frameScale);
+      motion.hoverScale += (hoverTarget - motion.hoverScale) * hoverEase;
+      const autoPace = paceFromSlider(state.speed) * motion.laneDrift * viewportAutoPaceScale();
+      const targetStep = clampScrollStep((autoPace + motion.speedBias) * motion.hoverScale);
+      const easingBase = Math.abs(targetStep) > 4 ? 0.085 : 0.12;
+      const easing = 1 - Math.pow(1 - easingBase, frameScale);
       motion.smoothStep += (targetStep - motion.smoothStep) * easing;
 
       const step = motion.smoothStep * frameScale;
@@ -2218,13 +1774,10 @@ function autoScroll(now = performance.now()) {
         motion.position = next;
       }
 
-      motion.lastProgrammaticScrollTime = now;
-      track.scrollTop = motion.position;
+      applyAutonomousLanePosition(index, now);
       maybeRenderVirtualLane(index, now);
-      fastScrolling = fastScrolling || Math.abs(step) >= FAST_SCROLL_THRESHOLD;
-      motion.velocity *= 0.992;
-      if (Math.abs(motion.velocity) < 0.003) motion.velocity = 0;
-      if (Math.abs(motion.smoothStep) < 0.003 && !motion.velocity) motion.smoothStep = 0;
+      fastScrolling = fastScrolling || Math.abs(motion.smoothStep) >= FAST_SCROLL_THRESHOLD;
+      if (Math.abs(motion.smoothStep) < 0.003) motion.smoothStep = 0;
     });
 
     if (fastScrolling !== state.isFastScrolling) {
@@ -2272,7 +1825,7 @@ function isTypingTarget(target) {
 }
 
 function handleKeyboard(event) {
-  if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) return;
+  if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target) || event.target?.closest?.("#hostedModule")) return;
 
   if (event.key === " ") {
     event.preventDefault();
@@ -2287,7 +1840,7 @@ function handleKeyboard(event) {
     return;
   }
 
-  if ((MONSTERRA.modules || []).some((module) => module?.handleKey?.(event, moduleContext()))) return;
+  if (event.target.closest?.("#hostedModule")) return;
 
   if (event.key.toLowerCase() === "q") {
     event.preventDefault();
@@ -2358,17 +1911,40 @@ function setupLaneInteraction() {
     const motion = state.laneMotion[index];
     if (!track || !motion) return;
 
+    function syncActionHover() {
+      motion.actionHovering = motion.actionPointerInside || motion.actionFocusInside;
+      lane.classList.toggle("is-action-hover-lane", motion.actionHovering);
+    }
+
+    function engageHoverAfterDwell() {
+      window.clearTimeout(motion.hoverEnterTimer);
+      motion.hoverEnterTimer = window.setTimeout(() => {
+        if (!motion.pointerInside || motion.dragging) return;
+        motion.hoverEngaged = true;
+        lane.classList.add("is-hover-dwell-lane");
+      }, HOVER_DWELL_MS);
+    }
+
     lane.addEventListener("pointerenter", (event) => {
       setActiveLane(index);
       if (event.pointerType === "touch") return;
+      window.clearTimeout(motion.hoverLeaveTimer);
       motion.pointerInside = true;
       lane.classList.add("is-pointer-lane");
+      if (!motion.hoverEngaged) engageHoverAfterDwell();
     });
     lane.addEventListener("pointerleave", (event) => {
       if (event.pointerType === "touch") return;
       motion.pointerInside = false;
-      motion.actionHovering = false;
-      lane.classList.remove("is-pointer-lane", "is-action-hover-lane");
+      motion.actionPointerInside = false;
+      syncActionHover();
+      window.clearTimeout(motion.hoverEnterTimer);
+      window.clearTimeout(motion.hoverLeaveTimer);
+      lane.classList.remove("is-pointer-lane");
+      motion.hoverLeaveTimer = window.setTimeout(() => {
+        motion.hoverEngaged = false;
+        lane.classList.remove("is-hover-dwell-lane");
+      }, HOVER_RELEASE_GRACE_MS);
     });
     lane.addEventListener("focusin", () => setActiveLane(index));
 
@@ -2381,8 +1957,16 @@ function setupLaneInteraction() {
 
     track.addEventListener("scroll", () => {
       const now = performance.now();
+      if (motion.dragging) return;
+      if (Number.isFinite(motion.programmaticScrollTop)) {
+        const reachedProgrammaticTarget = Math.abs(track.scrollTop - motion.programmaticScrollTop) < 1;
+        motion.programmaticScrollTop = null;
+        if (reachedProgrammaticTarget) return;
+      }
+      if (now - motion.lastProgrammaticScrollTime < 32) return;
       motion.position = track.scrollTop;
-      if (motion.dragging || now - motion.lastProgrammaticScrollTime < 80) return;
+      motion.scrollAnchor = track.scrollTop;
+      setVirtualLayerOffset(motion, 0);
       maybeRenderVirtualLane(index, now);
     }, { passive: true });
 
@@ -2395,31 +1979,44 @@ function setupLaneInteraction() {
     track.addEventListener("pointerover", (event) => {
       if (event.pointerType === "touch") return;
       if (!event.target.closest(".story-actions, .story-footer")) return;
-      motion.actionHovering = true;
-      lane.classList.add("is-action-hover-lane");
+      motion.actionPointerInside = true;
+      syncActionHover();
     });
 
     track.addEventListener("pointerout", (event) => {
       if (event.pointerType === "touch") return;
-      if (!motion.actionHovering) return;
       if (event.relatedTarget instanceof Element && event.relatedTarget.closest(".story-actions, .story-footer")) return;
-      motion.actionHovering = false;
-      lane.classList.remove("is-action-hover-lane");
+      motion.actionPointerInside = false;
+      syncActionHover();
+    });
+
+    track.addEventListener("focusin", (event) => {
+      if (!event.target.closest(".story-actions a")) return;
+      motion.actionFocusInside = true;
+      syncActionHover();
+    });
+
+    track.addEventListener("focusout", (event) => {
+      if (event.relatedTarget instanceof Element && event.relatedTarget.closest(".story-actions a")) return;
+      motion.actionFocusInside = false;
+      syncActionHover();
     });
 
     track.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       if (event.pointerType === "touch") return;
       setActiveLane(index);
+      if (event.target.closest(".story-actions a")) return;
+      syncLaneToNativePosition(index);
       motion.dragging = true;
       motion.dragged = false;
       motion.lastY = event.clientY;
       motion.lastTime = performance.now();
       motion.lastDY = 0;
-      motion.velocity = 0;
+      motion.dragDistance = 0;
+      motion.throwVelocity = 0;
       motion.smoothStep = 0;
       track.classList.add("is-dragging");
-      // Keep the release on the pressed link until a real scroll starts.
       motion.pressId=event.pointerId;
       motion.pressTarget=event.target.closest("a[href],button") || track;
       motion.pressTarget.setPointerCapture(event.pointerId);
@@ -2427,22 +2024,27 @@ function setupLaneInteraction() {
 
     track.addEventListener("pointermove", (event) => {
       if (!motion.dragging || event.pointerId !== motion.pressId) return;
-
+      if (!motion.dragged && Math.abs(event.clientY - motion.lastY) < DRAG_THRESHOLD_PX) return;
       const now = performance.now();
       const dy = event.clientY - motion.lastY;
-      if (!motion.dragged) {
-        if (Math.abs(dy) < 5) return;
-        motion.dragged=true;
-        track.setPointerCapture(event.pointerId);
-        clearLaneSpeedBias(index, { announce: true });
-      }
       const dt = Math.max(8, now - motion.lastTime);
       const dragStep = dy * 1.08;
 
       track.scrollTop -= dragStep;
+      motion.programmaticScrollTop = null;
       motion.position = track.scrollTop;
+      motion.scrollAnchor = track.scrollTop;
+      setVirtualLayerOffset(motion, 0);
       renderVirtualLane(index);
-      motion.velocity = clampVelocity((-dragStep / dt) * 18.5);
+      motion.dragDistance += Math.abs(dy);
+      if (motion.dragDistance >= DRAG_THRESHOLD_PX && !motion.dragged) {
+        motion.dragged = true;
+        track.setPointerCapture(event.pointerId);
+        clearLaneSpeedBias(index);
+      }
+      const instantVelocity = clampVelocity((-dragStep / dt) * FRAME_TARGET_MS);
+      const sampleWeight = motion.throwVelocity ? 0.34 : 0.62;
+      motion.throwVelocity += (instantVelocity - motion.throwVelocity) * sampleWeight;
       motion.lastDY = dragStep;
       motion.lastY = event.clientY;
       motion.lastTime = now;
@@ -2450,18 +2052,27 @@ function setupLaneInteraction() {
 
     function releasePointer(event) {
       if (!motion.dragging || event.pointerId !== motion.pressId) return;
-      motion.pressTarget=null;
-      motion.pressId=null;
+      motion.pressId = null;
+      motion.pressTarget = null;
       motion.dragging = false;
       motion.position = track.scrollTop;
       if (motion.dragged) {
-        motion.velocity = clampVelocity(motion.velocity * 1.42);
-        motion.smoothStep = clampScrollStep((motion.smoothStep * 0.28) + (motion.velocity * 0.86));
+        const idleTime = Math.max(0, performance.now() - motion.lastTime);
+        const idleScale = idleTime <= THROW_IDLE_GRACE_MS
+          ? 1
+          : Math.max(0, 1 - ((idleTime - THROW_IDLE_GRACE_MS) / THROW_IDLE_FADE_MS));
+        const rawThrow = clampVelocity(motion.throwVelocity * THROW_PERSIST_SCALE * idleScale);
+        const basePace = paceFromSlider(state.speed) * motion.laneDrift * viewportAutoPaceScale();
+        const throwBias = Math.abs(rawThrow) >= THROW_MIN_BIAS ? rawThrow - basePace : 0;
+        setLaneSpeedBias(index, throwBias, { announce: true, immediate: true });
+        motion.smoothStep = clampScrollStep(rawThrow || basePace);
       }
+      motion.throwVelocity = 0;
       track.classList.remove("is-dragging");
       if (track.hasPointerCapture(event.pointerId)) {
         track.releasePointerCapture(event.pointerId);
       }
+      if (motion.pointerInside && !motion.hoverEngaged) engageHoverAfterDwell();
     }
 
     track.addEventListener("pointerup", releasePointer);
@@ -2621,10 +2232,9 @@ document.addEventListener("pointerdown", (event) => {
 document.addEventListener("keydown", handleKeyboard);
 
 window.addEventListener("hashchange", () => {
-  const requested = normalizeFeedSetId(window.location.hash.replace(/^#/, ""));
-  if (FEED_SETS.some((set) => set.id === requested) && requested !== state.selectedSetId) {
-    selectFeedSet(requested, { persist: false });
-  }
+  if (!FEED_SETS.length) return;
+  const requested = initialFeedSetId();
+  if (requested !== state.selectedSetId || location.hash !== "#" + requested) selectFeedSet(requested, { persist: false });
 });
 
 window.addEventListener("pagehide", () => {
@@ -2648,9 +2258,6 @@ if (reduceMotionQuery.addEventListener) {
 }
 
 startEdition();
-populateFeedSetSelect();
-renderLanes(getSelectedFeedSet());
 startWorldClocks();
 startEmojiGarden();
-loadFeeds();
 autoScroll();

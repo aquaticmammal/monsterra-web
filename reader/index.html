@@ -7,7 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20260517-leaf">
   <meta name="theme-color" content="#10291f">
   <link rel="stylesheet" href="styles.css?v=20260519-breaking7">
-<link rel="stylesheet" href="web.css?v=botanical-preview1">
+<link rel="stylesheet" href="web.css?v=relay-full-1">
+  <link rel="stylesheet" href="hosted-modules/hosted-modules.css">
 </head>
 <body>
   <main class="app-shell">
@@ -24,10 +25,15 @@
           <button id="qualityToggle" type="button" aria-pressed="false" title="Toggle Rich/Smooth visuals">Rich</button>
           <button id="imageAssistToggle" type="button" aria-pressed="true" title="Show or hide publisher photos">Images</button>
           <button id="toolbarToggle" type="button" aria-pressed="false" title="Hide topbar">Hide</button>
-          <button id="share">Copy link</button><span id="edition" role="status">Opening edition…</span><label hidden class="screen-control">
+          <button id="share">Copy link</button><button id="statsToggle" type="button" aria-controls="readerStats" aria-expanded="false" title="Edition status: click to cycle reader statistics (D)"><span id="edition" role="status">Opening edition…</span></button><label class="screen-control">
             Screen
-            <select id="feedSetSelect"></select>
+            <select id="feedSetSelect" aria-label="Choose a desk or screen" disabled><option>Opening desks…</option></select>
           </label>
+          <fieldset id="aggregateTools" hidden>
+            <legend>Aggregate view</legend>
+            <label>Order <select id="aggregateMode"><option value="balanced">Balanced</option><option value="newest">Newest first</option><option value="image-rich">Photos first</option></select></label>
+            <label>Depth <select id="aggregateDepth" title="Within this published edition"><option value="normal">Normal</option><option value="deep">Deep</option><option value="monster">Monster</option></select></label>
+          </fieldset>
           <label class="pace-control">
             Pace
             <input id="speedRange" type="range" min="0" max="160" value="74">
@@ -40,7 +46,8 @@
       </div>
     </section>
 
-    <section id="feedGrid" class="feed-grid" aria-live="polite"></section>
+    <section id="hostedModule" hidden aria-label="Selected screen"></section>
+    <section id="feedGrid" class="feed-grid" aria-label="News lanes"></section>
   </main>
 
   <template id="storyTemplate">
@@ -67,4 +74,5 @@
     </div>
   </template>
 
-  <script defer src="edition.js?v=photos1"></script><script defer src="app.js"></script></body></html>
+  <script defer src="hosted-modules/hosted-modules.js"></script>
+  <script defer src="edition.js?v=relay-full-1"></script><script defer src="app.js?v=relay-full-1"></script></body></html>

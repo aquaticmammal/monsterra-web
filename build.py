@@ -1,32 +1,101 @@
-import time,sys,shutil,json,hashlib
+"""Build a static, allowlisted reader and checked edition manifest."""
+import hashlib
+import json
+import re
+import sys
+import time
 from pathlib import Path
-from urllib.parse import urlsplit
-from collect import validate,sources,photo_hosts
+from collect import ROOT,sources,desks,publisher_hosts,photo_hosts,validate_catalog,validate_package,json_bytes,require
 
-fixture='--fixture' in sys.argv
-d=json.loads(Path('fixture.json' if fixture else 'edition.json').read_text('utf8'))
-validate(d,d['checked'] if fixture else int(time.time()))
-dest=Path('preview' if fixture else 'dist')
-allow=['index.html','app.js','web.css','styles.css','edition.js','assets/favicon.svg','_headers','404.html']
-allow.extend(str(f.relative_to('reader').as_posix()) for f in Path('reader/assets/backdrops').glob('*.svg'))
-if len(allow)!=35: raise ValueError('check artwork inventory')
-registry={k:dict(images=photo_hosts(v),name=v['name'],site=v['site'],hosts=sorted({urlsplit(v['url']).hostname,urlsplit(v['site']).hostname})) for k,v in sources.items()}
-extra=['editions/index.json','editions/iran-palestine.json']
-for path in [dest,*dest.rglob('*')]:
-    if path.is_symlink() or (path.is_file() and path.relative_to(dest).as_posix() not in allow+extra):raise ValueError(path)
-for file in allow:
-    src=Path('reader')/file
-    if src.resolve().parent!=src.absolute().parent or src.is_symlink(): raise ValueError(src)
-    s=src.read_text('utf8')
-    if any(x in s.lower() for x in ('allorigins','codetabs','rss2json','file://','c:\\users','127.0.0.1','localhost','api_token','private key')):raise ValueError(file)
-    if file=='_headers':s=s.replace('img-src', 'img-src '+' '.join('https://'+h for h in sorted({host for v in sources.values() for host in photo_hosts(v)})))
-    if file=='edition.js':s='const PUBLISHERS='+json.dumps(registry)+';\n'+s
-    if file=='index.html' and fixture:s=s.replace('>Monsterra</p>','>Monsterra · Archive</p>')
-    out=dest/file
-    out.parent.mkdir(exist_ok=True,parents=True)
-    out.write_text(s,'utf8')
-body=json.dumps(d,separators=(',',':'),ensure_ascii=False).encode()
-(dest/'editions').mkdir(exist_ok=True)
-(dest/extra[1]).write_bytes(body)
-(dest/extra[0]).write_text(json.dumps(dict(checked=d['checked'],sha256=hashlib.sha256(body).hexdigest())),'utf8')
-print(dest,len(allow)+2,'files',len(body),'edition bytes')
+FIXTURE='--fixture' in sys.argv
+ART=[
+'botanical-canopy-01.svg','botanical-canopy-02.svg','botanical-fern-07.svg','botanical-fern-08.svg',
+'botanical-frond-03.svg','botanical-frond-04.svg','botanical-garden-12.svg','botanical-lily-09.svg',
+'botanical-lily-10.svg','botanical-monstera-05.svg','botanical-monstera-06.svg','botanical-moss-11.svg','botanical-stems-13.svg',
+'landscape-coast-05.svg','landscape-dune-03.svg','landscape-fog-06.svg','landscape-lake-04.svg',
+'landscape-marsh-01.svg','landscape-ridge-02.svg','landscape-twilight-08.svg','landscape-valley-07.svg',
+'texture-bark-03.svg','texture-clay-06.svg','texture-moss-05.svg','texture-sand-04.svg','texture-stone-01.svg','texture-water-02.svg',
+]
+MODULES=[
+'hosted-modules/hosted-modules.js','hosted-modules/hosted-modules.css',
+'hosted-modules/epiphyte-arcade.js','hosted-modules/epiphytes.css',
+'hosted-modules/lucky-lane.js','hosted-modules/lucky-lane.css',
+'hosted-modules/little-greenhouse/index.html','hosted-modules/little-greenhouse/greenhouse.css',
+'hosted-modules/little-greenhouse/greenhouse.js',
+]
+STATIC=['index.html','app.js','web.css','styles.css','edition.js','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
+
+def secure_path(path):
+    require(path.resolve()==path.absolute() and not path.is_symlink(),'unsafe path: '+str(path))
+    return path
+
+def registry():
+    return {sid:dict(name=v['name'],site=v['site'],hosts=publisher_hosts(v),images=photo_hosts(v),
+        language=v.get('language','en'),family=v.get('family',''),enabled=v['enabled']) for sid,v in sources.items()}
+
+def header_and_meta(s):
+    # Pages restricts every header line to 2,000 characters. The header allows
+    # HTTPS image loading as an upper bound; an early meta CSP imposes the
+    # EXACT approved host list. Browsers enforce both policies together.
+    require("img-src 'self' data:;" in s,'missing baseline image policy')
+    require("connect-src 'self'" in s and "script-src 'self'" in s and "object-src 'none'" in s,'required CSP')
+    header=s.replace("img-src 'self' data:;","img-src 'self' data: https:;")
+    require(all(len(line)<=2000 for line in header.splitlines()),'oversize header')
+    hosts=sorted({h for v in sources.values() for h in photo_hosts(v)})
+    meta = "<meta http-equiv=\"Content-Security-Policy\" content=\"img-src 'self' data: " + " ".join("https://"+h for h in hosts) + ";\">"
+    return header,meta
+
+def main():
+    validate_catalog()
+    package_path=secure_path(ROOT/('fixture-data.json' if FIXTURE else 'editions-data.json'))
+    package=json.loads(package_path.read_bytes())
+    validate_package(package,int(time.time()),fixture=FIXTURE)
+    dest=secure_path(ROOT/('preview' if FIXTURE else 'dist'))
+    reader=secure_path(ROOT/'reader')
+    files={name:secure_path(reader/name) for name in STATIC}
+    require(all(p.is_file() for p in files.values()),'missing allowlisted reader file: '+str([n for n,p in files.items() if not p.is_file()]))
+    extra=['editions/index.json']+['editions/'+sid+'.json' for sid in package['editions']]
+    known_editions={'editions/'+sid+'.json' for sid,s in desks.items() if s['kind']!='module'}
+    for path in [dest,*dest.rglob('*')]:
+        secure_path(path)
+        if path.is_file():
+            rel=path.relative_to(dest).as_posix()
+            require(rel in STATIC or rel in known_editions or rel=='editions/index.json','unexpected output file: '+rel)
+
+    header,meta=header_and_meta(files['_headers'].read_text('utf8'))
+    texts={}
+    for name,path in files.items():
+        text=path.read_text('utf8')
+        # Runtime modules are local only. Don't publish old proxy code, paths,
+        # keys, or a local-server URL in the static reader.
+        require(not any(x in text.lower() for x in ('allorigins.win','api.codetabs.com','api.rss2json.com','file://','c:\\users','127.0.0.1','localhost','api_token','private key')),'private/unsupported reader content: '+name)
+        if name=='_headers':text=header
+        if name=='edition.js':text='const PUBLISHERS='+json.dumps(registry(),ensure_ascii=True,separators=(',',':'))+';\n'+text
+        if name=='index.html':
+            require('<head>' in text,'missing head')
+            text=text.replace('<head>','<head>\n  '+meta,1)
+            if FIXTURE:
+                text=text.replace('>Monsterra</p>','>Monsterra · Dated archive</p>')
+                text=text.replace('<title>Monsterra</title>','<title>Monsterra · Dated archive</title>')
+        texts[name]=text
+
+    dest.mkdir(exist_ok=True)
+    for name,text in texts.items():
+        out=secure_path(dest/name)
+        out.parent.mkdir(exist_ok=True,parents=True)
+        out.write_text(text,'utf8')
+    for sid,d in package['editions'].items():
+        out=secure_path(dest/'editions'/f'{sid}.json')
+        out.parent.mkdir(exist_ok=True,parents=True)
+        out.write_bytes(json_bytes(d))
+    # Only remove previously generated catalogued edition files that aren't
+    # in the checked manifest. No other files can be touched.
+    for name in sorted(known_editions-set(extra)):
+        path=secure_path(dest/name)
+        if path.is_file():path.unlink()
+    meta_path=secure_path(dest/'editions/index.json')
+    meta_path.parent.mkdir(exist_ok=True,parents=True)
+    meta_path.write_bytes(json_bytes(package['manifest']))
+    print(dest,len(STATIC)+len(extra),'allowlisted files',len(package['editions']),'checked editions')
+
+if __name__=='__main__':main()

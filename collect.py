@@ -1,153 +1,456 @@
-"""Direct feeds only. Never fetch a link found inside a story."""
+"""One bounded collection per public, catalogued HTTPS feed; all desks reuse its output.
+
+Nothing from a feed is fetched: only the explicitly configured feed URLs.
+Photo URLs are validated link metadata (not downloaded or republished).
+A prior good edition remains available when its replacement is incomplete.
+"""
+import argparse
 import concurrent.futures as futures
-import socket,ipaddress,json,re,html,hashlib,subprocess,sys
+import hashlib
+import html
+import ipaddress
+import json
+import re
+import socket
+import subprocess
+import threading
+import time
 import xml.etree.ElementTree as ET
+from collections import defaultdict, deque
 from datetime import datetime,timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlsplit,urljoin
-config=json.loads(Path('sources.json').read_text('utf8'))
+
+ROOT=Path(__file__).resolve().parent
+config=json.loads((ROOT/'sources.json').read_text('utf8'))
 sources=config['sources']
+screens=config['screens']
+desks={s['id']:s for s in screens}
+DATA_DESKS=[s for s in screens if s['kind']!='module']
+MAIN='iran-palestine'
 DAY=86400
-def stamp(t):
-    return datetime.fromtimestamp(t,timezone.utc).isoformat(timespec='seconds')
+MAX_RAW=5_000_000
+MAX_PACKAGE=50_000_000
+AGGREGATE_CAP={'all':720,'all-news-2':540,'all-all':960}
+MAIN_LIMIT=456
+OTHER_LIMIT=2000
+MAX_WORKERS=12
+MAX_COLLECTION_SECONDS=720
+ID_RE=re.compile(r'[a-z0-9][a-z0-9-]{0,127}')
+HOST_RE=re.compile(r'[a-z0-9][a-z0-9.-]*\.[a-z]{2,63}')
+EXTRA_PHOTOS={
+    'Tehran Times':['media.tehrantimes.com','media.mehrnews.com'],
+    'The Cradle':['thecradle-main.oss-eu-central-1.aliyuncs.com'],
+}
+SUPPORTED_FORMATS={'','reddit-rss','wordpress-json'}
+BASE_ALLOWED='https://monsterra-news.pages.dev'
+
+def require(ok,msg='invalid edition'):
+    if not ok:raise ValueError(msg)
+
+def stamp(t):return datetime.fromtimestamp(t,timezone.utc).isoformat(timespec='seconds')
 def date(s):
     try:
-        try: d=datetime.fromisoformat(s.replace('Z','+00:00'))
-        except ValueError: d=parsedate_to_datetime(s)
+        try:d=datetime.fromisoformat(s.replace('Z','+00:00'))
+        except ValueError:d=parsedate_to_datetime(s)
         return int(d.timestamp()) if d.tzinfo else 0
     except (ValueError,TypeError,OverflowError,AttributeError):return 0
 
-def fetch(url):
-    host=urlsplit(url).hostname
-    assert url.startswith('https://') and re.fullmatch('[a-z0-9.-]+',host)
-    ip=socket.getaddrinfo(host,443,socket.AF_INET,socket.SOCK_STREAM)[0][4][0]
-    if not ipaddress.ip_address(ip).is_global: raise ValueError('nonpublic')
-    args=['curl','-q','--noproxy','*','--resolve',f'{host}:443:{ip}','--proto','=https','--fail','-sS','--max-time','16','--max-filesize','5000000','-A','Monsterra/1.0 (RSS reader)','-w','\n%{http_code}',url]
-    raw=subprocess.run(args,capture_output=True,check=True,timeout=19).stdout
-    data,code=raw.rsplit(b'\n',1)
-    if code!=b'200' or len(data)>5000000: raise ValueError(code.decode()[:3])
-    return data
+def public_host(host):
+    if not isinstance(host,str) or len(host)>253 or not HOST_RE.fullmatch(host):return False
+    if host.endswith(('.local','.localhost','.internal','.lan','.home','.test','.invalid')):return False
+    return not any(not p or p.startswith('-') or p.endswith('-') or len(p)>63 for p in host.split('.'))
+
+def https_host(url,limit=1800):
+    if not isinstance(url,str) or not 0<len(url)<=limit or re.search(r'[\x00-\x20\\]',url):return None
+    try:
+        u=urlsplit(url)
+        # No IP literals, credentials, ports, fragments on endpoints, or encoded host.
+        return u.hostname if u.scheme=='https' and u.netloc==u.hostname and public_host(u.hostname) else None
+    except ValueError:return None
+
+def publisher_hosts(v):
+    return sorted({h for h in (https_host(v['site']),https_host(v['url'])) if h})
 
 def safe(link,v):
-    try:
-        u=urlsplit(link)
-        return (u.scheme=='https' and u.netloc in (urlsplit(v['site']).hostname,urlsplit(v['url']).hostname)
-            and len(link)<=1800 and not re.search(r'[\x00-\x20\\]',link))
-    except ValueError:return False
-EXTRA_PHOTOS={
-    'Tehran Times':['media.tehrantimes.com','media.mehrnews.com'],
-    'The Cradle':['thecradle-main.oss-eu-central-1.aliyuncs.com']
-}
+    return https_host(link) in publisher_hosts(v)
+
 def photo_hosts(v):
-    return sorted({urlsplit(v['site']).hostname,urlsplit(v['url']).hostname,*EXTRA_PHOTOS.get(v['name'],[])})
+    return sorted(set(publisher_hosts(v))|{h for h in EXTRA_PHOTOS.get(v['name'],[]) if public_host(h)})
+
 def picture_ok(link,v):
-    try:
-        u=urlsplit(link)
-        return (u.scheme=='https' and u.netloc in photo_hosts(v) and len(link)<1500
-          and not re.search(r'[\x00-\x20\\]|/pixel|gravatar|\.svg|\.mp[34]|\.pdf|tracking',link,re.I))
-    except ValueError: return False
+    return bool(https_host(link,1500) in photo_hosts(v) and
+        not re.search(r'/pixel|gravatar|\.svg|\.mp[34]|\.pdf|tracking',link,re.I))
+
+def desk_sources(s):
+    if s['kind']=='aggregate':
+        return list(dict.fromkeys(sid for ss in screens if ss['kind']=='regular' and
+            (s['id']=='all-all' or ss['group']==s['group']) for lane in ss['lanes'] for sid in lane['sources']))
+    return list(dict.fromkeys(sid for lane in s['lanes'] for sid in lane['sources']))
+
+def eligible_age(s):
+    # The hard-news edition retains its existing 7-day window. Slow publishing
+    # arts/curiosity desks may show clearly dated essays for up to 90 days.
+    return (90 if s['group']=='curiosity' or s['id']=='all-all' else 7)*DAY
+
+def limit_for(s):
+    return MAIN_LIMIT if s['id']==MAIN else AGGREGATE_CAP.get(s['id'],OTHER_LIMIT)
+
+def validate_catalog():
+    require(len(desks)==len(screens) and len(screens)==33,'catalog desk count')
+    require(sum(s['kind']=='regular' for s in screens)==22,'regular count')
+    require(sum(s['kind']=='aggregate' for s in screens)==3,'aggregate count')
+    require(len(sources)==394,'catalog source count')
+    for sid,v in sources.items():
+        require(ID_RE.fullmatch(sid) and isinstance(v['name'],str) and 1<=len(v['name'])<=120,'bad source')
+        require(isinstance(v['enabled'],bool),'source enabled')
+        require(re.fullmatch(r'[a-z]{2}(?:-[a-zA-Z]{2})?',v.get('language','en')),'source language')
+        if v['enabled']:
+            require(https_host(v['site']) and https_host(v['url']) and not urlsplit(v['url']).fragment,'unsafe configured source')
+            require(v.get('feedFormat','') in SUPPORTED_FORMATS,'unknown enabled feed format')
+    for s in screens:
+        require(ID_RE.fullmatch(s['id']) and s['kind'] in ('regular','aggregate','module') and s['group'] in ('news','curiosity'),'bad screen')
+        require(isinstance(s['label'],str) and 1<=len(s['label'])<=100 and 1<=len(s['lanes'])<=3,'bad lanes')
+        for l in s['lanes']:
+            require(re.fullmatch(r'#[a-fA-F0-9]{6}',l['accent']) and 1<=len(l['lane'])<=100,'bad lane')
+            require(len(l['sources'])==len(set(l['sources'])) and all(k in sources for k in l['sources']),'unknown/duplicate source')
+        if s['kind']=='module':require(ID_RE.fullmatch(s['moduleId']),'bad module')
+        else:require(s['id'] in AGGREGATE_CAP or all(l['sources'] for l in s['lanes']),'empty lane definitions')
+
+# Serialize requests per hostname and leave a small quiet interval. Workers
+# process groups, not individual tasks that contend for the same host.
+def fetch(url,timeout=16,allowed_endpoints=None):
+    host=https_host(url)
+    require(host and not urlsplit(url).fragment,'invalid HTTPS endpoint')
+    if allowed_endpoints is not None:require(url in allowed_endpoints,'endpoint not in catalog')
+    addrs=socket.getaddrinfo(host,443,socket.AF_INET,socket.SOCK_STREAM)
+    ips=sorted({a[4][0] for a in addrs})
+    require(ips and all(ipaddress.ip_address(ip).is_global for ip in ips),'nonpublic DNS response')
+    # Resolve/pin IP, verify certificate, prohibit proxy, redirects and protocols
+    # other than HTTPS. Never read a user curlrc or disable certificate checks.
+    args=['curl','-q','--noproxy','*','--resolve',f'{host}:443:{ips[0]}','--proto','=https',
+          '--fail','-sS','--connect-timeout','7','--max-time',str(timeout),'--max-filesize',str(MAX_RAW),
+          '-A','Monsterra/1.0 (RSS reader)','-w','\n%{http_code}',url]
+    raw=subprocess.run(args,capture_output=True,check=True,timeout=timeout+3).stdout
+    data,code=raw.rsplit(b'\n',1)
+    require(code==b'200' and 0<len(data)<=MAX_RAW,'not a bounded 200 response')
+    return data
+
 def picture(i,v):
     urls=[]
     for x in i:
-        if x.tag in ('thumbnail','content','enclosure') and x.get('url') and x.get('type','image/').startswith('image/'):
-            urls.append(x.get('url'))
+        if x.tag in ('thumbnail','content','enclosure') and x.get('url') and x.get('type','image/').startswith('image/'):urls.append(x.get('url'))
         if x.tag=='image' and x.text:urls.append(x.text)
     for tag in ('description','encoded','content'):
         urls.extend(re.findall(r'<img[^>]*?\s(?:data-)?src=["\x27]([^"\x27]+)',i.findtext(tag) or '',re.I))
+    return first_photo(urls,v)
+
+def first_photo(urls,v):
     for raw in urls:
+        if not isinstance(raw,str):continue
         link=urljoin(v['site'],html.unescape(raw.strip()))
         if picture_ok(link,v):return link
     return ''
+
+def title_text(raw):
+    return ' '.join(re.sub('<[^>]+>','',html.unescape(raw or '')).split())[:280]
+
 def extract(raw,v):
-    if b'<!ENTITY' in raw.upper() or b'<!DOCTYPE' in raw.upper() or b'\0' in raw:raise ValueError('unsupported XML')
-    # Some publishers append a metrics tag after the closing RSS element.
-    if b'</rss>' in raw: raw=raw.split(b'</rss>',1)[0]+b'</rss>'
+    if v.get('feedFormat')=='wordpress-json':
+        # Existing catalog uses this adapter for Civil Eats, specifically the
+        # WordPress posts endpoint; use only public canonical link and image metadata.
+        rows=json.loads(raw)
+        require(isinstance(rows,list),'not WP posts')
+        for i in rows[:100]:
+            if not isinstance(i,dict):continue
+            title=title_text((i.get('title') or {}).get('rendered',''))
+            rawlink=i.get('link')
+            if not isinstance(rawlink,str):continue
+            url=urljoin(v['site'],rawlink).split('#')[0]
+            rawdate=i.get('date_gmt') or ''
+            when=date(rawdate+'Z' if rawdate and not rawdate.endswith('Z') else rawdate)
+            imgs=[]
+            for m in (i.get('_embedded') or {}).get('wp:featuredmedia',[]):
+                if isinstance(m,dict):imgs.append(m.get('source_url'))
+            if safe(url,v) and title and when:yield [title,url,when,first_photo(imgs,v)]
+        return
+    require(v.get('feedFormat','') in ('','reddit-rss'),'unsupported feed format')
+    require(len(raw)<=MAX_RAW and not any(x in raw.upper() for x in (b'<!ENTITY',b'<!DOCTYPE')) and b'\0' not in raw,'unsupported XML')
+    # Some publishers append metrics after the RSS closing tag.
+    if b'</rss>' in raw:raw=raw.split(b'</rss>',1)[0]+b'</rss>'
     root=ET.fromstring(raw)
-    for e in root.iter():
-        e.tag=e.tag.split('}')[-1]
-    if root.tag.lower() not in ('rss','feed','rdf'):raise ValueError('not a feed')
-    for i in list(root.iter('item'))+list(root.iter('entry')):
+    for e in root.iter():e.tag=e.tag.split('}')[-1]
+    require(root.tag.lower() in ('rss','feed','rdf'),'not RSS or Atom')
+    for i in (list(root.iter('item'))+list(root.iter('entry')))[:300]:
         link=next((x.get('href') or x.text for x in i.findall('link') if x.get('rel','alternate')=='alternate'),None)
         if not link:continue
         url=urljoin(v['site'],link.strip()).split('#')[0]
         when=date(next((i.findtext(k) for k in ['pubDate','published','date','updated'] if i.findtext(k)),''))
-        title=' '.join(re.sub('<[^>]+>','',html.unescape(i.findtext('title') or '')).split())[:280]
+        title=title_text(i.findtext('title') or '')
         if safe(url,v) and title and when:yield [title,url,when,picture(i,v)]
 
-def obtain(sid):
-    try:
-        items=list(extract(fetch(sources[sid]['url']),sources[sid]))
-        if not items: raise ValueError('no usable links')
-        print(sid,len(items),stamp(max(i[2] for i in items))[:10],flush=True)
-        return sid,items
-    except Exception as ex:
-        print(sid,type(ex).__name__,getattr(ex,'returncode',''),flush=True)
-        return sid,None
+def collect_feeds():
+    started=time.monotonic()
+    grouped=defaultdict(list)
+    for sid,v in sources.items():
+        if v['enabled']:grouped[v['url']].append(sid)
+    hosts=defaultdict(list)
+    priority=set(desk_sources(desks[MAIN]))
+    for url,sids in sorted(grouped.items(),key=lambda e:(not bool(priority.intersection(e[1])),e[0])):
+        hosts[https_host(url)].append((url,sids))
+    deadline=time.monotonic()+MAX_COLLECTION_SECONDS
+    allow=frozenset(grouped)
+    def collect_host(items):
+        result={}
+        metrics=dict(received_body_bytes=0,http_success=0,http_failure=0,deadline_skips=0,parsed_endpoints=0)
+        for url,sids in items:
+            if time.monotonic()>=deadline:
+                result.update(dict.fromkeys(sids,None));metrics['deadline_skips']+=1;continue
+            try:raw=fetch(url,allowed_endpoints=allow)
+            except Exception as e:
+                metrics['http_failure']+=1
+                for sid in sids:print(sid,type(e).__name__,getattr(e,'returncode',''),flush=True)
+                result.update(dict.fromkeys(sids,None))
+            else:
+                metrics['http_success']+=1
+                metrics['received_body_bytes']+=len(raw)
+                # The bytes are cached for every alias/desk: no second fetch.
+                for sid in sids:
+                    try:
+                        rows=list(extract(raw,sources[sid]))
+                        require(rows,'no usable links')
+                        result[sid]=rows
+                        print(sid,len(rows),stamp(max(i[2] for i in rows))[:10],flush=True)
+                    except Exception as e:
+                        print(sid,type(e).__name__,flush=True)
+                        result[sid]=None
+                if any(result.get(sid) for sid in sids):metrics['parsed_endpoints']+=1
+            time.sleep(.5)
+        return result,metrics
+    result={}
+    totals=dict(received_body_bytes=0,http_success=0,http_failure=0,deadline_skips=0,parsed_endpoints=0)
+    # One concurrent request per host; limit distinct hosts to twelve.
+    order=sorted(hosts.items(),key=lambda e:(not any(priority.intersection(sids) for _,sids in e[1]),e[0]))
+    with futures.ThreadPoolExecutor(MAX_WORKERS) as pool:
+        for pending in futures.as_completed([pool.submit(collect_host,items) for _,items in order]):
+            rows,metrics=pending.result()
+            result.update(rows)
+            for key,value in metrics.items():totals[key]+=value
+    print('Feed collection summary',json.dumps(dict(unique_endpoints=len(grouped),**totals,elapsed_seconds=round(time.monotonic()-started,2))),flush=True)
+    return result
 
-def make(result,now,prior=None):
-    data=dict(version=1,desk='iran-palestine',checked=now,sources={},stories={},lanes=[])
-    for sid,items in result.items():
+def interleave(keys,stories):
+    queues={}
+    for key in sorted(keys,key=lambda k:(-stories[k][3],k)):
+        queues.setdefault(stories[key][0],deque()).append(key)
+    ordered=[]
+    while queues:
+        for sid,q in list(queues.items()):
+            ordered.append(q.popleft())
+            if not q:del queues[sid]
+    return ordered
+
+def make(result,now,prior=None,desk_id=MAIN):
+    s=desks[desk_id]
+    data=dict(version=1,desk=desk_id,checked=now,sources={},stories={},lanes=[])
+    for sid in desk_sources(s):
+        v=sources[sid]
+        if not v['enabled']:continue
+        items=result.get(sid)
         checked=now
         if not items and prior and sid in prior['sources']:
             checked=prior['sources'][sid]
-            if not 0<=now-checked<=DAY: continue
-            items=[s[1:] for s in prior['stories'].values() if s[0]==sid]
+            if not 0<=now-checked<=DAY:continue
+            items=[r[1:] for r in prior['stories'].values() if r[0]==sid]
         if not items:continue
         for title,url,t,*photo in sorted(items,key=lambda i:-i[2])[:24]:
-            if not -600<=now-t<=7*DAY or not safe(url,sources[sid]):continue
+            if not -600<=now-t<=eligible_age(s) or not safe(url,v):continue
             key=hashlib.sha256(url.encode()).hexdigest()[:24]
-            image=photo[0] if photo and picture_ok(photo[0],sources[sid]) else ''
+            image=photo[0] if photo and picture_ok(photo[0],v) else ''
             data['stories'].setdefault(key,[sid,title,url,t,image])
-            data['sources'][sid]=checked
-    for l in config['lanes']:
-        keys=[k for k,s in data['stories'].items() if s[0] in l['sources']]
-        keys.sort(key=lambda k:-data['stories'][k][3])
-        lane=[]
-        while keys:
-            # One headline per publisher per round, in descending news order.
-            seen=set()
-            for k in keys[:]:
-                publisher=data['stories'][k][0]
-                if publisher not in seen:
-                    lane.append(k);seen.add(publisher);keys.remove(k)
-        data['lanes'].append(lane)
+    if s['kind']=='aggregate':
+        ordered=interleave(list(data['stories']),data['stories'])[:limit_for(s)]
+        data['lanes']=[ordered[i::len(s['lanes'])] for i in range(len(s['lanes']))]
+    else:
+        for lane in s['lanes']:
+            keys=[k for k,r in data['stories'].items() if r[0] in lane['sources']]
+            data['lanes'].append(interleave(keys,data['stories'])[:limit_for(s)])
+    used=set(k for lane in data['lanes'] for k in lane)
+    # A cap protects the main desk's previous validated maximum and all outputs.
+    if len(used)>limit_for(s):
+        ordered=interleave(list(used),data['stories'])[:limit_for(s)]
+        used=set(ordered)
+        data['lanes']=[[k for k in lane if k in used] for lane in data['lanes']]
+    data['stories']={k:r for k,r in data['stories'].items() if k in used}
+    for sid in {r[0] for r in data['stories'].values()}:
+        if result.get(sid):data['sources'][sid]=now
+        else:data['sources'][sid]=prior['sources'][sid]
     return data
 
-def validate(d,now):
-    def require(x,msg='invalid edition'):
-        if not x:raise ValueError(msg)
-    require(set(d)=={'version','desk','checked','sources','stories','lanes'} and d['version']==1 and d['desk']=='iran-palestine')
+def validate(d,now,partial=False):
+    require(isinstance(d,dict) and set(d)=={'version','desk','checked','sources','stories','lanes'} and d['version']==1,'edition schema')
+    desk_id=d['desk']
+    require(desk_id in desks and desks[desk_id]['kind']!='module','invalid desk')
+    s=desks[desk_id]
     t=d['checked']
-    require(type(t)==int and -60<=now-t<=3600 and len(d['lanes'])==3 and len(d['stories'])<=456)
-    for sid,ts in d['sources'].items():require(sid in sources and type(ts)==int and 0<=t-ts<=DAY)
-    for k,(sid,title,url,pub,*photo) in d['stories'].items():
-        require(len(photo)<=1 and (not photo or not photo[0] or picture_ok(photo[0],sources[sid])))
-        require(sid in d['sources'] and type(title)==str and 0<len(title)<=280 and safe(url,sources[sid]))
-        require(hashlib.sha256(url.encode()).hexdigest()[:24]==k and type(pub)==int and -600<=t-pub<=7*DAY)
+    require(type(t)==int and -60<=now-t<=3600 and isinstance(d['lanes'],list) and len(d['lanes'])==len(s['lanes']),'invalid time/lane count')
+    require(isinstance(d['sources'],dict) and isinstance(d['stories'],dict) and len(d['stories'])<=limit_for(s),'invalid story count')
+    members=set(desk_sources(s))
+    for sid,ts in d['sources'].items():
+        require(sid in members and type(ts)==int and 0<=t-ts<=DAY,'invalid source or check time')
+    for k,r in d['stories'].items():
+        require(isinstance(r,list) and len(r) in (4,5),'story schema')
+        sid,title,url,pub,*photo=r
+        require(sid in d['sources'] and type(title)==str and 0<len(title)<=280 and safe(url,sources[sid]),'invalid canonical story')
+        require(not photo or isinstance(photo[0],str) and (not photo[0] or picture_ok(photo[0],sources[sid])),'unsafe photo')
+        require(hashlib.sha256(url.encode()).hexdigest()[:24]==k and type(pub)==int and -600<=t-pub<=eligible_age(s),'invalid story identity/date')
+    used=set()
     for i,lane in enumerate(d['lanes']):
+        require(isinstance(lane,list) and all(isinstance(k,str) and k in d['stories'] for k in lane),'missing lane story')
         ids={d['stories'][k][0] for k in lane}
-        require(ids.issubset(config['lanes'][i]['sources']) and len(lane)==len(set(lane))>=6 and len(ids)>=2 and any(d['sources'][s]==t for s in ids),f'lane {i+1} needs 6 stories and two publishers')
-    require(any(t-v[3]<DAY for v in d['stories'].values()),'nothing recent')
+        require(ids.issubset(members if s['kind']=='aggregate' else set(s['lanes'][i]['sources'])) and len(lane)==len(set(lane)),'invalid lane membership')
+        used.update(lane)
+        if desk_id==MAIN:
+            require(len(lane)>=6 and len(ids)>=2 and any(d['sources'][sid]==t for sid in ids),f'main lane {i+1} needs 6 stories, 2 publishers and a fresh fetch')
+        elif not partial:require(len(lane)>0,f'{desk_id} lane {i+1} empty')
+    require(used==set(d['stories']) and bool(used),'unreferenced/no stories')
+    require(set(d['sources'])=={r[0] for r in d['stories'].values()},'unreferenced sources')
+    if desk_id==MAIN:require(any(t-r[3]<DAY for r in d['stories'].values()),'main edition has nothing recent')
+    else:require(any(ts==t for ts in d['sources'].values()),'nothing directly refreshed')
 
-if __name__=='__main__':
-    now=int(datetime.now(timezone.utc).timestamp())
-    if '--fixture' in sys.argv:
-        prev=json.loads(Path(sys.argv[-1]).read_text('utf8'))
-        now=date(prev['generatedAt'])
-        result={k:[[s['title'][:280],s['originalUrl'],date(s['date'])] for s in v['stories']] for k,v in prev['sources'].items() if not v.get('carriedForward') and v.get('transport')=='direct'}
-        edition=make(result,now)
+def json_bytes(d):
+    return json.dumps(d,ensure_ascii=False,separators=(',',':'),sort_keys=True).encode('utf8')
+
+def desk_info(s,state,edition=None,reason=''):
+    info=dict(id=s['id'],label=s['label'],name=s['label'],group=s['group'],lanes=s['lanes'],state=state,
+        checked=edition['checked'] if edition else None,sha256=hashlib.sha256(json_bytes(edition)).hexdigest() if edition else None)
+    if s['kind']=='module':info['moduleId']=s['moduleId']
+    if reason:info['reason']=reason[:200]
+    return info
+
+def previous_editions(base):
+    require(base==BASE_ALLOWED,'unexpected production base URL')
+    prior={}
+    try:
+        manifest=json.loads(fetch(base+'/editions/index.json',timeout=6))
+        if isinstance(manifest.get('desks'),list):
+            ids=[s['id'] for s in manifest['desks'] if isinstance(s,dict) and s.get('id') in desks and s.get('state') in ('ready','delayed')]
+        else:ids=[MAIN] # migration from original single-desk manifest
+    except Exception as e:
+        print('Previous manifest unavailable:',type(e).__name__,flush=True)
+        ids=[MAIN]
+    # Same-origin known desk identifiers, not untrusted URLs from the manifest.
+    for sid in dict.fromkeys(ids):
+        try:
+            d=json.loads(fetch(base+'/editions/'+sid+'.json',timeout=6))
+            validate(d,d['checked'],partial=True)
+            require(d['desk']==sid and d['checked']<=int(time.time())+60,'future/mismatched edition')
+            prior[sid]=d
+        except Exception as e:print('Previous',sid,'not usable:',type(e).__name__,flush=True)
+    return prior
+
+def still_lost(previous,candidate,results,now):
+    # Preserve a complete prior output if a failed endpoint would otherwise
+    # remove a source with still-in-window stories that readers already had.
+    return bool(previous and any(r[0] not in candidate['sources'] and not results.get(r[0]) and
+        sources[r[0]]['enabled'] and 0<=now-r[3]<=eligible_age(desks[previous['desk']])
+        for r in previous['stories'].values()))
+
+def assemble(result,now,prior=None,archive=False,fixture_desks=None):
+    prior=prior or {}
+    editions={}
+    infos=[]
+    for s in screens:
+        sid=s['id']
+        if s['kind']=='module':
+            infos.append(desk_info(s,'module'));continue
+        old=prior.get(sid)
+        fresh=None
+        if fixture_desks is not None and sid not in fixture_desks:
+            infos.append(desk_info(s,'unavailable',reason='No dated fixture for this desk'));continue
+        try:
+            fresh=make(result,now,old,desk_id=sid)
+            validate(fresh,now)
+            if still_lost(old,fresh,result,now):raise ValueError('a previously available source failed; kept last good edition')
+            chosen,state=fresh,'ready';reason=''
+        except (ValueError,KeyError,TypeError) as e:
+            if old:
+                chosen,state,reason=old,'delayed',str(e)
+            elif sid!=MAIN:
+                try:
+                    validate(fresh,now,partial=True)
+                    chosen,state,reason=fresh,'delayed','Partial first edition; one or more lanes unavailable'
+                except (ValueError,KeyError,TypeError,UnboundLocalError):
+                    chosen,state,reason=None,'unavailable','No usable directly refreshed edition'
+            else:chosen,state,reason=None,'unavailable','No validated main edition'
+        if chosen:editions[sid]=chosen
+        infos.append(desk_info(s,state,chosen,reason))
+        print('Desk',sid,state,len(chosen['stories']) if chosen else 0,flush=True)
+    manifest=dict(version=1,checked=now,desks=infos)
+    if archive:manifest['archive']=True
+    return dict(manifest=manifest,editions=editions)
+
+def validate_package(package,now,fixture=False):
+    require(isinstance(package,dict) and set(package)=={'manifest','editions'},'package schema')
+    m=package['manifest'];editions=package['editions']
+    require(m.get('version')==1 and type(m.get('checked'))==int and isinstance(m.get('desks'),list),'bad manifest')
+    require(bool(m.get('archive'))==fixture,'fixture cannot be deployed as live edition')
+    require(fixture or -60<=now-m['checked']<=3600,'stale package')
+    require([i['id'] for i in m['desks']]==[s['id'] for s in screens],'unexpected/missing manifest desks')
+    found=set()
+    for info,s in zip(m['desks'],screens):
+        sid=s['id'];state=info.get('state');d=editions.get(sid)
+        require(state in ('ready','delayed','unavailable','module'),'invalid status')
+        require((s['kind']=='module')==(state=='module'),'module state mismatch')
+        require(info==desk_info(s,state,d,info.get('reason','')),'manifest metadata/hash mismatch')
+        if state in ('ready','delayed'):
+            require(d and d['desk']==sid and d['checked']<=m['checked']+60,'edition identity or date')
+            validate(d,d['checked'] if state=='delayed' or fixture else m['checked'],partial=state=='delayed')
+            found.add(sid)
+        else:require(not d,'unexpected edition for module/unavailable')
+    require(found==set(editions),'unreferenced edition files')
+    if not fixture:require(MAIN in found,'preserve a good production main edition; publication blocked')
+    require(len(json_bytes(package))<=MAX_PACKAGE,'package too large')
+
+def read_fixture(path):
+    raw=json.loads(path.read_text('utf8'))
+    now=date(raw['generatedAt'])
+    require(now>0,'fixture lacks an actual historical timestamp')
+    sid=(raw.get('screen') or {}).get('id') or MAIN
+    require(sid in desks and desks[sid]['kind']!='module','fixture screen ID')
+    result={k:[[s['title'][:280],s['originalUrl'],date(s['date']),''] for s in v['stories'] if s.get('date')] for k,v in raw['sources'].items()
+        if k in sources and not v.get('carriedForward') and v.get('transport')=='direct'}
+    return sid,now,result
+
+def fixture_package(path):
+    available={}
+    files=sorted(path.glob('*.json')) if path.is_dir() else [path]
+    for file in files:
+        sid,now,result=read_fixture(file)
+        pak=assemble(result,now,archive=True,fixture_desks={sid})
+        if sid in pak['editions']:available[sid]=pak['editions'][sid]
+    require(available,'no usable dated fixture')
+    m=dict(version=1,checked=max(d['checked'] for d in available.values()),archive=True,
+        desks=[desk_info(s,'module' if s['kind']=='module' else 'delayed' if s['id'] in available else 'unavailable',available.get(s['id']),'Dated archive fixture' if s['id'] in available else 'No dated fixture for this desk' if s['kind']!='module' else '') for s in screens])
+    return dict(manifest=m,editions=available)
+
+def main():
+    started=time.monotonic()
+    validate_catalog()
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--previous',choices=[BASE_ALLOWED])
+    parser.add_argument('--fixture',type=Path)
+    args=parser.parse_args()
+    if args.fixture:package=fixture_package(args.fixture)
     else:
-        prior=None
-        if '--previous' in sys.argv:
-            base=sys.argv[-1]
-            if not re.fullmatch(r'https://[a-z0-9-]+\.pages\.dev',base):raise ValueError('invalid production URL')
-            prior=json.loads(fetch(base+'/editions/iran-palestine.json'))
-            validate(prior,prior['checked'])
-            if prior['checked']>now:raise ValueError('older build')
-        with futures.ThreadPoolExecutor(5) as pool:
-            result=dict(pool.map(obtain,[k for k,v in sources.items() if v['enabled']]))
-        edition=make(result,now,prior)
-    print('Edition',stamp(now),len(edition['stories']),list(map(len,edition['lanes'])))
-    validate(edition,now)
-    Path('fixture.json' if '--fixture' in sys.argv else 'edition.json').write_text(json.dumps(edition,ensure_ascii=False,separators=(',',':')),'utf8')
+        prior=previous_editions(args.previous) if args.previous else {}
+        result=collect_feeds()
+        package=assemble(result,int(time.time()),prior)
+    validate_package(package,int(time.time()),fixture=bool(args.fixture))
+    path=ROOT/('fixture-data.json' if args.fixture else 'editions-data.json')
+    require(path.resolve()==path and not path.is_symlink(),'unsafe package output')
+    path.write_bytes(json_bytes(package))
+    print('Verified package:',path.name,len(package['editions']),'editions',path.stat().st_size,'bytes;',round(time.monotonic()-started,2),'seconds total elapsed')
+
+if __name__=='__main__':main()

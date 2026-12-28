@@ -1,0 +1,271 @@
+/* Optional Monsterra side-piece styles. Loaded only when Epiphyte Arcade renders. */
+.epiphyte-lane .feed-track {
+  cursor: default;
+  user-select: none;
+}
+
+.epiphyte-card {
+  min-height: calc(100% - 16px);
+  display: grid;
+  grid-template-rows: auto minmax(280px, 1fr) auto;
+  gap: 10px;
+  margin: 8px;
+  border: 1px solid color-mix(in srgb, var(--lane-accent), transparent 48%);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--lane-accent), transparent 76%), transparent 38%),
+    linear-gradient(180deg, rgba(244, 241, 232, 0.055), rgba(244, 241, 232, 0.015)),
+    rgba(9, 13, 12, 0.84);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 34px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+}
+
+.epiphyte-top {
+  display: grid;
+  gap: 6px;
+  padding: 14px 14px 4px;
+}
+
+.epiphyte-kicker {
+  margin: 0;
+  color: color-mix(in srgb, var(--lane-accent), var(--ink) 30%);
+  font-size: 0.62rem;
+  font-weight: 1000;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.epiphyte-top h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.35rem, 2.3vw, 2.2rem);
+  line-height: 0.95;
+}
+
+.epiphyte-top p:last-child {
+  margin: 0;
+  color: color-mix(in srgb, var(--ink), var(--muted) 24%);
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+
+.epiphyte-stage {
+  min-height: 0;
+  display: grid;
+  align-items: stretch;
+  padding: 8px 12px;
+}
+
+.epiphyte-status {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid color-mix(in srgb, var(--lane-accent), transparent 72%);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--lane-accent), transparent 86%), rgba(0, 0, 0, 0.18));
+  color: color-mix(in srgb, var(--ink), var(--lane-accent) 10%);
+  padding: 0 14px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.epiphyte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.epiphyte-actions button,
+.signal-buttons button,
+.moss-tile,
+.falling-seed {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--lane-accent), var(--ink) 20%);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, rgba(244, 241, 232, 0.92), rgba(224, 212, 181, 0.82));
+  color: #111815;
+  min-height: 34px;
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 1000;
+  cursor: pointer;
+}
+
+.epiphyte-actions button:hover,
+.epiphyte-actions button:focus-visible,
+.signal-buttons button:hover,
+.signal-buttons button:focus-visible,
+.moss-tile:hover,
+.moss-tile:focus-visible {
+  outline: 0;
+  filter: brightness(1.05) saturate(1.08);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lane-accent), transparent 78%);
+}
+
+.moss-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-content: center;
+}
+
+.moss-tile {
+  min-height: clamp(54px, 12vh, 92px);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 35% 20%, color-mix(in srgb, var(--lane-accent), var(--ink) 28%), transparent 32%),
+    linear-gradient(145deg, rgba(24, 55, 35, 0.94), rgba(9, 14, 12, 0.9));
+  color: var(--ink);
+  font-size: clamp(1.3rem, 4vw, 2.1rem);
+  transition: transform 160ms ease, background 160ms ease;
+}
+
+.moss-tile.is-open {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.18), transparent 32%),
+    linear-gradient(145deg, color-mix(in srgb, var(--lane-accent), #17341f 42%), rgba(24, 39, 31, 0.94));
+  transform: translateY(-1px);
+}
+
+.rain-field {
+  position: relative;
+  min-height: 290px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--lane-accent), transparent 64%);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 105%, rgba(117, 201, 134, 0.24), transparent 35%),
+    linear-gradient(180deg, rgba(139, 213, 206, 0.08), rgba(6, 10, 9, 0.55));
+}
+
+.rain-cloud {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid rgba(244, 241, 232, 0.13);
+  border-radius: 999px;
+  background: rgba(244, 241, 232, 0.08);
+  color: color-mix(in srgb, var(--ink), var(--muted) 28%);
+  padding: 5px 10px;
+  font-size: 0.64rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.falling-seed {
+  position: absolute;
+  top: -42px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.28), transparent 30%),
+    color-mix(in srgb, var(--lane-accent), #17341f 36%);
+  font-size: 1.35rem;
+  animation: epiphyteFall linear forwards;
+}
+
+.signal-board {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+}
+
+.signal-sequence {
+  min-height: 76px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid color-mix(in srgb, var(--lane-accent), transparent 64%);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--lane-accent), transparent 88%), rgba(0, 0, 0, 0.18));
+  padding: 10px;
+}
+
+.signal-sequence span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(244, 241, 232, 0.14);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+  font-size: 1.35rem;
+}
+
+.signal-sequence span.is-done {
+  background: color-mix(in srgb, var(--lane-accent), rgba(0, 0, 0, 0.28) 52%);
+}
+
+.signal-buttons {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.signal-buttons button {
+  min-height: clamp(48px, 10vh, 74px);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 45% 20%, rgba(255, 255, 255, 0.18), transparent 30%),
+    linear-gradient(145deg, rgba(20, 45, 38, 0.95), rgba(9, 14, 12, 0.93));
+  color: var(--ink);
+  font-size: 1.45rem;
+}
+
+.signal-buttons button.is-lit,
+.signal-buttons button.is-good {
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--lane-accent), var(--ink) 32%), transparent 62%),
+    color-mix(in srgb, var(--lane-accent), #142019 38%);
+}
+
+.signal-buttons button.is-wrong {
+  background:
+    radial-gradient(circle, rgba(255, 160, 130, 0.42), transparent 62%),
+    #47211d;
+}
+
+@keyframes epiphyteFall {
+  to {
+    transform: translateY(360px) rotate(160deg);
+    opacity: 0.16;
+  }
+}
+
+@media (max-width: 720px) {
+  .epiphyte-card {
+    grid-template-rows: auto minmax(230px, 1fr) auto;
+  }
+
+  .signal-buttons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .falling-seed {
+    animation-duration: 4s !important;
+  }
+
+  .moss-tile,
+  .signal-buttons button {
+    transition: none;
+  }
+}

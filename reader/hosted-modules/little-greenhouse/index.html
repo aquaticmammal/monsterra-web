@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Little Greenhouse</title>
+  <meta name="theme-color" content="#14251d">
+  <link rel="stylesheet" href="greenhouse.css">
+</head>
+<body>
+<a class="monsterra-return" href="../../">← Back to Monsterra</a>
+  <div class="app">
+    <section class="hero">
+      <div class="panel title-panel">
+        <p class="eyebrow">single-file local toy</p>
+        <h1>Little Greenhouse</h1>
+        <p class="subtitle">A pocket room for tiny plants, small notes, and soft evidence that time can pass without demanding anything from you.</p>
+      </div>
+      <aside class="panel clock-card">
+        <div>
+          <div id="clock" class="clock">--:--</div>
+          <div id="date" class="date">warming the glass</div>
+        </div>
+        <div id="moodNote" class="mood-note">No streaks. No chores. Just a little window with leaves in it.</div>
+      </aside>
+    </section>
+
+    <nav class="panel controls" aria-label="Greenhouse controls">
+      <button id="plantSeed">Plant seed</button>
+      <button id="waterAll" class="secondary">Water all</button>
+      <button id="mistRoom" class="secondary">Mist room</button>
+      <button id="screensaver" class="secondary">Screensaver</button>
+      <button id="exportGarden" class="secondary">Export</button>
+      <span class="spacer"></span>
+      <button id="clearGarden" class="warn">Clear</button>
+    </nav>
+
+    <main class="panel garden-wrap">
+      <div id="garden" class="garden" aria-live="polite"></div>
+    </main>
+
+    <section class="footer-grid">
+      <div class="panel journal">
+        <h2>Greenhouse Note</h2>
+        <textarea id="journal" spellcheck="true" placeholder="Write one thing this tiny room can hold for you. It saves only in this browser."></textarea>
+      </div>
+      <aside class="panel stats">
+        <h2>Local Weather</h2>
+        <div class="stats-list">
+          <div class="stat"><strong id="statPlants">0</strong><span>plants</span></div>
+          <div class="stat"><strong id="statBlooms">0</strong><span>blooms</span></div>
+          <div class="stat"><strong id="statDew">0</strong><span>dew</span></div>
+          <div class="stat"><strong id="statVisits">1</strong><span>visits</span></div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="greenhouse.js"></script>
+</body>
+</html>

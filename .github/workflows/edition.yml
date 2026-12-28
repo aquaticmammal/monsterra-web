@@ -7,36 +7,43 @@ on:
         type: boolean
         default: false
   push:
-    branches: [main]
+    branches: [main, preview/full-restoration]
   schedule:
     - cron: '17 */2 * * *'
 permissions:
   contents: read
 concurrency:
-  group: production-edition
+  group: monsterra-edition-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - run: python3 tests.py && node --check reader/app.js && node --check reader/edition.js
-      - run: python3 collect.py --previous https://monsterra-news.pages.dev
-      - run: python3 build.py
+      - run: |
+          python3 -B tests.py
+          node --check reader/app.js
+          node --check reader/edition.js
+          node --check reader/hosted-modules/hosted-modules.js
+          node --check reader/hosted-modules/lucky-lane.js
+          node --check reader/hosted-modules/epiphyte-arcade.js
+          node --check reader/hosted-modules/little-greenhouse/greenhouse.js
+      - run: python3 -B collect.py --previous https://monsterra-news.pages.dev
+      - run: python3 -B build.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: verified-edition
-          path: edition.json
+          path: editions-data.json
           retention-days: 1
           if-no-files-found: error
   deploy:
     if: github.ref == 'refs/heads/main' && (inputs.publish || (github.event_name == 'schedule' && vars.AUTOPUBLISH == 'yes'))
     needs: check
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -44,7 +51,7 @@ jobs:
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
           name: verified-edition
-      - run: python3 build.py
+      - run: python3 -B build.py
       - run: npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund wrangler@4.177.0
       - name: Publish static files only
         env:

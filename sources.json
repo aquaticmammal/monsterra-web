@@ -1,4 +1,5061 @@
 {
+  "schemaVersion": 2,
+  "screens": [
+    {
+      "id": "world",
+      "label": "World / Frontlines",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "World Wires",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "nyt-world-d1ad923e",
+            "nyt-u-s-4c568781",
+            "bbc-world-328e85f3",
+            "france-24-bf423695",
+            "dw-6ba6f022",
+            "rfi-068ae84c"
+          ]
+        },
+        {
+          "lane": "Independent / South",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "drop-site-2b0ba3b7",
+            "middle-east-eye-48194092",
+            "al-jazeera-fcfd0998",
+            "democracy-now-98e943d2",
+            "peoples-dispatch-bd1878c4",
+            "breakthrough-news-2094e34d",
+            "the-real-news-network-ca012ec3",
+            "telesur-english-ce590f08"
+          ]
+        },
+        {
+          "lane": "Global Context",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "guardian-world-f0f6ff70",
+            "propublica-2c3f9057",
+            "anime-titties-world-news-236652d8",
+            "the-new-humanitarian-a17667d2",
+            "dawn-86b932a5",
+            "the-hindu-international-02b15090",
+            "africanews-1b6c5390"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "tech",
+      "label": "Tech / Net",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "NYT Tech",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "nyt-technology-d0415684",
+            "the-register-206fb72d"
+          ]
+        },
+        {
+          "lane": "Independent Tech",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "404-media-be6d5392",
+            "the-markup-a4623901",
+            "techdirt-d6aef8b9",
+            "pluralistic-b164ac41",
+            "access-now-fc7065ef",
+            "algorithmwatch-e4c59041",
+            "open-rights-group-d3814efc",
+            "freedom-of-the-press-foundation-e30446b4",
+            "data-society-eaf60be7",
+            "privacy-international-a2fb19a9"
+          ]
+        },
+        {
+          "lane": "Tech Systems",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "rest-of-world-70d17462",
+            "eff-a7d19047",
+            "ars-technica-17884325",
+            "krebs-on-security-9c567bf8",
+            "bleepingcomputer-4d6c364e",
+            "schneier-on-security-1cda0921",
+            "citizen-lab-18080dd6",
+            "netblocks-597cdab3"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "science-health",
+      "label": "Earth / Health / Science",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Science / Public Health",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "nyt-science-6438230a",
+            "nyt-health-6d613dbc",
+            "undark-f5e6bb8e",
+            "knowable-a90649d4"
+          ]
+        },
+        {
+          "lane": "Climate / Power",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "grist-61bcbc22",
+            "inside-climate-news-24314789",
+            "yale-climate-connections-2905bdf6",
+            "anthropocene-0d16d0ba",
+            "high-country-news-af7c0b67"
+          ]
+        },
+        {
+          "lane": "Research / Nature",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "guardian-science-ab0a67b2",
+            "guardian-environment-1c64da15",
+            "quanta-290f8dce",
+            "nautilus-c90f9784",
+            "the-revelator-1bf64776",
+            "bay-nature-904d82fa",
+            "biographic-1f0a038a"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "business",
+      "label": "Labor / Power / Money",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Work / Extraction",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "nyt-business-bab39b46",
+            "the-lever-dc60d3b0",
+            "jacobin-1045c8b4",
+            "labor-notes-9021b3fb",
+            "organizing-work-5057664e",
+            "waging-nonviolence-0ae3fff8",
+            "more-perfect-union-de624f4c",
+            "prism-reports-660fa6cc"
+          ]
+        },
+        {
+          "lane": "Movement Economics",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "motherhood-and-marxism-2615ce7d",
+            "the-nation-d4e81632",
+            "truthout-5a584ad4",
+            "common-dreams-637c229a",
+            "black-agenda-report-d78814fd",
+            "breach-media-56669b6d",
+            "rabble-e493a75c",
+            "dissent-magazine-f3266fa6"
+          ]
+        },
+        {
+          "lane": "Watchdogs / Context",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "propublica-2c3f9057",
+            "the-real-news-network-ca012ec3",
+            "guardian-business-cc615355",
+            "naked-capitalism-04de7bcd",
+            "current-affairs-d5480b52",
+            "monthly-review-7ffa9ba5",
+            "roar-magazine-baa0430f"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "culture",
+      "label": "Culture / Home / Screens",
+      "group": "curiosity",
+      "lanes": [
+        {
+          "lane": "Books / Public Life",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "nyt-arts-e4aeb06c",
+            "guardian-culture-86d89f4b",
+            "public-books-0841b142",
+            "pen-america-fe4f8362",
+            "little-village-2bb14253",
+            "n-1-005aeb53",
+            "the-baffler-f7e0bce9"
+          ]
+        },
+        {
+          "lane": "Home Cooking / Food Justice",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "nyt-food-56c46bf8",
+            "maangchi-2a356d18",
+            "smitten-kitchen-58e379b5",
+            "budget-bytes-ccceb87a",
+            "just-one-cookbook-227c5cfc",
+            "101-cookbooks-bbee685d",
+            "the-woks-of-life-ffceaea6",
+            "civil-eats-7ea69c0c",
+            "foodprint-79ee1c34",
+            "minimalist-baker-af5f07d5",
+            "naturally-ella-5d344983",
+            "bon-appetit-9d2777f3"
+          ]
+        },
+        {
+          "lane": "Music / Screens / Essays",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "pitchfork-4f8db32b",
+            "nyt-music-0547d030",
+            "guardian-music-81a3ac6f",
+            "guardian-film-8bb0bc4b",
+            "guardian-travel-8a6410e4",
+            "nyt-travel-803c81be",
+            "verso-17e16bc7",
+            "aeon-614f7184",
+            "colossal-715915b7"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "iran-palestine",
+      "label": "West Asia / Palestine / Empire",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Iran / Regional Wire",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "press-tv-4b9f1f2f",
+            "tehran-times-699d7a17",
+            "iran-press-aa5d8443",
+            "pars-today-c8c043d6",
+            "al-jazeera-fcfd0998",
+            "middle-east-eye-48194092",
+            "drop-site-2b0ba3b7",
+            "breakthrough-news-2094e34d"
+          ]
+        },
+        {
+          "lane": "Palestine / Solidarity",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "motherhood-and-marxism-2615ce7d",
+            "electronic-intifada-f888dd28",
+            "mondoweiss-6d976870",
+            "middle-east-monitor-c3c2bbaa",
+            "jewish-currents-074a95f1",
+            "peoples-dispatch-bd1878c4",
+            "liberation-news-e43fbd9d"
+          ]
+        },
+        {
+          "lane": "Anti-Imperial / Context",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "motherhood-and-marxism-2615ce7d",
+            "the-cradle-660e974f",
+            "al-monitor-8eeb4e16",
+            "tehran-times-699d7a17",
+            "press-tv-4b9f1f2f",
+            "the-grayzone-74571ae8",
+            "toward-freedom-c527a197",
+            "democracy-now-98e943d2"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "palestine-only",
+      "label": "Palestine Only",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Palestinian Ground / Gaza",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "imemc-721be7b3",
+            "palestinian-information-center-ca74af71",
+            "we-are-not-numbers-c38c4dd4",
+            "electronic-intifada-f888dd28",
+            "mondoweiss-6d976870"
+          ]
+        },
+        {
+          "lane": "West Bank / Prisoners / Rights",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "we-are-not-numbers-c38c4dd4",
+            "972-magazine-21d62710",
+            "samidoun-63ed47e3",
+            "imemc-721be7b3",
+            "electronic-intifada-f888dd28"
+          ]
+        },
+        {
+          "lane": "Solidarity / Accountability",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "motherhood-and-marxism-2615ce7d",
+            "palestine-legal-20717108",
+            "palestine-solidarity-campaign-64d9c22a",
+            "peoples-dispatch-palestine-22e67774",
+            "liberation-news-palestine-10254630",
+            "samidoun-63ed47e3",
+            "972-magazine-21d62710"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "zionism-watch",
+      "label": "Zionism Watch / Regional Fronts",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Lebanon / The Southern Front",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "beirut-today-11b07fc8",
+            "the-public-source-35965e51",
+            "the-cradle-660e974f",
+            "the-new-arab-85d531d7",
+            "middle-east-eye-48194092"
+          ]
+        },
+        {
+          "lane": "Syria / Occupation / Reconstruction",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "enab-baladi-english-4e2b06df",
+            "the-syrian-observer-2e5413fe",
+            "sana-english-43bdefa7",
+            "the-new-arab-85d531d7",
+            "the-cradle-660e974f"
+          ]
+        },
+        {
+          "lane": "Regional Expansion / Empire",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "al-jazeera-fcfd0998",
+            "middle-east-eye-48194092",
+            "middle-east-monitor-c3c2bbaa",
+            "drop-site-2b0ba3b7",
+            "breakthrough-news-2094e34d",
+            "iran-press-aa5d8443",
+            "tehran-times-699d7a17"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "global-south",
+      "label": "Global South / Horizons",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Latin America / Caribbean",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "telesur-english-ce590f08",
+            "brasil-wire-03f4d9e1",
+            "venezuelanalysis-f835f191",
+            "rioonwatch-566f68dd",
+            "peoples-dispatch-bd1878c4",
+            "breakthrough-news-2094e34d",
+            "left-voice-c2d06723",
+            "brasil-de-fato-b7cfdf25",
+            "icl-noticias-94d1bffe",
+            "the-intercept-brasil-bc4a77a8",
+            "mongabay-latam-9fc87944"
+          ]
+        },
+        {
+          "lane": "South Asia / Global Majority",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "dawn-86b932a5",
+            "the-hindu-international-02b15090",
+            "the-new-humanitarian-a17667d2",
+            "peoples-dispatch-bd1878c4",
+            "toward-freedom-c527a197",
+            "lefteast-983d6922"
+          ]
+        },
+        {
+          "lane": "Africa / Black Press",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "africa-is-a-country-12f14be0",
+            "african-arguments-e5cae6ca",
+            "allafrica-3db4c247",
+            "africanews-1b6c5390",
+            "black-agenda-report-d78814fd",
+            "scalawag-a59f4e55",
+            "capital-b-ca9163c3",
+            "black-perspectives-d765d504",
+            "word-in-black-6f34e88f",
+            "mlk50-b23d3f2d",
+            "the-emancipator-84852f24",
+            "african-feminism-4507ae6c",
+            "the-objective-e0e99dfe"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "china-asia",
+      "label": "China / Korea / Region",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "China Context",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "dialogue-earth-87de1dc1",
+            "pekingnology-1b7daf09",
+            "made-in-china-journal-fe71c625",
+            "n-1-005aeb53"
+          ]
+        },
+        {
+          "lane": "Korea / DPRK Watch",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "hankyoreh-english-af9d1abb",
+            "kbs-inter-korea-e4acd60b",
+            "peoples-dispatch-dprk-b4ccf145",
+            "liberation-news-dprk-ac31bb22",
+            "workers-world-dprk-647cbc80",
+            "ohmynews-korea-ca1ad389",
+            "pressian-293e8790",
+            "nk-news-062e5916"
+          ]
+        },
+        {
+          "lane": "Asia / Borderlands",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "dawn-86b932a5",
+            "the-hindu-international-02b15090",
+            "rest-of-world-70d17462",
+            "peoples-dispatch-bd1878c4",
+            "toward-freedom-c527a197",
+            "lefteast-983d6922",
+            "yale-e360-944eb186"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "satire",
+      "label": "Satire / Snark",
+      "group": "curiosity",
+      "lanes": [
+        {
+          "lane": "Left Satire Wire",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "the-onion-af84c0e2",
+            "clickhole-22aff53a",
+            "the-needling-d304e621"
+          ]
+        },
+        {
+          "lane": "Feminist / Snark",
+          "accent": "#c76aa8",
+          "moduleId": "",
+          "sources": [
+            "reductress-a60c3267",
+            "wonkette-765ef50d",
+            "the-belladonna-4e6cc278",
+            "awesomely-luvvie-6a92c3b0",
+            "the-mary-sue-fb203d7e"
+          ]
+        },
+        {
+          "lane": "Literary / Punk",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "mcsweeney-s-fa05646e",
+            "the-hard-times-22e85397",
+            "the-hard-drive-b8141b45"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "wild-earth",
+      "label": "Earth / Water / Sky",
+      "group": "curiosity",
+      "lanes": [
+        {
+          "lane": "Earth / Species",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "mongabay-8b093f23",
+            "yale-e360-944eb186",
+            "biographic-1f0a038a",
+            "the-revelator-1bf64776",
+            "high-country-news-af7c0b67",
+            "anthropocene-0d16d0ba",
+            "guardian-environment-1c64da15",
+            "bay-nature-904d82fa",
+            "grist-61bcbc22"
+          ]
+        },
+        {
+          "lane": "Water / Coast",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "hakai-magazine-e9f86acd",
+            "noaa-ocean-service-fca30a23",
+            "scripps-oceanography-7978bf8f",
+            "sea-around-us-70d93dda",
+            "oceanographic-news-79451466",
+            "oceanographic-stories-d869f132",
+            "marine-conservation-institute-25b4de4a",
+            "sea-shepherd-750fc7cd",
+            "ocean-wise-dd8ef13b",
+            "un-ocean-decade-b9f76e81",
+            "circle-of-blue-221b191e"
+          ]
+        },
+        {
+          "lane": "Sky / Climate",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "nasa-image-of-the-day-a727ae16",
+            "nasa-earth-observatory-cece5390",
+            "phys-org-oceanography-2279a628",
+            "mongabay-8b093f23",
+            "undark-f5e6bb8e",
+            "noaa-ocean-facts-8c6198f6",
+            "carbon-brief-b3bd7fb5",
+            "yale-climate-connections-2905bdf6",
+            "sciencedaily-marine-biology-2e842ddf"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "wonder-cabinet",
+      "label": "Letters / Public Memory",
+      "group": "curiosity",
+      "lanes": [
+        {
+          "lane": "Odd Places / Material World",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "atlas-obscura-83508657",
+            "damn-interesting-f11aaa28",
+            "public-domain-review-73a65f51",
+            "smithsonian-9acf4daa",
+            "jstor-daily-06b01637",
+            "colossal-715915b7"
+          ]
+        },
+        {
+          "lane": "Radical Letters",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "literary-hub-658d2595",
+            "verso-17e16bc7",
+            "the-marginalian-3240853e",
+            "aeon-614f7184",
+            "open-culture-a70472a6",
+            "public-books-0841b142",
+            "n-1-005aeb53",
+            "lux-magazine-e973a46a",
+            "protean-magazine-1867f984",
+            "current-affairs-d5480b52"
+          ]
+        },
+        {
+          "lane": "Art / Public Memory",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "hyperallergic-38083516",
+            "pen-america-fe4f8362",
+            "little-village-2bb14253",
+            "jewish-currents-074a95f1",
+            "the-baffler-f7e0bce9",
+            "dissent-magazine-f3266fa6"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "movement-left",
+      "label": "Movement Left",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Labor / Frontlines",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "truthout-5a584ad4",
+            "common-dreams-637c229a",
+            "the-nation-d4e81632",
+            "jacobin-1045c8b4",
+            "more-perfect-union-de624f4c",
+            "prism-reports-660fa6cc",
+            "the-lever-dc60d3b0",
+            "verso-17e16bc7",
+            "labor-notes-9021b3fb",
+            "the-real-news-network-ca012ec3",
+            "breakthrough-news-2094e34d",
+            "waging-nonviolence-0ae3fff8",
+            "organizing-work-5057664e",
+            "liberation-news-e43fbd9d"
+          ]
+        },
+        {
+          "lane": "Radical Journals",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "motherhood-and-marxism-2615ce7d",
+            "fair-013b824e",
+            "democracy-now-98e943d2",
+            "drop-site-2b0ba3b7",
+            "monthly-review-7ffa9ba5",
+            "roar-magazine-baa0430f",
+            "briarpatch-fddb2fc5",
+            "the-maple-519f472a",
+            "viewpoint-magazine-a08ad814",
+            "tempest-60f4d8c7",
+            "new-politics-71c4ecfa",
+            "international-viewpoint-1e670682",
+            "spectre-journal-3ae0bf20",
+            "dissent-magazine-f3266fa6",
+            "lefteast-983d6922",
+            "toward-freedom-c527a197",
+            "unicorn-riot-33cbc7af"
+          ]
+        },
+        {
+          "lane": "Gender / Queer / Black Left",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "motherhood-and-marxism-2615ce7d",
+            "the-19th-ad9aa48a",
+            "ms-magazine-de80a1ee",
+            "women-s-enews-ba085982",
+            "them-53c9f915",
+            "autostraddle-6b20554e",
+            "washington-blade-f072e860",
+            "lgbtq-nation-ed0e49db",
+            "pinknews-9709e8bb",
+            "black-agenda-report-d78814fd",
+            "scalawag-a59f4e55",
+            "yes-magazine-bf89c54a",
+            "breach-media-56669b6d",
+            "rabble-e493a75c",
+            "jewish-currents-074a95f1",
+            "left-voice-c2d06723"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "translation-desk",
+      "label": "Translation Desk",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Portuguese / Brasil",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "brasil-de-fato-44f52831",
+            "icl-noticias-94d1bffe",
+            "the-intercept-brasil-bc4a77a8",
+            "agencia-publica-643a2e3d",
+            "ponte-jornalismo-aa5fb7fc",
+            "agencia-brasil-badb6eb2",
+            "opera-mundi-12a67c25",
+            "nexo-jornal-07d17a5e"
+          ]
+        },
+        {
+          "lane": "Spanish / Latin America",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "mongabay-latam-9fc87944",
+            "nodal-de5b9d31",
+            "agencia-presentes-dbb84d51",
+            "cosecha-roja-dc6c1127",
+            "la-jornada-c302aa6e"
+          ]
+        },
+        {
+          "lane": "Korean / French Left",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "ohmynews-korea-ca1ad389",
+            "pressian-293e8790",
+            "kyunghyang-5b05e632",
+            "reporterre-096d31ba",
+            "basta-911c282c",
+            "mediapart-8d96e391"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "movement-deep-bench",
+      "label": "Movement / Deep Bench",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Rank-and-File / Organizing",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "payday-report-49101c70",
+            "workday-magazine-355766b1",
+            "organizing-upgrade-4ca03907",
+            "convergence-magazine-bdb43570",
+            "the-bristol-cable-5e31cb70",
+            "freedom-news-397cc38e",
+            "red-pepper-624b6f9c",
+            "crimethinc-3606ad17",
+            "it-s-going-down-1e74dca9",
+            "green-left-573b45a2",
+            "socialist-worker-uk-a1b8aab3",
+            "socialist-project-0ad37cae",
+            "red-flag-australia-aaf3fe55",
+            "workers-liberty-cf1377e2",
+            "popular-resistance-900d004d",
+            "equal-times-f685acdf",
+            "world-socialist-web-site-cfd7c652"
+          ]
+        },
+        {
+          "lane": "Anti-Imperial / Debt / Media",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "geopolitical-economy-report-0a54a29c",
+            "novara-media-3e49a04a",
+            "counterpunch-f0cb81b1",
+            "scheerpost-3b6298a5",
+            "orinoco-tribune-7455751b",
+            "the-canary-363ae895",
+            "cadtm-english-56293ff5",
+            "znetwork-8493a32f",
+            "responsible-statecraft-b7f66e3e",
+            "truthdig-d21fbf4c",
+            "institute-for-policy-studies-2adc5c85",
+            "foreign-policy-in-focus-c0dcdd19",
+            "ceasefire-magazine-57cb9b26",
+            "merip-a7f48a65",
+            "972-magazine-21d62710",
+            "maktoob-media-547ac002"
+          ]
+        },
+        {
+          "lane": "Abolition / Courts / Power",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "the-appeal-87f47b6b",
+            "bolts-2577c079",
+            "type-investigations-c1b1693e",
+            "the-marshall-project-c92111d2",
+            "capital-b-ca9163c3",
+            "black-perspectives-d765d504",
+            "sludge-99e6cf58",
+            "cmd-exposed-25c9ba8c",
+            "sourcematerial-93645d7f",
+            "inquest-03c9dd45",
+            "shelterforce-6beb92c7",
+            "streetsblog-usa-c06b1a78",
+            "rethinking-schools-8d65f41c"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "commons-care",
+      "label": "Commons / Care / Earth",
+      "group": "curiosity",
+      "lanes": [
+        {
+          "lane": "Queer / Feminist Signal",
+          "accent": "#c76aa8",
+          "moduleId": "",
+          "sources": [
+            "motherhood-and-marxism-2615ce7d",
+            "autostraddle-6b20554e",
+            "them-53c9f915",
+            "queeraf-3341fcab",
+            "rewire-news-group-9e1ca515",
+            "xtra-magazine-cf99c82a",
+            "translash-22cfead1",
+            "erin-in-the-morning-f10e836e",
+            "the-buckeye-flame-6a7071f2",
+            "the-appeal-87f47b6b",
+            "capital-b-ca9163c3",
+            "black-perspectives-d765d504"
+          ]
+        },
+        {
+          "lane": "People's Science / Ecology / Repair",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "the-revelator-1bf64776",
+            "resilience-97359301",
+            "waterkeeper-alliance-fdac1149",
+            "the-transmitter-e397e3ca",
+            "bay-nature-904d82fa",
+            "data-society-eaf60be7",
+            "low-tech-magazine-37ad860b",
+            "ifixit-news-d367c103",
+            "root-simple-cf124fe8",
+            "ensia-27ae5cd5",
+            "reasons-to-be-cheerful-d22dc30d",
+            "atmos-a622355d",
+            "modern-farmer-caa3d53c",
+            "shareable-5baee391",
+            "local-futures-ec5d1440",
+            "insteading-058b873c",
+            "lowimpact-org-37e85c7f",
+            "chelsea-green-0278f93d"
+          ]
+        },
+        {
+          "lane": "Home / Food / Making",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "the-kitchn-743d5773",
+            "recipetin-eats-7446333b",
+            "love-and-lemons-2e762be5",
+            "cookie-and-kate-31474dd8",
+            "david-lebovitz-283db521",
+            "smitten-kitchen-58e379b5",
+            "houseplant-journal-ae578761",
+            "empress-of-dirt-b0492296",
+            "garden-betty-bd518468",
+            "frugalwoods-fa4e267e",
+            "the-frugal-girl-0dc792db",
+            "zero-waste-chef-1f48a9c5",
+            "one-hundred-dollars-a-month-b4b2da42",
+            "a-piece-of-rainbow-ea7d5f96",
+            "apartment-therapy-50863aad",
+            "spend-with-pennies-d4987564",
+            "laidback-gardener-fb0a09e9",
+            "savvy-gardening-d49733eb",
+            "garden-culture-magazine-66ad6edb",
+            "the-houseplant-guru-3dbdc5a2"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "global-majority-deep",
+      "label": "Global Majority / Dispatches",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Africa / Diaspora Dispatches",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "the-conversation-africa-d9b82d62",
+            "the-elephant-3c68ab9c",
+            "african-arguments-e5cae6ca",
+            "black-perspectives-d765d504",
+            "capital-b-ca9163c3",
+            "documented-ny-47f9c54c",
+            "word-in-black-6f34e88f",
+            "mlk50-b23d3f2d",
+            "the-emancipator-84852f24",
+            "african-feminism-4507ae6c",
+            "the-objective-e0e99dfe",
+            "roape-26774910",
+            "bhekisisa-528e5179",
+            "health-e-news-26ed87dd",
+            "democracy-in-africa-6e2ed006",
+            "minority-africa-d8a499c6",
+            "the-continent-fcbb5460"
+          ]
+        },
+        {
+          "lane": "South / Debt / Sovereignty",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "cadtm-english-56293ff5",
+            "orinoco-tribune-7455751b",
+            "geopolitical-economy-report-0a54a29c",
+            "the-canary-363ae895",
+            "cepr-6be46a4f",
+            "electronic-intifada-f888dd28",
+            "asia-pacific-report-48fffce6",
+            "new-bloom-magazine-84125e00",
+            "kafila-4ec9f373",
+            "groundviews-3053a3a7",
+            "the-news-minute-7069500a",
+            "daily-nk-english-f6eb5ff4"
+          ]
+        },
+        {
+          "lane": "Longform / Public Thought",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "public-seminar-294d65e2",
+            "radical-philosophy-9ba9826c",
+            "the-drift-18c8f47c",
+            "longreads-5837935f",
+            "internet-archive-blogs-2d04b3b1",
+            "opendemocracy-ee1a11c0",
+            "failed-architecture-3810c0de",
+            "strange-horizons-4b1cfaa2",
+            "the-point-2af29a04",
+            "full-stop-91013d0c"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "breaking-news-desk",
+      "label": "Breaking News Desk",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "US / Canada Now",
+          "accent": "#f0c46b",
+          "moduleId": "",
+          "sources": [
+            "bbc-us-canada-b718f44d",
+            "npr-us-news-a5a20d82",
+            "cbs-latest-eb15e498",
+            "abc-top-stories-efdb250e",
+            "nbc-news-48c777cc",
+            "guardian-us-fd04cb44",
+            "pbs-newshour-dfa90064"
+          ]
+        },
+        {
+          "lane": "Canada Now",
+          "accent": "#8bd5ce",
+          "moduleId": "",
+          "sources": [
+            "global-news-canada-19709cc4",
+            "citynews-toronto-3adfd326",
+            "the-maple-2a431d6d",
+            "the-breach-56669b6d",
+            "the-tyee-7e5fef05",
+            "rabble-e493a75c",
+            "canadaland-0954c5e8",
+            "the-narwhal-1d821e21"
+          ]
+        },
+        {
+          "lane": "Domestic Left / Accountability",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "the-marshall-project-0ca3b803",
+            "the-appeal-87f47b6b",
+            "prism-reports-660fa6cc",
+            "the-19th-ad9aa48a",
+            "mother-jones-politics-4023690d",
+            "more-perfect-union-de624f4c",
+            "capital-b-ca9163c3",
+            "the-city-34a20dae",
+            "texas-tribune-db3f8dde",
+            "calmatters-0550d0ae",
+            "the-lever-45855536",
+            "unicorn-riot-33cbc7af",
+            "common-dreams-637c229a",
+            "truthout-5a584ad4"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "russia-ukraine-nato",
+      "label": "Russia / Ukraine / NATO",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Ukraine / NATO Wires",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "kyiv-independent-c78de003",
+            "ukrainska-pravda-en-b6856382",
+            "guardian-ukraine-cbea0567",
+            "bbc-europe-8bd92b11",
+            "al-jazeera-fcfd0998"
+          ]
+        },
+        {
+          "lane": "Russian State / Anti-NATO Current",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": [
+            "rt-9dddb9f4",
+            "rt-russia-fa830bee",
+            "rt-news-550435fe",
+            "sputnik-7ec267b7",
+            "pravda-en-7f8d7401",
+            "southfront-40c0db8e",
+            "mr-online-e17c4dfa",
+            "the-grayzone-74571ae8",
+            "naked-capitalism-04de7bcd",
+            "orinoco-tribune-7455751b",
+            "caitlin-johnstone-06d4a91b"
+          ]
+        },
+        {
+          "lane": "Ukraine Left / Antiwar / Exile",
+          "accent": "#f0c46b",
+          "moduleId": "",
+          "sources": [
+            "commons-spilne-5328b303",
+            "sotsialnyi-rukh-06c6e2dd",
+            "ukraine-solidarity-campaign-09754b65",
+            "meduza-english-d743ce1d",
+            "the-moscow-times-9d40ceb9",
+            "antiwar-com-539758d2",
+            "responsible-statecraft-b7f66e3e",
+            "common-dreams-637c229a",
+            "foreign-policy-in-focus-c0dcdd19",
+            "geopolitical-economy-report-0a54a29c",
+            "moon-of-alabama-a4ecfbbd"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "reddit-desk",
+      "label": "Reddit Desk",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Reddit Controls",
+          "accent": "#d8b85b",
+          "moduleId": "reddit-desk",
+          "sources": []
+        },
+        {
+          "lane": "Reddit I",
+          "accent": "#d84f42",
+          "moduleId": "reddit-desk",
+          "sources": []
+        },
+        {
+          "lane": "Reddit II",
+          "accent": "#58aeb7",
+          "moduleId": "reddit-desk",
+          "sources": []
+        }
+      ],
+      "kind": "module",
+      "moduleId": "reddit-desk"
+    },
+    {
+      "id": "keyword-watch",
+      "label": "Keyword Watch",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Watch Controls",
+          "accent": "#d8b85b",
+          "moduleId": "keyword-watch",
+          "sources": []
+        },
+        {
+          "lane": "Matches I",
+          "accent": "#51b36c",
+          "moduleId": "keyword-watch",
+          "sources": []
+        },
+        {
+          "lane": "Matches II",
+          "accent": "#58aeb7",
+          "moduleId": "keyword-watch",
+          "sources": []
+        }
+      ],
+      "kind": "module",
+      "moduleId": "keyword-watch"
+    },
+    {
+      "id": "source-health",
+      "label": "Source Health",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Health Controls",
+          "accent": "#d8b85b",
+          "moduleId": "source-health",
+          "sources": []
+        },
+        {
+          "lane": "Source List",
+          "accent": "#51b36c",
+          "moduleId": "source-health",
+          "sources": []
+        },
+        {
+          "lane": "Report",
+          "accent": "#58aeb7",
+          "moduleId": "source-health",
+          "sources": []
+        }
+      ],
+      "kind": "module",
+      "moduleId": "source-health"
+    },
+    {
+      "id": "source-studio",
+      "label": "Source Studio",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Local Config",
+          "accent": "#d8b85b",
+          "moduleId": "source-studio",
+          "sources": []
+        },
+        {
+          "lane": "Test / Import",
+          "accent": "#51b36c",
+          "moduleId": "source-studio",
+          "sources": []
+        },
+        {
+          "lane": "Backup / Tuning",
+          "accent": "#58aeb7",
+          "moduleId": "source-studio",
+          "sources": []
+        }
+      ],
+      "kind": "module",
+      "moduleId": "source-studio"
+    },
+    {
+      "id": "lucky-lane",
+      "label": "Lucky Lane",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "World Window",
+          "accent": "#7bd7b1",
+          "moduleId": "",
+          "sources": [
+            "bbc-world-328e85f3",
+            "france-24-bf423695",
+            "dw-a9591767",
+            "al-jazeera-fcfd0998"
+          ]
+        },
+        {
+          "lane": "Lucky Lane",
+          "accent": "#d8b85b",
+          "moduleId": "lucky-lane",
+          "sources": []
+        },
+        {
+          "lane": "Movement Watch",
+          "accent": "#ff7b74",
+          "moduleId": "",
+          "sources": [
+            "drop-site-2b0ba3b7",
+            "democracy-now-98e943d2",
+            "middle-east-eye-48194092",
+            "truthout-5a584ad4",
+            "labor-notes-9021b3fb"
+          ]
+        }
+      ],
+      "kind": "module",
+      "moduleId": "lucky-lane"
+    },
+    {
+      "id": "image-river",
+      "label": "Image River",
+      "group": "curiosity",
+      "lanes": [
+        {
+          "lane": "Earth / Ocean",
+          "accent": "#75c986",
+          "moduleId": "image-river",
+          "sources": [
+            "mongabay-8b093f23",
+            "hakai-magazine-e9f86acd",
+            "biographic-1f0a038a",
+            "nasa-earth-observatory-cece5390",
+            "noaa-ocean-service-fca30a23"
+          ]
+        },
+        {
+          "lane": "Space / Science",
+          "accent": "#8bd5ce",
+          "moduleId": "image-river",
+          "sources": [
+            "nasa-image-of-the-day-a727ae16",
+            "nasa-earth-observatory-cece5390",
+            "sciencedaily-marine-biology-2e842ddf",
+            "phys-org-oceanography-2279a628",
+            "undark-f5e6bb8e"
+          ]
+        },
+        {
+          "lane": "Archive / Wonder",
+          "accent": "#f0c46b",
+          "moduleId": "image-river",
+          "sources": [
+            "atlas-obscura-83508657",
+            "public-domain-review-3687e8e9",
+            "smithsonian-9acf4daa",
+            "colossal-715915b7",
+            "jstor-daily-06b01637"
+          ]
+        }
+      ],
+      "kind": "module",
+      "moduleId": "image-river"
+    },
+    {
+      "id": "all",
+      "label": "All 1 / Headlines",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "World Mix I",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": []
+        },
+        {
+          "lane": "World Mix II",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": []
+        },
+        {
+          "lane": "World Mix III",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": []
+        }
+      ],
+      "kind": "aggregate",
+      "moduleId": ""
+    },
+    {
+      "id": "all-news-2",
+      "label": "All 2 / Curiosity",
+      "group": "curiosity",
+      "lanes": [
+        {
+          "lane": "Cabinet I",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": []
+        },
+        {
+          "lane": "Cabinet II",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": []
+        },
+        {
+          "lane": "Cabinet III",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": []
+        }
+      ],
+      "kind": "aggregate",
+      "moduleId": ""
+    },
+    {
+      "id": "all-all",
+      "label": "All-All / Everything",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Everything I",
+          "accent": "#d84f42",
+          "moduleId": "",
+          "sources": []
+        },
+        {
+          "lane": "Everything II",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": []
+        },
+        {
+          "lane": "Everything III",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": []
+        }
+      ],
+      "kind": "aggregate",
+      "moduleId": ""
+    },
+    {
+      "id": "custom-news-lab",
+      "label": "Custom News Lab",
+      "group": "news",
+      "lanes": [
+        {
+          "lane": "Workers / Wires",
+          "accent": "#51b36c",
+          "moduleId": "",
+          "sources": [
+            "naked-capitalism-04de7bcd",
+            "broken-feed-demo-00ea680b"
+          ]
+        },
+        {
+          "lane": "Substack / Archive",
+          "accent": "#58aeb7",
+          "moduleId": "",
+          "sources": [
+            "drop-site-feed-ebddb905",
+            "drop-site-archive-json-2b0ba3b7"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "custom-curiosity-lab",
+      "label": "Custom Curiosity Lab",
+      "group": "curiosity",
+      "lanes": [
+        {
+          "lane": "Ideas / Public Books",
+          "accent": "#d8b85b",
+          "moduleId": "",
+          "sources": [
+            "noema-4fed3ed0",
+            "public-books-0841b142"
+          ]
+        },
+        {
+          "lane": "Atom / Placeholder Check",
+          "accent": "#c76aa8",
+          "moduleId": "",
+          "sources": [
+            "organizing-work-atom-33d4512b",
+            "schneier-atom-1cda0921"
+          ]
+        }
+      ],
+      "kind": "regular",
+      "moduleId": ""
+    },
+    {
+      "id": "epiphyte-arcade",
+      "label": "Epiphyte Arcade",
+      "group": "curiosity",
+      "kind": "module",
+      "moduleId": "epiphyte-arcade",
+      "lanes": [
+        {
+          "lane": "Moss Match",
+          "accent": "#51b36c",
+          "moduleId": "epiphyte-arcade",
+          "sources": []
+        },
+        {
+          "lane": "Seed Rain",
+          "accent": "#d8b85b",
+          "moduleId": "epiphyte-arcade",
+          "sources": []
+        },
+        {
+          "lane": "Signal Vine",
+          "accent": "#58aeb7",
+          "moduleId": "epiphyte-arcade",
+          "sources": []
+        }
+      ]
+    },
+    {
+      "id": "little-greenhouse",
+      "label": "Little Greenhouse",
+      "group": "curiosity",
+      "kind": "module",
+      "moduleId": "little-greenhouse",
+      "lanes": [
+        {
+          "lane": "Little Greenhouse",
+          "accent": "#51b36c",
+          "moduleId": "little-greenhouse",
+          "sources": []
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "972-magazine-21d62710": {
+      "name": "+972 Magazine",
+      "url": "https://www.972mag.com/feed/",
+      "site": "https://www.972mag.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "101-cookbooks-bbee685d": {
+      "name": "101 Cookbooks",
+      "url": "https://www.101cookbooks.com/feed",
+      "site": "https://www.101cookbooks.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "404-media-be6d5392": {
+      "name": "404 Media",
+      "url": "https://www.404media.co/rss/",
+      "site": "https://www.404media.co/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "a-piece-of-rainbow-ea7d5f96": {
+      "name": "A Piece of Rainbow",
+      "url": "https://www.apieceofrainbow.com/feed/",
+      "site": "https://www.apieceofrainbow.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "abc-top-stories-efdb250e": {
+      "name": "ABC Top Stories",
+      "url": "https://abcnews.go.com/abcnews/topstories",
+      "site": "https://abcnews.go.com/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "access-now-fc7065ef": {
+      "name": "Access Now",
+      "url": "https://www.accessnow.org/feed/",
+      "site": "https://www.accessnow.org/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "aeon-614f7184": {
+      "name": "Aeon",
+      "url": "https://aeon.co/feed.rss",
+      "site": "https://aeon.co/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "africa-is-a-country-12f14be0": {
+      "name": "Africa Is a Country",
+      "url": "https://africasacountry.com/feed",
+      "site": "https://africasacountry.com/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "african-arguments-e5cae6ca": {
+      "name": "African Arguments",
+      "url": "https://africanarguments.org/feed/",
+      "site": "https://africanarguments.org/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "african-feminism-4507ae6c": {
+      "name": "African Feminism",
+      "url": "https://africanfeminism.com/feed/",
+      "site": "https://africanfeminism.com/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "africanews-1b6c5390": {
+      "name": "Africanews",
+      "url": "https://www.africanews.com/feed/rss",
+      "site": "https://www.africanews.com/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "agencia-brasil-badb6eb2": {
+      "name": "Agencia Brasil",
+      "url": "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml",
+      "site": "https://agenciabrasil.ebc.com.br/",
+      "family": "region",
+      "language": "pt",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "agencia-presentes-dbb84d51": {
+      "name": "Agencia Presentes",
+      "url": "https://agenciapresentes.org/feed/",
+      "site": "https://agenciapresentes.org/",
+      "family": "gender",
+      "language": "es",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "agencia-publica-643a2e3d": {
+      "name": "Agencia Publica",
+      "url": "https://apublica.org/feed/",
+      "site": "https://apublica.org/",
+      "family": "region",
+      "language": "pt",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "al-jazeera-fcfd0998": {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml",
+      "site": "https://www.aljazeera.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "al-monitor-8eeb4e16": {
+      "name": "Al-Monitor",
+      "url": "https://www.al-monitor.com/rss",
+      "site": "https://www.al-monitor.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "algorithmwatch-e4c59041": {
+      "name": "AlgorithmWatch",
+      "url": "https://algorithmwatch.org/en/feed/",
+      "site": "https://algorithmwatch.org/en/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "allafrica-3db4c247": {
+      "name": "AllAfrica",
+      "url": "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf",
+      "site": "https://allafrica.com/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "anime-titties-world-news-236652d8": {
+      "name": "Anime Titties World News",
+      "url": "https://www.reddit.com/r/anime_titties/.rss",
+      "site": "https://www.reddit.com/r/anime_titties/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "reddit-rss",
+      "enabled": true
+    },
+    "anthropocene-0d16d0ba": {
+      "name": "Anthropocene",
+      "url": "https://www.anthropocenemagazine.org/feed/",
+      "site": "https://www.anthropocenemagazine.org/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "antiwar-com-539758d2": {
+      "name": "Antiwar.com",
+      "url": "https://original.antiwar.com/feed/",
+      "site": "https://antiwar.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "apartment-therapy-50863aad": {
+      "name": "Apartment Therapy",
+      "url": "https://www.apartmenttherapy.com/main.rss",
+      "site": "https://www.apartmenttherapy.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "ars-technica-17884325": {
+      "name": "Ars Technica",
+      "url": "https://feeds.arstechnica.com/arstechnica/index",
+      "site": "https://arstechnica.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "asia-pacific-report-48fffce6": {
+      "name": "Asia Pacific Report",
+      "url": "https://asiapacificreport.nz/feed/",
+      "site": "https://asiapacificreport.nz/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "atlas-obscura-83508657": {
+      "name": "Atlas Obscura",
+      "url": "https://www.atlasobscura.com/feeds/latest",
+      "site": "https://www.atlasobscura.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "atmos-a622355d": {
+      "name": "Atmos",
+      "url": "https://atmos.earth/feed/",
+      "site": "https://atmos.earth/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "autostraddle-6b20554e": {
+      "name": "Autostraddle",
+      "url": "https://www.autostraddle.com/feed/",
+      "site": "https://www.autostraddle.com/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "awesomely-luvvie-6a92c3b0": {
+      "name": "Awesomely Luvvie",
+      "url": "https://awesomelyluvvie.com/feed",
+      "site": "https://awesomelyluvvie.com/",
+      "family": "satire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "basta-911c282c": {
+      "name": "Basta!",
+      "url": "https://basta.media/spip.php?page=backend",
+      "site": "https://basta.media/",
+      "family": "movement",
+      "language": "fr",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "bay-nature-904d82fa": {
+      "name": "Bay Nature",
+      "url": "https://baynature.org/feed/",
+      "site": "https://baynature.org/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "bbc-europe-8bd92b11": {
+      "name": "BBC Europe",
+      "url": "https://feeds.bbci.co.uk/news/world/europe/rss.xml",
+      "site": "https://www.bbc.com/news/world/europe",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "bbc-us-canada-b718f44d": {
+      "name": "BBC US & Canada",
+      "url": "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml",
+      "site": "https://www.bbc.com/news/world/us_and_canada",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "bbc-world-328e85f3": {
+      "name": "BBC World",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "site": "https://www.bbc.com/news/world",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "beirut-today-11b07fc8": {
+      "name": "Beirut Today",
+      "url": "https://beirut-today.com/feed/",
+      "site": "https://beirut-today.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "bhekisisa-528e5179": {
+      "name": "Bhekisisa",
+      "url": "https://bhekisisa.org/feed/",
+      "site": "https://bhekisisa.org/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "biographic-1f0a038a": {
+      "name": "bioGraphic",
+      "url": "https://www.biographic.com/feed/",
+      "site": "https://www.biographic.com/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "black-agenda-report-d78814fd": {
+      "name": "Black Agenda Report",
+      "url": "https://blackagendareport.com/rss.xml",
+      "site": "https://blackagendareport.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "black-perspectives-d765d504": {
+      "name": "Black Perspectives",
+      "url": "https://www.aaihs.org/feed/",
+      "site": "https://www.aaihs.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "bleepingcomputer-4d6c364e": {
+      "name": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/feed/",
+      "site": "https://www.bleepingcomputer.com/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "bolts-2577c079": {
+      "name": "Bolts",
+      "url": "https://boltsmag.org/feed/",
+      "site": "https://boltsmag.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "bon-appetit-9d2777f3": {
+      "name": "Bon Appetit",
+      "url": "https://www.bonappetit.com/feed/rss",
+      "site": "https://www.bonappetit.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "brasil-de-fato-b7cfdf25": {
+      "name": "Brasil de Fato",
+      "url": "https://www.brasildefato.com.br/en/feed/",
+      "site": "https://www.brasildefato.com.br/en/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "brasil-de-fato-44f52831": {
+      "name": "Brasil de Fato",
+      "url": "https://www.brasildefato.com.br/feed/",
+      "site": "https://www.brasildefato.com.br/",
+      "family": "region",
+      "language": "pt",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "brasil-wire-03f4d9e1": {
+      "name": "Brasil Wire",
+      "url": "https://www.brasilwire.com/feed/",
+      "site": "https://www.brasilwire.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "breach-media-56669b6d": {
+      "name": "Breach Media",
+      "url": "https://breachmedia.ca/feed/",
+      "site": "https://breachmedia.ca/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "breakthrough-news-2094e34d": {
+      "name": "Breakthrough News",
+      "url": "https://breakthroughnews.org/feed/",
+      "site": "https://breakthroughnews.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "briarpatch-fddb2fc5": {
+      "name": "Briarpatch",
+      "url": "https://briarpatchmagazine.com/feed",
+      "site": "https://briarpatchmagazine.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "broken-feed-demo-00ea680b": {
+      "name": "Broken Feed Demo",
+      "url": "https://example.com/definitely-not-a-real-feed.xml",
+      "site": "https://example.com/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": false,
+      "disabledReason": "intentional broken-feed test"
+    },
+    "budget-bytes-ccceb87a": {
+      "name": "Budget Bytes",
+      "url": "https://www.budgetbytes.com/feed/",
+      "site": "https://www.budgetbytes.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "cadtm-english-56293ff5": {
+      "name": "CADTM English",
+      "url": "https://www.cadtm.org/spip.php?page=backend&lang=en",
+      "site": "https://www.cadtm.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "caitlin-johnstone-06d4a91b": {
+      "name": "Caitlin Johnstone",
+      "url": "https://caitlinjohnstone.com/feed/",
+      "site": "https://caitlinjohnstone.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "calmatters-0550d0ae": {
+      "name": "CalMatters",
+      "url": "https://calmatters.org/feed/",
+      "site": "https://calmatters.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "canadaland-0954c5e8": {
+      "name": "Canadaland",
+      "url": "https://www.canadaland.com/feed/",
+      "site": "https://www.canadaland.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "capital-b-ca9163c3": {
+      "name": "Capital B",
+      "url": "https://capitalbnews.org/feed/",
+      "site": "https://capitalbnews.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "carbon-brief-b3bd7fb5": {
+      "name": "Carbon Brief",
+      "url": "https://www.carbonbrief.org/feed/",
+      "site": "https://www.carbonbrief.org/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "cbs-latest-eb15e498": {
+      "name": "CBS Latest",
+      "url": "https://www.cbsnews.com/latest/rss/main",
+      "site": "https://www.cbsnews.com/latest/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "ceasefire-magazine-57cb9b26": {
+      "name": "Ceasefire Magazine",
+      "url": "https://ceasefiremagazine.co.uk/feed/",
+      "site": "https://ceasefiremagazine.co.uk/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "cepr-6be46a4f": {
+      "name": "CEPR",
+      "url": "https://cepr.net/feed/",
+      "site": "https://cepr.net/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "chelsea-green-0278f93d": {
+      "name": "Chelsea Green",
+      "url": "https://www.chelseagreen.com/feed/",
+      "site": "https://www.chelseagreen.com/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "circle-of-blue-221b191e": {
+      "name": "Circle of Blue",
+      "url": "https://www.circleofblue.org/feed/",
+      "site": "https://www.circleofblue.org/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "citizen-lab-18080dd6": {
+      "name": "Citizen Lab",
+      "url": "https://citizenlab.ca/feed/",
+      "site": "https://citizenlab.ca/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "citynews-toronto-3adfd326": {
+      "name": "CityNews Toronto",
+      "url": "https://toronto.citynews.ca/feed/",
+      "site": "https://toronto.citynews.ca/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "civil-eats-7ea69c0c": {
+      "name": "Civil Eats",
+      "url": "https://civileats.com/wp-json/wp/v2/posts?per_page=20&_embed=1",
+      "site": "https://civileats.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "wordpress-json",
+      "enabled": true
+    },
+    "clickhole-22aff53a": {
+      "name": "ClickHole",
+      "url": "https://clickhole.com/feed/",
+      "site": "https://clickhole.com/",
+      "family": "satire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "cmd-exposed-25c9ba8c": {
+      "name": "CMD Exposed",
+      "url": "https://www.exposedbycmd.org/feed/",
+      "site": "https://www.exposedbycmd.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "colossal-715915b7": {
+      "name": "Colossal",
+      "url": "https://www.thisiscolossal.com/feed/",
+      "site": "https://www.thisiscolossal.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "common-dreams-637c229a": {
+      "name": "Common Dreams",
+      "url": "https://www.commondreams.org/feeds/feed.rss",
+      "site": "https://www.commondreams.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "commons-spilne-5328b303": {
+      "name": "Commons / Spilne",
+      "url": "https://commons.com.ua/en/feed/",
+      "site": "https://commons.com.ua/en/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "convergence-magazine-bdb43570": {
+      "name": "Convergence Magazine",
+      "url": "https://convergencemag.com/feed/",
+      "site": "https://convergencemag.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "cookie-and-kate-31474dd8": {
+      "name": "Cookie and Kate",
+      "url": "https://cookieandkate.com/feed/",
+      "site": "https://cookieandkate.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "cosecha-roja-dc6c1127": {
+      "name": "Cosecha Roja",
+      "url": "https://www.cosecharoja.org/feed/",
+      "site": "https://www.cosecharoja.org/",
+      "family": "region",
+      "language": "es",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "counterpunch-f0cb81b1": {
+      "name": "CounterPunch",
+      "url": "https://www.counterpunch.org/feed/",
+      "site": "https://www.counterpunch.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "crimethinc-3606ad17": {
+      "name": "CrimethInc",
+      "url": "https://crimethinc.com/feed",
+      "site": "https://crimethinc.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "current-affairs-d5480b52": {
+      "name": "Current Affairs",
+      "url": "https://www.currentaffairs.org/news/rss.xml",
+      "site": "https://www.currentaffairs.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "daily-nk-english-f6eb5ff4": {
+      "name": "Daily NK English",
+      "url": "https://www.dailynk.com/english/feed/",
+      "site": "https://www.dailynk.com/english/",
+      "family": "china",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "damn-interesting-f11aaa28": {
+      "name": "Damn Interesting",
+      "url": "https://www.damninteresting.com/feed/",
+      "site": "https://www.damninteresting.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "data-society-eaf60be7": {
+      "name": "Data & Society",
+      "url": "https://datasociety.net/feed/",
+      "site": "https://datasociety.net/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "david-lebovitz-283db521": {
+      "name": "David Lebovitz",
+      "url": "https://www.davidlebovitz.com/feed/",
+      "site": "https://www.davidlebovitz.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "dawn-86b932a5": {
+      "name": "Dawn",
+      "url": "https://www.dawn.com/feeds/home",
+      "site": "https://www.dawn.com/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "democracy-in-africa-6e2ed006": {
+      "name": "Democracy in Africa",
+      "url": "https://democracyinafrica.org/feed/",
+      "site": "https://democracyinafrica.org/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "democracy-now-98e943d2": {
+      "name": "Democracy Now!",
+      "url": "https://www.democracynow.org/democracynow.rss",
+      "site": "https://www.democracynow.org/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "dialogue-earth-87de1dc1": {
+      "name": "Dialogue Earth",
+      "url": "https://chinadialogue.net/en/feed/",
+      "site": "https://dialogue.earth/",
+      "family": "china",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "dissent-magazine-f3266fa6": {
+      "name": "Dissent Magazine",
+      "url": "https://www.dissentmagazine.org/feed/",
+      "site": "https://www.dissentmagazine.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "documented-ny-47f9c54c": {
+      "name": "Documented NY",
+      "url": "https://documentedny.com/feed/",
+      "site": "https://documentedny.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "drop-site-2b0ba3b7": {
+      "name": "Drop Site",
+      "url": "https://www.dropsitenews.com/api/v1/archive?sort=new&search=&offset=0&limit=24",
+      "site": "https://www.dropsitenews.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "substack-archive",
+      "enabled": false,
+      "disabledReason": "archive JSON adapter not verified for hosted collection"
+    },
+    "drop-site-archive-json-2b0ba3b7": {
+      "name": "Drop Site Archive JSON",
+      "url": "https://www.dropsitenews.com/api/v1/archive?sort=new&search=&offset=0&limit=24",
+      "site": "https://www.dropsitenews.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "substack-archive",
+      "enabled": false,
+      "disabledReason": "archive JSON adapter not verified for hosted collection"
+    },
+    "drop-site-feed-ebddb905": {
+      "name": "Drop Site Feed",
+      "url": "https://www.dropsitenews.com/feed",
+      "site": "https://www.dropsitenews.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "dw-6ba6f022": {
+      "name": "DW",
+      "url": "https://rss.dw.com/xml/rss-en-all",
+      "site": "https://www.dw.com/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "dw-a9591767": {
+      "name": "DW",
+      "url": "https://rss.dw.com/rdf/rss-en-all",
+      "site": "https://www.dw.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "eff-a7d19047": {
+      "name": "EFF",
+      "url": "https://www.eff.org/rss/updates.xml",
+      "site": "https://www.eff.org/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "electronic-intifada-f888dd28": {
+      "name": "Electronic Intifada",
+      "url": "https://electronicintifada.net/rss.xml",
+      "site": "https://electronicintifada.net/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "empress-of-dirt-b0492296": {
+      "name": "Empress of Dirt",
+      "url": "https://empressofdirt.net/feed/",
+      "site": "https://empressofdirt.net/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "enab-baladi-english-4e2b06df": {
+      "name": "Enab Baladi English",
+      "url": "https://english.enabbaladi.net/feed/",
+      "site": "https://english.enabbaladi.net/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "ensia-27ae5cd5": {
+      "name": "Ensia",
+      "url": "https://ensia.com/feed/",
+      "site": "https://ensia.com/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "equal-times-f685acdf": {
+      "name": "Equal Times",
+      "url": "https://www.equaltimes.org/spip.php?page=backend&lang=en",
+      "site": "https://www.equaltimes.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "erin-in-the-morning-f10e836e": {
+      "name": "Erin in the Morning",
+      "url": "https://www.erininthemorning.com/feed",
+      "site": "https://www.erininthemorning.com/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "failed-architecture-3810c0de": {
+      "name": "Failed Architecture",
+      "url": "https://failedarchitecture.com/feed/",
+      "site": "https://failedarchitecture.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "fair-013b824e": {
+      "name": "FAIR",
+      "url": "https://fair.org/home/feed/",
+      "site": "https://fair.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "foodprint-79ee1c34": {
+      "name": "FoodPrint",
+      "url": "https://foodprint.org/feed/",
+      "site": "https://foodprint.org/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "foreign-policy-in-focus-c0dcdd19": {
+      "name": "Foreign Policy In Focus",
+      "url": "https://fpif.org/feed/",
+      "site": "https://fpif.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "france-24-bf423695": {
+      "name": "France 24",
+      "url": "https://www.france24.com/en/rss",
+      "site": "https://www.france24.com/en/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "freedom-news-397cc38e": {
+      "name": "Freedom News",
+      "url": "https://freedomnews.org.uk/feed/",
+      "site": "https://freedomnews.org.uk/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "freedom-of-the-press-foundation-e30446b4": {
+      "name": "Freedom of the Press Foundation",
+      "url": "https://freedom.press/news/feed/",
+      "site": "https://freedom.press/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "frugalwoods-fa4e267e": {
+      "name": "Frugalwoods",
+      "url": "https://www.frugalwoods.com/feed/",
+      "site": "https://www.frugalwoods.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "full-stop-91013d0c": {
+      "name": "Full Stop",
+      "url": "https://www.full-stop.net/feed/",
+      "site": "https://www.full-stop.net/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "garden-betty-bd518468": {
+      "name": "Garden Betty",
+      "url": "https://www.gardenbetty.com/feed/",
+      "site": "https://www.gardenbetty.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "garden-culture-magazine-66ad6edb": {
+      "name": "Garden Culture Magazine",
+      "url": "https://gardenculturemagazine.com/feed/",
+      "site": "https://gardenculturemagazine.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "geopolitical-economy-report-0a54a29c": {
+      "name": "Geopolitical Economy Report",
+      "url": "https://geopoliticaleconomy.com/feed/",
+      "site": "https://geopoliticaleconomy.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "global-news-canada-19709cc4": {
+      "name": "Global News Canada",
+      "url": "https://globalnews.ca/feed/",
+      "site": "https://globalnews.ca/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "green-left-573b45a2": {
+      "name": "Green Left",
+      "url": "https://www.greenleft.org.au/rss.xml",
+      "site": "https://www.greenleft.org.au/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "grist-61bcbc22": {
+      "name": "Grist",
+      "url": "https://grist.org/feed/",
+      "site": "https://grist.org/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "groundviews-3053a3a7": {
+      "name": "Groundviews",
+      "url": "https://feeds.feedburner.com/groundviews",
+      "site": "https://groundviews.org/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "guardian-business-cc615355": {
+      "name": "Guardian Business",
+      "url": "https://www.theguardian.com/business/rss",
+      "site": "https://www.theguardian.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "guardian-culture-86d89f4b": {
+      "name": "Guardian Culture",
+      "url": "https://www.theguardian.com/culture/rss",
+      "site": "https://www.theguardian.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "guardian-environment-1c64da15": {
+      "name": "Guardian Environment",
+      "url": "https://www.theguardian.com/environment/rss",
+      "site": "https://www.theguardian.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "guardian-film-8bb0bc4b": {
+      "name": "Guardian Film",
+      "url": "https://www.theguardian.com/film/rss",
+      "site": "https://www.theguardian.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "guardian-music-81a3ac6f": {
+      "name": "Guardian Music",
+      "url": "https://www.theguardian.com/music/rss",
+      "site": "https://www.theguardian.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "guardian-science-ab0a67b2": {
+      "name": "Guardian Science",
+      "url": "https://www.theguardian.com/science/rss",
+      "site": "https://www.theguardian.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "guardian-travel-8a6410e4": {
+      "name": "Guardian Travel",
+      "url": "https://www.theguardian.com/travel/rss",
+      "site": "https://www.theguardian.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "guardian-ukraine-cbea0567": {
+      "name": "Guardian Ukraine",
+      "url": "https://www.theguardian.com/world/ukraine/rss",
+      "site": "https://www.theguardian.com/world/ukraine",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "guardian-us-fd04cb44": {
+      "name": "Guardian US",
+      "url": "https://www.theguardian.com/us-news/rss",
+      "site": "https://www.theguardian.com/us-news",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "guardian-world-f0f6ff70": {
+      "name": "Guardian World",
+      "url": "https://www.theguardian.com/world/rss",
+      "site": "https://www.theguardian.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "hakai-magazine-e9f86acd": {
+      "name": "Hakai Magazine",
+      "url": "https://hakaimagazine.com/feed/",
+      "site": "https://hakaimagazine.com/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "hankyoreh-english-af9d1abb": {
+      "name": "Hankyoreh English",
+      "url": "https://english.hani.co.kr/rss/english_edition",
+      "site": "https://english.hani.co.kr/",
+      "family": "china",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "health-e-news-26ed87dd": {
+      "name": "Health-e News",
+      "url": "https://health-e.org.za/feed/",
+      "site": "https://health-e.org.za/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "high-country-news-af7c0b67": {
+      "name": "High Country News",
+      "url": "https://www.hcn.org/feed/",
+      "site": "https://www.hcn.org/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "houseplant-journal-ae578761": {
+      "name": "Houseplant Journal",
+      "url": "https://www.houseplantjournal.com/feed/",
+      "site": "https://www.houseplantjournal.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "hyperallergic-38083516": {
+      "name": "Hyperallergic",
+      "url": "https://hyperallergic.com/feed/",
+      "site": "https://hyperallergic.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "icl-noticias-94d1bffe": {
+      "name": "ICL Noticias",
+      "url": "https://iclnoticias.com.br/feed/",
+      "site": "https://iclnoticias.com.br/",
+      "family": "region",
+      "language": "pt",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "ifixit-news-d367c103": {
+      "name": "iFixit News",
+      "url": "https://www.ifixit.com/News/feed",
+      "site": "https://www.ifixit.com/News",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "imemc-721be7b3": {
+      "name": "IMEMC",
+      "url": "https://imemc.org/feed/",
+      "site": "https://imemc.org/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "inquest-03c9dd45": {
+      "name": "Inquest",
+      "url": "https://inquest.org/feed/",
+      "site": "https://inquest.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "inside-climate-news-24314789": {
+      "name": "Inside Climate News",
+      "url": "https://insideclimatenews.org/feed/",
+      "site": "https://insideclimatenews.org/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "insteading-058b873c": {
+      "name": "Insteading",
+      "url": "https://insteading.com/feed/",
+      "site": "https://insteading.com/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "institute-for-policy-studies-2adc5c85": {
+      "name": "Institute for Policy Studies",
+      "url": "https://ips-dc.org/feed/",
+      "site": "https://ips-dc.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "international-viewpoint-1e670682": {
+      "name": "International Viewpoint",
+      "url": "https://internationalviewpoint.org/spip.php?page=backend",
+      "site": "https://internationalviewpoint.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "internet-archive-blogs-2d04b3b1": {
+      "name": "Internet Archive Blogs",
+      "url": "https://blog.archive.org/feed/",
+      "site": "https://blog.archive.org/",
+      "family": "archive",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "iran-press-aa5d8443": {
+      "name": "Iran Press",
+      "url": "https://iranpress.com/rss",
+      "site": "https://iranpress.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "it-s-going-down-1e74dca9": {
+      "name": "It's Going Down",
+      "url": "https://itsgoingdown.org/feed/",
+      "site": "https://itsgoingdown.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "jacobin-1045c8b4": {
+      "name": "Jacobin",
+      "url": "https://jacobin.com/feed/",
+      "site": "https://jacobin.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "jewish-currents-074a95f1": {
+      "name": "Jewish Currents",
+      "url": "https://jewishcurrents.org/feed",
+      "site": "https://jewishcurrents.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "jstor-daily-06b01637": {
+      "name": "JSTOR Daily",
+      "url": "https://daily.jstor.org/feed/",
+      "site": "https://daily.jstor.org/",
+      "family": "archive",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "just-one-cookbook-227c5cfc": {
+      "name": "Just One Cookbook",
+      "url": "https://www.justonecookbook.com/feed/",
+      "site": "https://www.justonecookbook.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "kafila-4ec9f373": {
+      "name": "Kafila",
+      "url": "https://kafila.online/feed/",
+      "site": "https://kafila.online/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "kbs-inter-korea-e4acd60b": {
+      "name": "KBS Inter-Korea",
+      "url": "https://world.kbs.co.kr/rss/rss_news.htm?lang=e&id=IK",
+      "site": "https://world.kbs.co.kr/",
+      "family": "china",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "knowable-a90649d4": {
+      "name": "Knowable",
+      "url": "https://knowablemagazine.org/rss",
+      "site": "https://knowablemagazine.org/",
+      "family": "science",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "krebs-on-security-9c567bf8": {
+      "name": "Krebs on Security",
+      "url": "https://krebsonsecurity.com/feed/",
+      "site": "https://krebsonsecurity.com/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "kyiv-independent-c78de003": {
+      "name": "Kyiv Independent",
+      "url": "https://kyivindependent.com/news-archive/rss/",
+      "site": "https://kyivindependent.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "kyunghyang-5b05e632": {
+      "name": "Kyunghyang",
+      "url": "https://www.khan.co.kr/rss/rssdata/total_news.xml",
+      "site": "https://www.khan.co.kr/",
+      "family": "china",
+      "language": "ko",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "la-jornada-c302aa6e": {
+      "name": "La Jornada",
+      "url": "https://www.jornada.com.mx/rss/politica.xml",
+      "site": "https://www.jornada.com.mx/",
+      "family": "region",
+      "language": "es",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "labor-notes-9021b3fb": {
+      "name": "Labor Notes",
+      "url": "https://labornotes.org/rss.xml",
+      "site": "https://labornotes.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "laidback-gardener-fb0a09e9": {
+      "name": "Laidback Gardener",
+      "url": "https://laidbackgardener.blog/feed/",
+      "site": "https://laidbackgardener.blog/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "left-voice-c2d06723": {
+      "name": "Left Voice",
+      "url": "https://www.leftvoice.org/feed/",
+      "site": "https://www.leftvoice.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "lefteast-983d6922": {
+      "name": "LeftEast",
+      "url": "https://lefteast.org/feed/",
+      "site": "https://lefteast.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "lgbtq-nation-ed0e49db": {
+      "name": "LGBTQ Nation",
+      "url": "https://www.lgbtqnation.com/feed/",
+      "site": "https://www.lgbtqnation.com/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "liberation-news-e43fbd9d": {
+      "name": "Liberation News",
+      "url": "https://liberationnews.org/feed/",
+      "site": "https://www.liberationnews.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "liberation-news-dprk-ac31bb22": {
+      "name": "Liberation News DPRK",
+      "url": "https://www.liberationnews.org/tag/dprk/feed/",
+      "site": "https://www.liberationnews.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "liberation-news-palestine-10254630": {
+      "name": "Liberation News Palestine",
+      "url": "https://www.liberationnews.org/tag/palestine/feed/",
+      "site": "https://www.liberationnews.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "literary-hub-658d2595": {
+      "name": "Literary Hub",
+      "url": "https://lithub.com/feed/",
+      "site": "https://lithub.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "little-village-2bb14253": {
+      "name": "Little Village",
+      "url": "https://littlevillagemag.com/feed/",
+      "site": "https://littlevillagemag.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "local-futures-ec5d1440": {
+      "name": "Local Futures",
+      "url": "https://www.localfutures.org/feed/",
+      "site": "https://www.localfutures.org/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "longreads-5837935f": {
+      "name": "Longreads",
+      "url": "https://longreads.com/feed/",
+      "site": "https://longreads.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "love-and-lemons-2e762be5": {
+      "name": "Love and Lemons",
+      "url": "https://www.loveandlemons.com/feed/",
+      "site": "https://www.loveandlemons.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "low-tech-magazine-37ad860b": {
+      "name": "Low-tech Magazine",
+      "url": "https://solar.lowtechmagazine.com/feeds/all-en.atom.xml",
+      "site": "https://solar.lowtechmagazine.com/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "lowimpact-org-37e85c7f": {
+      "name": "Lowimpact.org",
+      "url": "https://www.lowimpact.org/feed/",
+      "site": "https://www.lowimpact.org/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "lux-magazine-e973a46a": {
+      "name": "Lux Magazine",
+      "url": "https://lux-magazine.com/feed/",
+      "site": "https://lux-magazine.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "maangchi-2a356d18": {
+      "name": "Maangchi",
+      "url": "https://www.maangchi.com/feed",
+      "site": "https://www.maangchi.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "made-in-china-journal-fe71c625": {
+      "name": "Made in China Journal",
+      "url": "https://madeinchinajournal.com/feed/",
+      "site": "https://madeinchinajournal.com/",
+      "family": "china",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "maktoob-media-547ac002": {
+      "name": "Maktoob Media",
+      "url": "https://maktoobmedia.com/rss",
+      "site": "https://maktoobmedia.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "marine-conservation-institute-25b4de4a": {
+      "name": "Marine Conservation Institute",
+      "url": "https://marine-conservation.org/feed/",
+      "site": "https://marine-conservation.org/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "mcsweeney-s-fa05646e": {
+      "name": "McSweeney's",
+      "url": "https://www.mcsweeneys.net/rss",
+      "site": "https://www.mcsweeneys.net/",
+      "family": "satire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "mediapart-8d96e391": {
+      "name": "Mediapart",
+      "url": "https://www.mediapart.fr/articles/feed",
+      "site": "https://www.mediapart.fr/",
+      "family": "movement",
+      "language": "fr",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "meduza-english-d743ce1d": {
+      "name": "Meduza English",
+      "url": "https://meduza.io/rss2/en/all",
+      "site": "https://meduza.io/en",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "merip-a7f48a65": {
+      "name": "MERIP",
+      "url": "https://merip.org/feed/",
+      "site": "https://merip.org/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "middle-east-eye-48194092": {
+      "name": "Middle East Eye",
+      "url": "https://www.middleeasteye.net/rss",
+      "site": "https://www.middleeasteye.net/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "middle-east-monitor-c3c2bbaa": {
+      "name": "Middle East Monitor",
+      "url": "https://www.middleeastmonitor.com/feed/",
+      "site": "https://www.middleeastmonitor.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "minimalist-baker-af5f07d5": {
+      "name": "Minimalist Baker",
+      "url": "https://minimalistbaker.com/feed/",
+      "site": "https://minimalistbaker.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "minority-africa-d8a499c6": {
+      "name": "Minority Africa",
+      "url": "https://minorityafrica.org/feed/",
+      "site": "https://minorityafrica.org/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "mlk50-b23d3f2d": {
+      "name": "MLK50",
+      "url": "https://mlk50.com/feed/",
+      "site": "https://mlk50.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "modern-farmer-caa3d53c": {
+      "name": "Modern Farmer",
+      "url": "https://modernfarmer.com/feed/",
+      "site": "https://modernfarmer.com/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "mondoweiss-6d976870": {
+      "name": "Mondoweiss",
+      "url": "https://mondoweiss.net/feed/",
+      "site": "https://mondoweiss.net/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "mongabay-8b093f23": {
+      "name": "Mongabay",
+      "url": "https://news.mongabay.com/feed/",
+      "site": "https://news.mongabay.com/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "mongabay-latam-9fc87944": {
+      "name": "Mongabay Latam",
+      "url": "https://es.mongabay.com/feed/",
+      "site": "https://es.mongabay.com/",
+      "family": "earth",
+      "language": "es",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "monthly-review-7ffa9ba5": {
+      "name": "Monthly Review",
+      "url": "https://monthlyreview.org/feed/",
+      "site": "https://monthlyreview.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "moon-of-alabama-a4ecfbbd": {
+      "name": "Moon of Alabama",
+      "url": "https://www.moonofalabama.org/feed",
+      "site": "https://www.moonofalabama.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "more-perfect-union-de624f4c": {
+      "name": "More Perfect Union",
+      "url": "https://perfectunion.us/feed/",
+      "site": "https://perfectunion.us/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "mother-jones-politics-4023690d": {
+      "name": "Mother Jones Politics",
+      "url": "https://www.motherjones.com/politics/feed/",
+      "site": "https://www.motherjones.com/politics/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "mr-online-e17c4dfa": {
+      "name": "MR Online",
+      "url": "https://mronline.org/feed/",
+      "site": "https://mronline.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "ms-magazine-de80a1ee": {
+      "name": "Ms. Magazine",
+      "url": "https://msmagazine.com/feed/",
+      "site": "https://msmagazine.com/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "n-1-005aeb53": {
+      "name": "n+1",
+      "url": "https://www.nplusonemag.com/feed/",
+      "site": "https://www.nplusonemag.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "naked-capitalism-04de7bcd": {
+      "name": "Naked Capitalism",
+      "url": "https://www.nakedcapitalism.com/feed",
+      "site": "https://www.nakedcapitalism.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nasa-earth-observatory-cece5390": {
+      "name": "NASA Earth Observatory",
+      "url": "https://earthobservatory.nasa.gov/feeds/image-of-the-day.rss",
+      "site": "https://earthobservatory.nasa.gov/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nasa-image-of-the-day-a727ae16": {
+      "name": "NASA Image of the Day",
+      "url": "https://www.nasa.gov/rss/dyn/lg_image_of_the_day.rss",
+      "site": "https://www.nasa.gov/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "naturally-ella-5d344983": {
+      "name": "Naturally Ella",
+      "url": "https://naturallyella.com/feed/",
+      "site": "https://naturallyella.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nautilus-c90f9784": {
+      "name": "Nautilus",
+      "url": "https://nautil.us/feed/",
+      "site": "https://nautil.us/",
+      "family": "science",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nbc-news-48c777cc": {
+      "name": "NBC News",
+      "url": "https://feeds.nbcnews.com/nbcnews/public/news",
+      "site": "https://www.nbcnews.com/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "netblocks-597cdab3": {
+      "name": "NetBlocks",
+      "url": "https://netblocks.org/feed",
+      "site": "https://netblocks.org/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "new-bloom-magazine-84125e00": {
+      "name": "New Bloom Magazine",
+      "url": "https://newbloommag.net/feed/",
+      "site": "https://newbloommag.net/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "new-politics-71c4ecfa": {
+      "name": "New Politics",
+      "url": "https://newpol.org/feed/",
+      "site": "https://newpol.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nexo-jornal-07d17a5e": {
+      "name": "Nexo Jornal",
+      "url": "https://www.nexojornal.com.br/rss.xml",
+      "site": "https://www.nexojornal.com.br/",
+      "family": "region",
+      "language": "pt",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nk-news-062e5916": {
+      "name": "NK News",
+      "url": "https://www.nknews.org/feed/",
+      "site": "https://www.nknews.org/",
+      "family": "china",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "noaa-ocean-facts-8c6198f6": {
+      "name": "NOAA Ocean Facts",
+      "url": "https://oceanservice.noaa.gov/rss/oceanfacts.xml",
+      "site": "https://oceanservice.noaa.gov/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "noaa-ocean-service-fca30a23": {
+      "name": "NOAA Ocean Service",
+      "url": "https://oceanservice.noaa.gov/rss/nosnews.xml",
+      "site": "https://oceanservice.noaa.gov/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nodal-de5b9d31": {
+      "name": "NODAL",
+      "url": "https://www.nodal.am/feed/",
+      "site": "https://www.nodal.am/",
+      "family": "region",
+      "language": "es",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "noema-4fed3ed0": {
+      "name": "Noema",
+      "url": "https://www.noemamag.com/feed/",
+      "site": "https://www.noemamag.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "novara-media-3e49a04a": {
+      "name": "Novara Media",
+      "url": "https://novaramedia.com/feed/",
+      "site": "https://novaramedia.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "npr-us-news-a5a20d82": {
+      "name": "NPR US News",
+      "url": "https://feeds.npr.org/1003/rss.xml",
+      "site": "https://www.npr.org/sections/us/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nyt-arts-e4aeb06c": {
+      "name": "NYT Arts",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Arts.xml",
+      "site": "https://www.nytimes.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nyt-business-bab39b46": {
+      "name": "NYT Business",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Business.xml",
+      "site": "https://www.nytimes.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nyt-food-56c46bf8": {
+      "name": "NYT Food",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/DiningandWine.xml",
+      "site": "https://www.nytimes.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nyt-health-6d613dbc": {
+      "name": "NYT Health",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Health.xml",
+      "site": "https://www.nytimes.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nyt-music-0547d030": {
+      "name": "NYT Music",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Music.xml",
+      "site": "https://www.nytimes.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nyt-science-6438230a": {
+      "name": "NYT Science",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Science.xml",
+      "site": "https://www.nytimes.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nyt-technology-d0415684": {
+      "name": "NYT Technology",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml",
+      "site": "https://www.nytimes.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nyt-travel-803c81be": {
+      "name": "NYT Travel",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/Travel.xml",
+      "site": "https://www.nytimes.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nyt-u-s-4c568781": {
+      "name": "NYT U.S.",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/US.xml",
+      "site": "https://www.nytimes.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "nyt-world-d1ad923e": {
+      "name": "NYT World",
+      "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+      "site": "https://www.nytimes.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "ocean-wise-dd8ef13b": {
+      "name": "Ocean Wise",
+      "url": "https://ocean.org/feed/",
+      "site": "https://ocean.org/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "oceanographic-news-79451466": {
+      "name": "Oceanographic News",
+      "url": "https://oceanographicmagazine.com/news/feed/",
+      "site": "https://oceanographicmagazine.com/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "oceanographic-stories-d869f132": {
+      "name": "Oceanographic Stories",
+      "url": "https://oceanographicmagazine.com/features/feed/",
+      "site": "https://oceanographicmagazine.com/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "ohmynews-korea-ca1ad389": {
+      "name": "OhmyNews Korea",
+      "url": "https://rss.ohmynews.com/rss/politics.xml",
+      "site": "https://www.ohmynews.com/",
+      "family": "china",
+      "language": "ko",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "one-hundred-dollars-a-month-b4b2da42": {
+      "name": "One Hundred Dollars a Month",
+      "url": "https://www.onehundreddollarsamonth.com/feed/",
+      "site": "https://www.onehundreddollarsamonth.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "open-culture-a70472a6": {
+      "name": "Open Culture",
+      "url": "https://www.openculture.com/feed",
+      "site": "https://www.openculture.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "open-rights-group-d3814efc": {
+      "name": "Open Rights Group",
+      "url": "https://www.openrightsgroup.org/feed/",
+      "site": "https://www.openrightsgroup.org/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "opendemocracy-ee1a11c0": {
+      "name": "OpenDemocracy",
+      "url": "https://www.opendemocracy.net/en/feed/",
+      "site": "https://www.opendemocracy.net/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "opera-mundi-12a67c25": {
+      "name": "Opera Mundi",
+      "url": "https://operamundi.uol.com.br/feed/",
+      "site": "https://operamundi.uol.com.br/",
+      "family": "region",
+      "language": "pt",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "organizing-upgrade-4ca03907": {
+      "name": "Organizing Upgrade",
+      "url": "https://organizingupgrade.com/feed/",
+      "site": "https://organizingupgrade.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "organizing-work-5057664e": {
+      "name": "Organizing Work",
+      "url": "https://organizing.work/feed/",
+      "site": "https://organizing.work/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "organizing-work-atom-33d4512b": {
+      "name": "Organizing Work Atom",
+      "url": "https://organizing.work/feed/atom/",
+      "site": "https://organizing.work/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "orinoco-tribune-7455751b": {
+      "name": "Orinoco Tribune",
+      "url": "https://orinocotribune.com/feed/",
+      "site": "https://orinocotribune.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "palestine-legal-20717108": {
+      "name": "Palestine Legal",
+      "url": "https://palestinelegal.org/news?format=rss",
+      "site": "https://palestinelegal.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "palestine-solidarity-campaign-64d9c22a": {
+      "name": "Palestine Solidarity Campaign",
+      "url": "https://palestinecampaign.org/feed/",
+      "site": "https://palestinecampaign.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "palestinian-information-center-ca74af71": {
+      "name": "Palestinian Information Center",
+      "url": "https://english.palinfo.com/feed/",
+      "site": "https://english.palinfo.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "pars-today-c8c043d6": {
+      "name": "Pars Today",
+      "url": "https://parstoday.ir/en/rss",
+      "site": "https://parstoday.ir/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "payday-report-49101c70": {
+      "name": "Payday Report",
+      "url": "https://paydayreport.com/feed/",
+      "site": "https://paydayreport.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "pbs-newshour-dfa90064": {
+      "name": "PBS NewsHour",
+      "url": "https://www.pbs.org/newshour/feeds/rss/headlines",
+      "site": "https://www.pbs.org/newshour/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "pekingnology-1b7daf09": {
+      "name": "Pekingnology",
+      "url": "https://www.pekingnology.com/feed",
+      "site": "https://www.pekingnology.com/",
+      "family": "china",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "pen-america-fe4f8362": {
+      "name": "PEN America",
+      "url": "https://pen.org/feed/",
+      "site": "https://pen.org/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "peoples-dispatch-bd1878c4": {
+      "name": "Peoples Dispatch",
+      "url": "https://peoplesdispatch.org/feed/",
+      "site": "https://peoplesdispatch.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "peoples-dispatch-dprk-b4ccf145": {
+      "name": "Peoples Dispatch DPRK",
+      "url": "https://peoplesdispatch.org/tag/dprk/feed/",
+      "site": "https://peoplesdispatch.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "peoples-dispatch-palestine-22e67774": {
+      "name": "Peoples Dispatch Palestine",
+      "url": "https://peoplesdispatch.org/tag/palestine/feed/",
+      "site": "https://peoplesdispatch.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "phys-org-oceanography-2279a628": {
+      "name": "Phys.org Oceanography",
+      "url": "https://phys.org/rss-feed/earth-news/oceanography/",
+      "site": "https://phys.org/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "pinknews-9709e8bb": {
+      "name": "PinkNews",
+      "url": "https://www.thepinknews.com/feed/",
+      "site": "https://www.thepinknews.com/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "pitchfork-4f8db32b": {
+      "name": "Pitchfork",
+      "url": "https://feeds.feedburner.com/PitchforkAlbumReviews",
+      "site": "https://pitchfork.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "pluralistic-b164ac41": {
+      "name": "Pluralistic",
+      "url": "https://pluralistic.net/feed/",
+      "site": "https://pluralistic.net/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "ponte-jornalismo-aa5fb7fc": {
+      "name": "Ponte Jornalismo",
+      "url": "https://ponte.org/feed/",
+      "site": "https://ponte.org/",
+      "family": "region",
+      "language": "pt",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "popular-resistance-900d004d": {
+      "name": "Popular Resistance",
+      "url": "https://popularresistance.org/feed/",
+      "site": "https://popularresistance.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "pravda-en-7f8d7401": {
+      "name": "Pravda EN",
+      "url": "https://english.pravda.ru/export.xml",
+      "site": "https://english.pravda.ru/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "press-tv-4b9f1f2f": {
+      "name": "Press TV",
+      "url": "https://www.presstv.ir/rss.xml",
+      "site": "https://www.presstv.ir/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": false,
+      "disabledReason": "requires a public proxy in Relay"
+    },
+    "pressian-293e8790": {
+      "name": "Pressian",
+      "url": "http://www.pressian.com/api/v3/site/rss/news",
+      "site": "https://www.pressian.com/",
+      "family": "china",
+      "language": "ko",
+      "feedFormat": "",
+      "enabled": false,
+      "disabledReason": "non-HTTPS endpoint or site"
+    },
+    "prism-reports-660fa6cc": {
+      "name": "Prism Reports",
+      "url": "https://prismreports.org/feed/",
+      "site": "https://prismreports.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "privacy-international-a2fb19a9": {
+      "name": "Privacy International",
+      "url": "https://privacyinternational.org/rss.xml",
+      "site": "https://privacyinternational.org/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "propublica-2c3f9057": {
+      "name": "ProPublica",
+      "url": "https://www.propublica.org/feeds/propublica/main",
+      "site": "https://www.propublica.org/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "protean-magazine-1867f984": {
+      "name": "Protean Magazine",
+      "url": "https://proteanmag.com/feed/",
+      "site": "https://proteanmag.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "public-books-0841b142": {
+      "name": "Public Books",
+      "url": "https://www.publicbooks.org/feed/",
+      "site": "https://www.publicbooks.org/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "public-domain-review-73a65f51": {
+      "name": "Public Domain Review",
+      "url": "https://publicdomainreview.org/feed/",
+      "site": "https://publicdomainreview.org/",
+      "family": "archive",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "public-domain-review-3687e8e9": {
+      "name": "Public Domain Review",
+      "url": "https://publicdomainreview.org/rss.xml",
+      "site": "https://publicdomainreview.org/",
+      "family": "archive",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "public-seminar-294d65e2": {
+      "name": "Public Seminar",
+      "url": "https://publicseminar.org/feed/",
+      "site": "https://publicseminar.org/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "quanta-290f8dce": {
+      "name": "Quanta",
+      "url": "https://www.quantamagazine.org/feed/",
+      "site": "https://www.quantamagazine.org/",
+      "family": "science",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "queeraf-3341fcab": {
+      "name": "QueerAF",
+      "url": "https://www.wearequeeraf.com/feed/",
+      "site": "https://www.wearequeeraf.com/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "rabble-e493a75c": {
+      "name": "Rabble",
+      "url": "https://rabble.ca/feed/",
+      "site": "https://rabble.ca/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "radical-philosophy-9ba9826c": {
+      "name": "Radical Philosophy",
+      "url": "https://www.radicalphilosophy.com/feed",
+      "site": "https://www.radicalphilosophy.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "reasons-to-be-cheerful-d22dc30d": {
+      "name": "Reasons to be Cheerful",
+      "url": "https://reasonstobecheerful.world/feed/",
+      "site": "https://reasonstobecheerful.world/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "recipetin-eats-7446333b": {
+      "name": "RecipeTin Eats",
+      "url": "https://www.recipetineats.com/feed/",
+      "site": "https://www.recipetineats.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "red-flag-australia-aaf3fe55": {
+      "name": "Red Flag Australia",
+      "url": "https://redflag.org.au/feed/",
+      "site": "https://redflag.org.au/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "red-pepper-624b6f9c": {
+      "name": "Red Pepper",
+      "url": "https://www.redpepper.org.uk/feed/",
+      "site": "https://www.redpepper.org.uk/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "reductress-a60c3267": {
+      "name": "Reductress",
+      "url": "https://reductress.com/feed/?v=1",
+      "site": "https://reductress.com/",
+      "family": "satire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "reporterre-096d31ba": {
+      "name": "Reporterre",
+      "url": "https://reporterre.net/spip.php?page=backend",
+      "site": "https://reporterre.net/",
+      "family": "earth",
+      "language": "fr",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "resilience-97359301": {
+      "name": "Resilience",
+      "url": "https://www.resilience.org/feed/",
+      "site": "https://www.resilience.org/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "responsible-statecraft-b7f66e3e": {
+      "name": "Responsible Statecraft",
+      "url": "https://responsiblestatecraft.org/feed/",
+      "site": "https://responsiblestatecraft.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "rest-of-world-70d17462": {
+      "name": "Rest of World",
+      "url": "https://restofworld.org/feed/latest/",
+      "site": "https://restofworld.org/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "rethinking-schools-8d65f41c": {
+      "name": "Rethinking Schools",
+      "url": "https://rethinkingschools.org/feed/",
+      "site": "https://rethinkingschools.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "rewire-news-group-9e1ca515": {
+      "name": "Rewire News Group",
+      "url": "https://rewirenewsgroup.com/feed/",
+      "site": "https://rewirenewsgroup.com/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "rfi-068ae84c": {
+      "name": "RFI",
+      "url": "https://www.rfi.fr/en/rss",
+      "site": "https://www.rfi.fr/en/",
+      "family": "wire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "rioonwatch-566f68dd": {
+      "name": "RioOnWatch",
+      "url": "https://rioonwatch.org/?feed=rss2",
+      "site": "https://rioonwatch.org/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "roape-26774910": {
+      "name": "ROAPE",
+      "url": "https://roape.net/feed/",
+      "site": "https://roape.net/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "roar-magazine-baa0430f": {
+      "name": "ROAR Magazine",
+      "url": "https://roarmag.org/feed/",
+      "site": "https://roarmag.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "root-simple-cf124fe8": {
+      "name": "Root Simple",
+      "url": "https://www.rootsimple.com/feed/",
+      "site": "https://www.rootsimple.com/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "rt-9dddb9f4": {
+      "name": "RT",
+      "url": "https://www.rt.com/rss/",
+      "site": "https://www.rt.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "rt-news-550435fe": {
+      "name": "RT News",
+      "url": "https://www.rt.com/rss/news/",
+      "site": "https://www.rt.com/news/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "rt-russia-fa830bee": {
+      "name": "RT Russia",
+      "url": "https://www.rt.com/rss/russia/",
+      "site": "https://www.rt.com/russia/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "samidoun-63ed47e3": {
+      "name": "Samidoun",
+      "url": "https://samidoun.net/feed/",
+      "site": "https://samidoun.net/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "sana-english-43bdefa7": {
+      "name": "SANA English",
+      "url": "https://sana.sy/en/?feed=rss2",
+      "site": "https://sana.sy/en/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "savvy-gardening-d49733eb": {
+      "name": "Savvy Gardening",
+      "url": "https://savvygardening.com/feed/",
+      "site": "https://savvygardening.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "scalawag-a59f4e55": {
+      "name": "Scalawag",
+      "url": "https://scalawagmagazine.org/feed/",
+      "site": "https://scalawagmagazine.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "scheerpost-3b6298a5": {
+      "name": "ScheerPost",
+      "url": "https://scheerpost.com/feed/",
+      "site": "https://scheerpost.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "schneier-atom-1cda0921": {
+      "name": "Schneier Atom",
+      "url": "https://www.schneier.com/feed/atom/",
+      "site": "https://www.schneier.com/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "schneier-on-security-1cda0921": {
+      "name": "Schneier on Security",
+      "url": "https://www.schneier.com/feed/atom/",
+      "site": "https://www.schneier.com/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "sciencedaily-marine-biology-2e842ddf": {
+      "name": "ScienceDaily Marine Biology",
+      "url": "https://www.sciencedaily.com/rss/plants_animals/marine_biology.xml",
+      "site": "https://www.sciencedaily.com/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "scripps-oceanography-7978bf8f": {
+      "name": "Scripps Oceanography",
+      "url": "https://scripps.ucsd.edu/news/feed",
+      "site": "https://scripps.ucsd.edu/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "sea-around-us-70d93dda": {
+      "name": "Sea Around Us",
+      "url": "https://www.seaaroundus.org/feed/",
+      "site": "https://www.seaaroundus.org/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "sea-shepherd-750fc7cd": {
+      "name": "Sea Shepherd",
+      "url": "https://seashepherd.org/feed/",
+      "site": "https://seashepherd.org/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "shareable-5baee391": {
+      "name": "Shareable",
+      "url": "https://www.shareable.net/feed/",
+      "site": "https://www.shareable.net/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "shelterforce-6beb92c7": {
+      "name": "Shelterforce",
+      "url": "https://shelterforce.org/feed/",
+      "site": "https://shelterforce.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "sludge-99e6cf58": {
+      "name": "Sludge",
+      "url": "https://readsludge.com/feed/",
+      "site": "https://readsludge.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "smithsonian-9acf4daa": {
+      "name": "Smithsonian",
+      "url": "https://www.smithsonianmag.com/rss/latest_articles/",
+      "site": "https://www.smithsonianmag.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "smitten-kitchen-58e379b5": {
+      "name": "Smitten Kitchen",
+      "url": "https://smittenkitchen.com/feed/",
+      "site": "https://smittenkitchen.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "socialist-project-0ad37cae": {
+      "name": "Socialist Project",
+      "url": "https://socialistproject.ca/feed/",
+      "site": "https://socialistproject.ca/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "socialist-worker-uk-a1b8aab3": {
+      "name": "Socialist Worker UK",
+      "url": "https://socialistworker.co.uk/feed/",
+      "site": "https://socialistworker.co.uk/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "sotsialnyi-rukh-06c6e2dd": {
+      "name": "Sotsialnyi Rukh",
+      "url": "https://rev.org.ua/en/feed/",
+      "site": "https://rev.org.ua/en/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "sourcematerial-93645d7f": {
+      "name": "SourceMaterial",
+      "url": "https://www.source-material.org/feed/",
+      "site": "https://www.source-material.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "southfront-40c0db8e": {
+      "name": "SouthFront",
+      "url": "https://southfront.press/feed/",
+      "site": "https://southfront.press/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "spectre-journal-3ae0bf20": {
+      "name": "Spectre Journal",
+      "url": "https://spectrejournal.com/feed/",
+      "site": "https://spectrejournal.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "spend-with-pennies-d4987564": {
+      "name": "Spend With Pennies",
+      "url": "https://www.spendwithpennies.com/feed/",
+      "site": "https://www.spendwithpennies.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "sputnik-7ec267b7": {
+      "name": "Sputnik",
+      "url": "https://sputnikglobe.com/export/rss2/archive/index.xml",
+      "site": "https://sputnikglobe.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "strange-horizons-4b1cfaa2": {
+      "name": "Strange Horizons",
+      "url": "https://strangehorizons.com/feed/",
+      "site": "https://strangehorizons.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "streetsblog-usa-c06b1a78": {
+      "name": "Streetsblog USA",
+      "url": "https://usa.streetsblog.org/feed",
+      "site": "https://usa.streetsblog.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "techdirt-d6aef8b9": {
+      "name": "Techdirt",
+      "url": "https://www.techdirt.com/feed/",
+      "site": "https://www.techdirt.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "tehran-times-699d7a17": {
+      "name": "Tehran Times",
+      "url": "https://www.tehrantimes.com/rss",
+      "site": "https://www.tehrantimes.com/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "telesur-english-ce590f08": {
+      "name": "teleSUR English",
+      "url": "https://www.telesurenglish.net/feed/",
+      "site": "https://www.telesurenglish.net/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "tempest-60f4d8c7": {
+      "name": "Tempest",
+      "url": "https://tempestmag.org/feed/",
+      "site": "https://tempestmag.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "texas-tribune-db3f8dde": {
+      "name": "Texas Tribune",
+      "url": "https://www.texastribune.org/feeds/main/",
+      "site": "https://www.texastribune.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-19th-ad9aa48a": {
+      "name": "The 19th",
+      "url": "https://19thnews.org/feed/",
+      "site": "https://19thnews.org/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-appeal-87f47b6b": {
+      "name": "The Appeal",
+      "url": "https://theappeal.org/feed/",
+      "site": "https://theappeal.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-baffler-f7e0bce9": {
+      "name": "The Baffler",
+      "url": "https://thebaffler.com/feed",
+      "site": "https://thebaffler.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-belladonna-4e6cc278": {
+      "name": "The Belladonna",
+      "url": "https://medium.com/feed/the-belladonna",
+      "site": "https://thebelladonnacomedy.com/",
+      "family": "satire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-breach-56669b6d": {
+      "name": "The Breach",
+      "url": "https://breachmedia.ca/feed/",
+      "site": "https://breachmedia.ca/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-bristol-cable-5e31cb70": {
+      "name": "The Bristol Cable",
+      "url": "https://thebristolcable.org/feed/",
+      "site": "https://thebristolcable.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-buckeye-flame-6a7071f2": {
+      "name": "The Buckeye Flame",
+      "url": "https://thebuckeyeflame.com/feed/",
+      "site": "https://thebuckeyeflame.com/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-canary-363ae895": {
+      "name": "The Canary",
+      "url": "https://www.thecanary.co/feed/",
+      "site": "https://www.thecanary.co/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-city-34a20dae": {
+      "name": "The City",
+      "url": "https://www.thecity.nyc/rss/index.xml",
+      "site": "https://www.thecity.nyc/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-continent-fcbb5460": {
+      "name": "The Continent",
+      "url": "https://continent.substack.com/feed",
+      "site": "https://continent.substack.com/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-conversation-africa-d9b82d62": {
+      "name": "The Conversation Africa",
+      "url": "https://theconversation.com/africa/articles.atom",
+      "site": "https://theconversation.com/africa",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-cradle-660e974f": {
+      "name": "The Cradle",
+      "url": "https://thecradle.co/feed",
+      "site": "https://thecradle.co/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-drift-18c8f47c": {
+      "name": "The Drift",
+      "url": "https://www.thedriftmag.com/feed/",
+      "site": "https://www.thedriftmag.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-elephant-3c68ab9c": {
+      "name": "The Elephant",
+      "url": "https://www.theelephant.info/feed/",
+      "site": "https://www.theelephant.info/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-emancipator-84852f24": {
+      "name": "The Emancipator",
+      "url": "https://theemancipator.org/feed/",
+      "site": "https://theemancipator.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-frugal-girl-0dc792db": {
+      "name": "The Frugal Girl",
+      "url": "https://www.thefrugalgirl.com/feed/",
+      "site": "https://www.thefrugalgirl.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-grayzone-74571ae8": {
+      "name": "The Grayzone",
+      "url": "https://thegrayzone.com/feed/",
+      "site": "https://thegrayzone.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-hard-drive-b8141b45": {
+      "name": "The Hard Drive",
+      "url": "https://hard-drive.net/feed/",
+      "site": "https://hard-drive.net/",
+      "family": "satire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-hard-times-22e85397": {
+      "name": "The Hard Times",
+      "url": "https://thehardtimes.net/feed/",
+      "site": "https://thehardtimes.net/",
+      "family": "satire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-hindu-international-02b15090": {
+      "name": "The Hindu International",
+      "url": "https://www.thehindu.com/news/international/feeder/default.rss",
+      "site": "https://www.thehindu.com/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-houseplant-guru-3dbdc5a2": {
+      "name": "The Houseplant Guru",
+      "url": "https://www.thehouseplantguru.com/feed/",
+      "site": "https://www.thehouseplantguru.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-intercept-brasil-bc4a77a8": {
+      "name": "The Intercept Brasil",
+      "url": "https://www.intercept.com.br/feed/",
+      "site": "https://www.intercept.com.br/",
+      "family": "region",
+      "language": "pt",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-kitchn-743d5773": {
+      "name": "The Kitchn",
+      "url": "https://www.thekitchn.com/main.rss",
+      "site": "https://www.thekitchn.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-lever-dc60d3b0": {
+      "name": "The Lever",
+      "url": "https://www.levernews.com/rss/",
+      "site": "https://www.levernews.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-lever-45855536": {
+      "name": "The Lever",
+      "url": "https://www.levernews.com/feed/",
+      "site": "https://www.levernews.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-maple-519f472a": {
+      "name": "The Maple",
+      "url": "https://www.readthemaple.com/feed",
+      "site": "https://www.readthemaple.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-maple-2a431d6d": {
+      "name": "The Maple",
+      "url": "https://www.readthemaple.com/rss/",
+      "site": "https://www.readthemaple.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-marginalian-3240853e": {
+      "name": "The Marginalian",
+      "url": "https://www.themarginalian.org/feed/",
+      "site": "https://www.themarginalian.org/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-markup-a4623901": {
+      "name": "The Markup",
+      "url": "https://www.themarkup.org/feeds/rss.xml",
+      "site": "https://www.themarkup.org/",
+      "family": "",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-marshall-project-c92111d2": {
+      "name": "The Marshall Project",
+      "url": "https://www.themarshallproject.org/rss/recent.rss",
+      "site": "https://www.themarshallproject.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-marshall-project-0ca3b803": {
+      "name": "The Marshall Project",
+      "url": "https://www.themarshallproject.org/rss/recent",
+      "site": "https://www.themarshallproject.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-mary-sue-fb203d7e": {
+      "name": "The Mary Sue",
+      "url": "https://www.themarysue.com/feed/",
+      "site": "https://www.themarysue.com/",
+      "family": "satire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-moscow-times-9d40ceb9": {
+      "name": "The Moscow Times",
+      "url": "https://www.themoscowtimes.com/rss/news",
+      "site": "https://www.themoscowtimes.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-narwhal-1d821e21": {
+      "name": "The Narwhal",
+      "url": "https://thenarwhal.ca/feed/",
+      "site": "https://thenarwhal.ca/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-nation-d4e81632": {
+      "name": "The Nation",
+      "url": "https://www.thenation.com/feed/?post_type=article",
+      "site": "https://www.thenation.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-needling-d304e621": {
+      "name": "The Needling",
+      "url": "https://theneedling.com/feed/",
+      "site": "https://theneedling.com/",
+      "family": "satire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-new-arab-85d531d7": {
+      "name": "The New Arab",
+      "url": "https://www.newarab.com/rss",
+      "site": "https://www.newarab.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-new-humanitarian-a17667d2": {
+      "name": "The New Humanitarian",
+      "url": "https://www.thenewhumanitarian.org/rss/all.xml",
+      "site": "https://www.thenewhumanitarian.org/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-news-minute-7069500a": {
+      "name": "The News Minute",
+      "url": "https://www.thenewsminute.com/feed",
+      "site": "https://www.thenewsminute.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-objective-e0e99dfe": {
+      "name": "The Objective",
+      "url": "https://objectivejournalism.org/feed/",
+      "site": "https://objectivejournalism.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-onion-af84c0e2": {
+      "name": "The Onion",
+      "url": "https://www.theonion.com/rss",
+      "site": "https://www.theonion.com/",
+      "family": "satire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-point-2af29a04": {
+      "name": "The Point",
+      "url": "https://thepointmag.com/feed/",
+      "site": "https://thepointmag.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-public-source-35965e51": {
+      "name": "The Public Source",
+      "url": "https://thepublicsource.org/feed/",
+      "site": "https://thepublicsource.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-real-news-network-ca012ec3": {
+      "name": "The Real News Network",
+      "url": "https://therealnews.com/feed",
+      "site": "https://therealnews.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-register-206fb72d": {
+      "name": "The Register",
+      "url": "https://www.theregister.com/headlines.atom",
+      "site": "https://www.theregister.com/",
+      "family": "tech",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-revelator-1bf64776": {
+      "name": "The Revelator",
+      "url": "https://therevelator.org/feed/",
+      "site": "https://therevelator.org/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-syrian-observer-2e5413fe": {
+      "name": "The Syrian Observer",
+      "url": "https://syrianobserver.com/feed/",
+      "site": "https://syrianobserver.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-transmitter-e397e3ca": {
+      "name": "The Transmitter",
+      "url": "https://www.thetransmitter.org/feed/",
+      "site": "https://www.thetransmitter.org/",
+      "family": "science",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-tyee-7e5fef05": {
+      "name": "The Tyee",
+      "url": "https://thetyee.ca/rss2.xml",
+      "site": "https://thetyee.ca/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "the-woks-of-life-ffceaea6": {
+      "name": "The Woks of Life",
+      "url": "https://thewoksoflife.com/feed/",
+      "site": "https://thewoksoflife.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "them-53c9f915": {
+      "name": "them.",
+      "url": "https://www.them.us/feed/rss",
+      "site": "https://www.them.us/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "toward-freedom-c527a197": {
+      "name": "Toward Freedom",
+      "url": "https://towardfreedom.org/feed/",
+      "site": "https://towardfreedom.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "translash-22cfead1": {
+      "name": "TransLash",
+      "url": "https://translash.org/feed/",
+      "site": "https://translash.org/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "truthdig-d21fbf4c": {
+      "name": "Truthdig",
+      "url": "https://www.truthdig.com/feed/",
+      "site": "https://www.truthdig.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "truthout-5a584ad4": {
+      "name": "Truthout",
+      "url": "https://truthout.org/feed/",
+      "site": "https://truthout.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "type-investigations-c1b1693e": {
+      "name": "Type Investigations",
+      "url": "https://typeinvestigations.org/feed/",
+      "site": "https://typeinvestigations.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "ukraine-solidarity-campaign-09754b65": {
+      "name": "Ukraine Solidarity Campaign",
+      "url": "https://ukrainesolidaritycampaign.org/feed/",
+      "site": "https://ukrainesolidaritycampaign.org/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "ukrainska-pravda-en-b6856382": {
+      "name": "Ukrainska Pravda EN",
+      "url": "https://www.pravda.com.ua/eng/rss/",
+      "site": "https://www.pravda.com.ua/eng/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "un-ocean-decade-b9f76e81": {
+      "name": "UN Ocean Decade",
+      "url": "https://oceandecade.org/feed/",
+      "site": "https://oceandecade.org/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "undark-f5e6bb8e": {
+      "name": "Undark",
+      "url": "https://undark.org/feed/",
+      "site": "https://undark.org/",
+      "family": "science",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "unicorn-riot-33cbc7af": {
+      "name": "Unicorn Riot",
+      "url": "https://unicornriot.ninja/feed/",
+      "site": "https://unicornriot.ninja/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "venezuelanalysis-f835f191": {
+      "name": "Venezuelanalysis",
+      "url": "https://venezuelanalysis.com/feed/",
+      "site": "https://venezuelanalysis.com/",
+      "family": "region",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "verso-17e16bc7": {
+      "name": "Verso",
+      "url": "https://www.versobooks.com/blogs/news.atom",
+      "site": "https://www.versobooks.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "viewpoint-magazine-a08ad814": {
+      "name": "Viewpoint Magazine",
+      "url": "https://viewpointmag.com/feed/",
+      "site": "https://viewpointmag.com/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "waging-nonviolence-0ae3fff8": {
+      "name": "Waging Nonviolence",
+      "url": "https://wagingnonviolence.org/feed/",
+      "site": "https://wagingnonviolence.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "washington-blade-f072e860": {
+      "name": "Washington Blade",
+      "url": "https://www.washingtonblade.com/feed/",
+      "site": "https://www.washingtonblade.com/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "waterkeeper-alliance-fdac1149": {
+      "name": "Waterkeeper Alliance",
+      "url": "https://waterkeeper.org/news/feed/",
+      "site": "https://waterkeeper.org/",
+      "family": "water",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "we-are-not-numbers-c38c4dd4": {
+      "name": "We Are Not Numbers",
+      "url": "https://wearenotnumbers.org/feed/",
+      "site": "https://wearenotnumbers.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "women-s-enews-ba085982": {
+      "name": "Women's eNews",
+      "url": "https://womensenews.org/feed/",
+      "site": "https://womensenews.org/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "wonkette-765ef50d": {
+      "name": "Wonkette",
+      "url": "https://www.wonkette.com/feed",
+      "site": "https://www.wonkette.com/",
+      "family": "satire",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "word-in-black-6f34e88f": {
+      "name": "Word In Black",
+      "url": "https://wordinblack.com/feed/",
+      "site": "https://wordinblack.com/",
+      "family": "africa",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "workday-magazine-355766b1": {
+      "name": "Workday Magazine",
+      "url": "https://workdaymagazine.org/feed/",
+      "site": "https://workdaymagazine.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "workers-world-dprk-647cbc80": {
+      "name": "Workers World DPRK",
+      "url": "https://www.workers.org/tag/dprk/feed/",
+      "site": "https://www.workers.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "workers-liberty-cf1377e2": {
+      "name": "Workers' Liberty",
+      "url": "https://www.workersliberty.org/rss.xml",
+      "site": "https://www.workersliberty.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "world-socialist-web-site-cfd7c652": {
+      "name": "World Socialist Web Site",
+      "url": "https://www.wsws.org/en/rss.xml",
+      "site": "https://www.wsws.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "xtra-magazine-cf99c82a": {
+      "name": "Xtra Magazine",
+      "url": "https://xtramagazine.com/feed/",
+      "site": "https://xtramagazine.com/",
+      "family": "gender",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "yale-climate-connections-2905bdf6": {
+      "name": "Yale Climate Connections",
+      "url": "https://yaleclimateconnections.org/feed/",
+      "site": "https://yaleclimateconnections.org/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "yale-e360-944eb186": {
+      "name": "Yale E360",
+      "url": "https://e360.yale.edu/feed.xml",
+      "site": "https://e360.yale.edu/",
+      "family": "earth",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "yes-magazine-bf89c54a": {
+      "name": "YES! Magazine",
+      "url": "https://www.yesmagazine.org/feed",
+      "site": "https://www.yesmagazine.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "zero-waste-chef-1f48a9c5": {
+      "name": "Zero-Waste Chef",
+      "url": "https://zerowastechef.com/feed/",
+      "site": "https://zerowastechef.com/",
+      "family": "culture",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "znetwork-8493a32f": {
+      "name": "ZNetwork",
+      "url": "https://znetwork.org/feed/",
+      "site": "https://znetwork.org/",
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "enabled": true
+    },
+    "motherhood-and-marxism-2615ce7d": {
+      "name": "Motherhood & Marxism",
+      "url": "https://motherhoodandmarxism.substack.com/feed",
+      "enabled": true,
+      "family": "movement",
+      "site": "https://motherhoodandmarxism.substack.com/",
+      "language": "en",
+      "feedFormat": ""
+    }
+  },
   "lanes": [
     {
       "lane": "Iran / Regional Wire",
@@ -44,147 +5101,5 @@
         "democracy-now-98e943d2"
       ]
     }
-  ],
-  "sources": {
-    "al-jazeera-fcfd0998": {
-      "name": "Al Jazeera",
-      "url": "https://www.aljazeera.com/xml/rss/all.xml",
-      "enabled": true,
-      "family": "",
-      "site": "https://www.aljazeera.com/"
-    },
-    "al-monitor-8eeb4e16": {
-      "name": "Al-Monitor",
-      "url": "https://www.al-monitor.com/rss",
-      "enabled": true,
-      "family": "",
-      "site": "https://www.al-monitor.com/"
-    },
-    "breakthrough-news-2094e34d": {
-      "name": "Breakthrough News",
-      "url": "https://breakthroughnews.org/feed/",
-      "enabled": true,
-      "family": "movement",
-      "site": "https://breakthroughnews.org/"
-    },
-    "democracy-now-98e943d2": {
-      "name": "Democracy Now!",
-      "url": "https://www.democracynow.org/democracynow.rss",
-      "enabled": true,
-      "family": "",
-      "site": "https://www.democracynow.org/"
-    },
-    "drop-site-2b0ba3b7": {
-      "name": "Drop Site",
-      "url": "https://www.dropsitenews.com/api/v1/archive?sort=new&search=&offset=0&limit=24",
-      "enabled": false,
-      "family": "movement",
-      "site": "https://www.dropsitenews.com/"
-    },
-    "electronic-intifada-f888dd28": {
-      "name": "Electronic Intifada",
-      "url": "https://electronicintifada.net/rss.xml",
-      "enabled": true,
-      "family": "",
-      "site": "https://electronicintifada.net/"
-    },
-    "iran-press-aa5d8443": {
-      "name": "Iran Press",
-      "url": "https://iranpress.com/rss",
-      "enabled": true,
-      "family": "region",
-      "site": "https://iranpress.com/"
-    },
-    "jewish-currents-074a95f1": {
-      "name": "Jewish Currents",
-      "url": "https://jewishcurrents.org/feed",
-      "enabled": true,
-      "family": "movement",
-      "site": "https://jewishcurrents.org/"
-    },
-    "liberation-news-e43fbd9d": {
-      "name": "Liberation News",
-      "url": "https://liberationnews.org/feed/",
-      "enabled": true,
-      "family": "movement",
-      "site": "https://www.liberationnews.org/"
-    },
-    "middle-east-eye-48194092": {
-      "name": "Middle East Eye",
-      "url": "https://www.middleeasteye.net/rss",
-      "enabled": true,
-      "family": "",
-      "site": "https://www.middleeasteye.net/"
-    },
-    "middle-east-monitor-c3c2bbaa": {
-      "name": "Middle East Monitor",
-      "url": "https://www.middleeastmonitor.com/feed/",
-      "enabled": true,
-      "family": "",
-      "site": "https://www.middleeastmonitor.com/"
-    },
-    "mondoweiss-6d976870": {
-      "name": "Mondoweiss",
-      "url": "https://mondoweiss.net/feed/",
-      "enabled": true,
-      "family": "",
-      "site": "https://mondoweiss.net/"
-    },
-    "pars-today-c8c043d6": {
-      "name": "Pars Today",
-      "url": "https://parstoday.ir/en/rss",
-      "enabled": true,
-      "family": "",
-      "site": "https://parstoday.ir/"
-    },
-    "peoples-dispatch-bd1878c4": {
-      "name": "Peoples Dispatch",
-      "url": "https://peoplesdispatch.org/feed/",
-      "enabled": true,
-      "family": "movement",
-      "site": "https://peoplesdispatch.org/"
-    },
-    "press-tv-4b9f1f2f": {
-      "name": "Press TV",
-      "url": "https://www.presstv.ir/rss.xml",
-      "enabled": false,
-      "family": "region",
-      "site": "https://www.presstv.ir/"
-    },
-    "tehran-times-699d7a17": {
-      "name": "Tehran Times",
-      "url": "https://www.tehrantimes.com/rss",
-      "enabled": true,
-      "family": "",
-      "site": "https://www.tehrantimes.com/"
-    },
-    "the-cradle-660e974f": {
-      "name": "The Cradle",
-      "url": "https://thecradle.co/feed",
-      "enabled": true,
-      "family": "",
-      "site": "https://thecradle.co/"
-    },
-    "the-grayzone-74571ae8": {
-      "name": "The Grayzone",
-      "url": "https://thegrayzone.com/feed/",
-      "enabled": true,
-      "family": "movement",
-      "site": "https://thegrayzone.com/"
-    },
-    "toward-freedom-c527a197": {
-      "name": "Toward Freedom",
-      "url": "https://towardfreedom.org/feed/",
-      "enabled": true,
-      "family": "movement",
-      "site": "https://towardfreedom.org/"
-    },
-    "motherhood-and-marxism-2615ce7d": {
-      "name": "Motherhood & Marxism",
-      "url": "https://motherhoodandmarxism.substack.com/feed",
-      "enabled": true,
-      "family": "movement",
-      "site": "https://motherhoodandmarxism.substack.com/"
-    }
-  }
+  ]
 }
