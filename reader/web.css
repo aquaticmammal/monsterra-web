@@ -31,3 +31,13 @@
 .story-card.has-real-image .story .story-copy {padding-top:52px;background:linear-gradient(transparent,rgba(0,6,9,.78) 46%,rgba(0,6,9,.95))}
 .story-card.has-real-image .story::after {background:linear-gradient(transparent 52%,rgba(5,15,14,.33))}
 .story-card.has-real-image .story img{object-position:50% 22%!important}
+
+/* Art preview: restored Chamber letterforms, no font download. */
+.masthead-strip {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;width:100%}
+.masthead-strip .brand{display:flex;align-items:center;min-width:0;text-transform:none;max-width:48%}
+.masthead-strip .title-outline{display:block;width:clamp(138px,16vw,215px);height:auto;max-width:100%;overflow:visible}
+.edition-cadence{display:flex;align-items:center;justify-content:flex-end;min-width:0;max-width:49%}
+.edition-cadence .note-outline{display:block;width:clamp(152px,19vw,255px);height:auto;max-width:100%;overflow:visible}
+@media(min-width:1381px){.toolbar-main{grid-template-columns:minmax(390px,1fr) minmax(420px,max-content)}.toolbar-main .world-clocks{grid-column:1}.toolbar-main .controls{grid-column:2}}
+@media(min-width:1041px) and (max-width:1380px){.toolbar-main .controls{grid-column:1/-1}.toolbar-main .world-clocks{grid-column:1/-1}}
+@media(max-width:720px){.masthead-strip .title-outline{width:clamp(115px,36vw,170px)}.edition-cadence .note-outline{width:clamp(130px,43vw,190px)}}

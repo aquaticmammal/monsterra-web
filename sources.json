@@ -20,6 +20,7 @@
       "accent": "#51b36c",
       "moduleId": "",
       "sources": [
+        "motherhood-and-marxism-2615ce7d",
         "electronic-intifada-f888dd28",
         "mondoweiss-6d976870",
         "middle-east-monitor-c3c2bbaa",
@@ -33,6 +34,7 @@
       "accent": "#58aeb7",
       "moduleId": "",
       "sources": [
+        "motherhood-and-marxism-2615ce7d",
         "the-cradle-660e974f",
         "al-monitor-8eeb4e16",
         "tehran-times-699d7a17",
@@ -176,6 +178,13 @@
       "enabled": true,
       "family": "movement",
       "site": "https://towardfreedom.org/"
+    },
+    "motherhood-and-marxism-2615ce7d": {
+      "name": "Motherhood & Marxism",
+      "url": "https://motherhoodandmarxism.substack.com/feed",
+      "enabled": true,
+      "family": "movement",
+      "site": "https://motherhoodandmarxism.substack.com/"
     }
   }
 }
