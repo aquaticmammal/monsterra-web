@@ -67,3 +67,6 @@ body[data-hosted-view="module"]::after, body[data-hosted-view="status"]::after {
 #aggregateTools label {padding:0 5px;gap:5px;min-width:0}
 #aggregateTools select {min-width:0;max-width:9.3em}
 @media(max-width:720px){.toolbar .controls #aggregateTools{grid-column:1/-1}.toolbar .controls #aggregateTools label {flex:1 1 auto}}
+
+/* Hosted row offsets use the compact hosted card height in both quality modes. */
+body[data-visual-quality="smooth"] .story-card .story {min-height:0}
