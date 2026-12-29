@@ -2238,11 +2238,19 @@ window.addEventListener("resize", () => {
   });
 });
 
-if (reduceMotionQuery.addEventListener) {
-  reduceMotionQuery.addEventListener("change", startEmojiGarden);
-} else if (reduceMotionQuery.addListener) {
-  reduceMotionQuery.addListener(startEmojiGarden);
+function onReducedMotionPreference() {
+  // Automatic lanes respect the same OS preference as the emoji garden and
+  // headline animation. Explicit Resume (or Space) remains available.
+  if (reduceMotionQuery.matches) setPaused(true, { announce: false });
+  startEmojiGarden();
 }
+
+if (reduceMotionQuery.addEventListener) {
+  reduceMotionQuery.addEventListener("change", onReducedMotionPreference);
+} else if (reduceMotionQuery.addListener) {
+  reduceMotionQuery.addListener(onReducedMotionPreference);
+}
+if (reduceMotionQuery.matches) setPaused(true, { announce: false });
 
 startEdition();
 startWorldClocks();
