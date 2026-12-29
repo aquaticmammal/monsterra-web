@@ -27,7 +27,7 @@ MODULES=[
 'hosted-modules/little-greenhouse/index.html','hosted-modules/little-greenhouse/greenhouse.css',
 'hosted-modules/little-greenhouse/greenhouse.js',
 ]
-STATIC=['light/ink.css','light/ink.js','canopy.js','canopy.css','index.html','app.js','web.css','styles.css','edition.js','readership.js','readership.css','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
+STATIC=['offline/index.html','offline/pack.css','offline/book.js','offline/pack.js','light/ink.css','light/ink.js','canopy.js','canopy.css','index.html','app.js','web.css','styles.css','edition.js','readership.js','readership.css','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
 RIVER_ARCHIVE=['warty-octopus.webp', 'aurora-lake-michigan.webp', 'iss-green-chile.webp', 'kelantan-river.webp', 'deep-coral.webp', 'apollo8-lunar-surface.webp', 'glass-sponge.webp', 'mono-lake.webp', 'apollo17-lunar-rock.webp', 'artemis-earthrise.webp', 'coral-and-jelly.webp', 'amazon-rio-negro.webp', 'iss-radishes.webp', 'tambora-caldera.webp']
 BINARY_STATIC=['assets/river-archive/'+name for name in RIVER_ARCHIVE]
 STATIC+=BINARY_STATIC
@@ -69,6 +69,10 @@ def main():
     known_text=known_text_paths() | portable.allowed()
     publication_info.update(portable.light(package))
     publication_info.update(text_pages(package))
+    plates={name:secure_path(ROOT/'reader'/'assets'/'river-archive'/name).read_bytes() for name in RIVER_ARCHIVE}
+    module=secure_path(ROOT/'reader'/'hosted-modules'/'hosted-modules.js').read_text('utf8')
+    publication_info.update(portable.offline(package,module,plates))
+    known_text.update('offline/'+sid+'.json' for sid,s in desks.items() if s['kind']!='module')
     dest=secure_path(ROOT/('preview' if FIXTURE else 'dist'))
     reader=secure_path(ROOT/'reader')
     files={name:secure_path(reader/name) for name in STATIC}

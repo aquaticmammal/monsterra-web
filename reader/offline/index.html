@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>Offline reading · Monsterra</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../light/ink.css"><link rel="stylesheet" href="pack.css">
+<script defer src="book.js"></script><script defer src="pack.js"></script></head>
+<body><header><a class="brand" href="../">Monsterra <i>Offline</i></a><a id="wall" href="../">Full</a><a id="ink" href="../light/">Light</a><a href="../text/">Text</a></header>
+<main>
+<div class="cover"><svg viewBox="0 0 180 140" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+<path d="M10 49q34-14 78 15 37-26 82-15v74q-45-12-82 10-40-24-78-10z" fill="var(--wash)"/>
+<path d="M18 42q34-10 70 17 35-27 74-17v73q-43-7-74 14-35-23-70-14z" fill="var(--paper)"/>
+<path d="M88 60v69m13-56q24-18 49-15m-49 25q24-17 49-15m-49 25q24-17 49-15m-49 25q17-12 33-13M30 94q20-3 43 9M30 103q17-4 31 4"/>
+<path fill="var(--accent)" d="M57 82C30 81 22 68 29 60l14 9-10-14q-3-9 5-15l13 16-6-22Q52 11 74 6l-4 30 11-19q7 15-1 24L68 50l14-2Q86 63 57 82Z"/>
+<path stroke="var(--paper)" d="M57 80Q53 48 70 15"/><path stroke="var(--ochre)" d="M58 77Q54 38 73 6M122 24l6-14 5 14 14 4-14 5-6 13-5-13-14-5Z"/></svg>
+<p id="edition" role="status">Checking the edition…</p><h1>Take the news with you.</h1>
+<p>Keep the headlines, dates, sources and original links in a single file. Read it without a connection. Articles stay with their publishers.</p></div>
+<noscript>For a script-free download use the text edition below.</noscript>
+<div id="workshop" hidden>
+<div class="plans" aria-label="Quick downloads">
+<button id="pocket"><strong>Pocket</strong>First headline from each available lane.<small></small></button>
+<button id="complete"><strong>Full index</strong>Every available desk, with a linked contents page.<small></small></button>
+<button id="illustrated"><strong>Field guide</strong>Full index plus 14 credited nature and space photographs.<small></small></button>
+</div>
+<div id="receipt" role="status" aria-live="polite"><span id="progress">Choose a file above or build your own below.</span> <a id="again" hidden>Save again</a><button id="cancel" hidden>Cancel</button></div>
+<details id="advanced"><summary>Build your own</summary>
+<fieldset><legend>Edition</legend>
+<label><select id="issue" aria-label="Edition"><option value="now">Latest published</option></select></label>
+<button id="pin">Keep a copy here</button> <button id="forget" hidden>Forget saved copy</button>
+<p id="pinInfo">Optional. Saves one headline edition in this browser. Saving another replaces it. Download a file for reliable offline access.</p></fieldset>
+<fieldset><legend>Desks</legend>
+<div class="groups"><button data-group="all">All</button><button data-group="news">News</button><button data-group="curiosity">Curiosity</button><button data-group="none">None</button></div>
+<div id="desks"></div></fieldset>
+<fieldset><legend>Contents</legend>
+<label>Format <select id="format"><option value="html">HTML book</option><option value="txt">Plain text</option><option value="json">JSON data</option></select></label>
+<label><input id="archive" type="checkbox"> Include Wayback lookup links</label>
+<p>Opening a lookup sends the original URL to the Internet Archive. A saved capture is never guaranteed.</p>
+<label><input id="images" type="checkbox"> Include the illustrated gallery (HTML)</label>
+<p>NASA and NOAA archive photographs, separate from the reporting. No publisher pictures are copied.</p>
+</fieldset>
+<p id="estimate"></p><button id="make">Save my edition</button>
+</details>
+</div>
+<p><a href="../text/latest.txt" download="monsterra-latest.txt">Download plain headlines without scripts</a></p>
+<p id="foot">Sizes above are uncompressed input bytes before browser caching. Your transfer can differ. Final file bytes appear when ready. No tracking or third-party downloads.</p>
+</main></body></html>

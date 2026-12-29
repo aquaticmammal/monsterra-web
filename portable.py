@@ -1,7 +1,7 @@
 """Small reading surfaces. Input is the already validated published packet."""
 from datetime import datetime, timezone
 from html import escape as h
-import json
+import json, re
 from urllib.parse import urlsplit,urlencode
 from collect import DATA_DESKS, limit_for, require, safe, sources, usable_photo_reference, json_bytes
 from text_edition import status, directory, local_link
@@ -87,3 +87,48 @@ def light(package):
 </main></body></html>"""
     require(pages.keys()<=allowed(),'unknown light path')
     return pages
+
+def offline(package, module, thumbnails):
+    """One small directory, per-desk streams and one pocket extract.
+    Byte counts describe UTF-8 payloads, before compression, never estimated bills.
+    """
+    import hashlib
+    manifest=package['manifest']
+    entries=[e for e in manifest['desks'] if e['state']!='module']
+    catalog=dict(checked=manifest['checked'],archive=bool(manifest.get('archive')),desks=[],plates=[])
+    files={}
+    def record(path,b):
+        return dict(path=path,bytes=len(b),sha256=hashlib.sha256(b).hexdigest())
+    def store(name,value):
+        b=json_bytes(value)
+        files['offline/'+name]=b.decode('utf8')
+        return record(name,b)
+
+    pocket=[]
+    for info in entries:
+        sid=info['id']
+        doc=package['editions'].get(sid)
+        meta=dict(id=sid,label=info['label'],group=info['group'],checked=info['checked'],
+                  status=re.sub(r'</?time[^>]*>', '', status(info,manifest,True)),count=0)
+        if doc:
+            rows={}
+            for keys in doc['lanes']:
+                for key in keys:
+                    src,title,url,published,*_=doc['stories'][key]
+                    require(safe(url,sources[src]),'unexpected article link')
+                    rows[key]=[sources[src]['name'],title,url,published]
+            lanes=[[lane['lane'],keys] for lane,keys in zip(info['lanes'],doc['lanes'])]
+            meta.update(count=len(rows),file=store(sid+'.json',dict(lanes=lanes,rows=rows)))
+            small=[[label,keys[:1]] for label,keys in lanes]
+            pocket.append([sid,dict(lanes=small,rows={k:rows[k] for _,keys in small for k in keys})])
+        catalog['desks'].append(meta)
+    catalog['pocket']=store('_pocket.json',pocket)
+    # Reuse Image River's exact titles and attributions, never publisher imagery.
+    credits,_=json.JSONDecoder().raw_decode(module.split('const RIVER_ARCHIVE=Object.freeze(',1)[1])
+    require(len(credits)==len(thumbnails) and {r['file'] for r in credits}==set(thumbnails),'credit mismatch')
+    for photo in credits:
+        name=photo['file']
+        require(urlsplit(photo['url']).scheme=='https','agency record URL')
+        catalog['plates'].append({**photo,**record('../assets/river-archive/'+name,thumbnails[name])})
+    store('catalog.json',catalog)
+    return files
