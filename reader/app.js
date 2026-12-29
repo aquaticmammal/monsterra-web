@@ -129,6 +129,7 @@ const perfChart = document.createElement("canvas");
 const perfDetails = document.createElement("div");
 const toolbarReveal = document.createElement("button");
 const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+const readerRelease = document.querySelector('meta[name="monsterra-version"]')?.content || "";
 
 let lanes = [];
 
@@ -1591,6 +1592,11 @@ function updatePerfReadout(fps) {
     <span>reddit <b>${stats.reddit.items}</b> items ${stats.reddit.outbound} out ${stats.reddit.retained} kept</span>
     <span>${state.visualQuality} · images ${state.imageAssist ? "on" : "off"} · ${state.paused ? "paused" : "moving"} · pace ${snapshot.customPaces}</span>
   `;
+  if (readerRelease && state.perfReadoutMode === "expanded") {
+    const release = document.createElement("span");
+    release.textContent = "Reader " + readerRelease;
+    perfDetails.appendChild(release);
+  }
   perfReadout.title = statsTooltip(snapshot);
   drawPerfChart();
 }
