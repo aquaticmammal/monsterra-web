@@ -1,0 +1,49 @@
+name: Reserve independent workshop Pages project
+on:
+  push:
+    branches: ['workshop-reserve/motherhoodandmarxism']
+permissions: {contents: read}
+jobs:
+  reserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify or create exact free Direct Upload Pages project; no deployment
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 -B - <<'PY'
+          import json,os,urllib.request,urllib.error
+          account=os.environ['CLOUDFLARE_ACCOUNT_ID']
+          token=os.environ['CLOUDFLARE_API_TOKEN']
+          base='https://api.cloudflare.com/client/v4/accounts/'+account
+          headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'}
+          def req(method,path,payload=None):
+              r=urllib.request.Request(base+path,headers=headers,method=method,data=json.dumps(payload).encode() if payload else None)
+              try:
+                  with urllib.request.urlopen(r,timeout=25) as response: return response.status,json.load(response)
+              except urllib.error.HTTPError as e:
+                  try: return e.code,json.load(e)
+                  except Exception: return e.code,{}
+          status,body=req('GET','/workers/subdomain')
+          if status==200 and body.get('success'):
+              p=body.get('result') or {}
+              print('Worker subdomain setting:', json.dumps({'subdomain':p.get('subdomain'),'has_subdomain':bool(p.get('subdomain')),'is_free':p.get('subdomain')=='free'}))
+          else:
+              print('Worker subdomain read-only check not available: HTTP',status)
+          name='motherhoodandmarxism'
+          status,body=req('GET','/pages/projects/'+name)
+          created=False
+          if status==404:
+              status,body=req('POST','/pages/projects',{'name':name,'production_branch':'main'})
+              assert status in (200,201) and body.get('success'), 'Project creation refused; HTTP '+str(status)
+              created=True
+          else:
+              assert status==200 and body.get('success'), 'Project existence unclear; no creation; HTTP '+str(status)
+          p=body['result']
+          print('Project result:',json.dumps({'created':created,'name':p.get('name'),'subdomain':p.get('subdomain'),'production_branch':p.get('production_branch'),'has_deployment':bool(p.get('canonical_deployment') or p.get('latest_deployment')),'source_type':(p.get('source') or {}).get('type')}))
+          assert p.get('name')==name and p.get('subdomain')==name+'.pages.dev' and p.get('production_branch')=='main' and not p.get('source'), 'Exact new Pages project unavailable; do not deploy'
+          assert not p.get('canonical_deployment') and not p.get('latest_deployment'), 'Existing deployment must not be overwritten'
+          print('Exact empty Direct Upload project reserved; no deployment')
+          PY
