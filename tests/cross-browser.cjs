@@ -72,8 +72,11 @@ let driver;
  assert(!hits.some(x=>/\.(jpg|webp|png|svg)|arcade\/|api\/readership|game/.test(x)));
  console.log(engine,'light, offline and script-free paths',hits);
  assert.deepEqual(errors,[]);
- const unexpected=javascriptErrors.filter(t=>!t.includes('blocked the loading of a resource (img-src) at https://'));
- console.log('External images deliberately blocked by test CSP:',javascriptErrors.length-unexpected.length);
+ const netBlocked=javascriptErrors.filter(t=>t.includes('blocked the loading of a resource (img-src) at https://'));
+ const iconBlocked=javascriptErrors.filter(t=>t.includes('blocked the loading of a resource (img-src) at '+base+'favicon.ico')&&t.includes("default-src 'none'"));
+ const unexpected=javascriptErrors.filter(t=>!netBlocked.includes(t)&&!iconBlocked.includes(t));
+ console.log('Script-free text CSP blocked browser icon fallback:',iconBlocked.length);
+ console.log('External images deliberately blocked by test CSP:',netBlocked.length);
  assert.deepEqual(unexpected,[]);
  console.log(engine,'ok')
 })().catch(e=>{console.error(e,errors,javascriptErrors.filter(x=>!x.includes('img-src')).slice(0,3));process.exitCode=1}).finally(async()=>{await driver?.close();server.closeAllConnections();server.close()});

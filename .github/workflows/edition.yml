@@ -13,7 +13,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: monsterra-edition-${{ github.ref }}
+  # Checks must not displace a pending scheduled publish. Manual and
+  # scheduled publishes still share the same serialization lock.
+  group: monsterra-edition-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.publish) && 'publication' || 'validation' }}
   cancel-in-progress: false
 jobs:
   check:
@@ -48,6 +50,7 @@ jobs:
         run: |
           python3 -B collect.py --previous https://monsterra-news.pages.dev
           python3 -B build.py
+          python3 -B tests/verify_packets.py
       - id: publish
         if: steps.cadence.outputs.go == 'true'
         run: python3 -B cadence.py publish

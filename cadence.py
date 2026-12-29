@@ -1,9 +1,17 @@
 """Scheduled runs alone use these gates. Manual releases retain explicit control."""
-import json, os, sys, time
+import json, os, subprocess, sys, time
 from collect import BASE_ALLOWED, fetch, require, screens, stamp
 
 def published():
-    data=json.loads(fetch(BASE_ALLOWED+'/editions/index.json',timeout=15))
+    # Retry a transient CDN/network failure once. Never silently assume a
+    # missing comparison packet is permission to replace a running edition.
+    for attempt in range(2):
+        try:
+            data=json.loads(fetch(BASE_ALLOWED+'/editions/index.json',timeout=15))
+            break
+        except (OSError, ValueError, subprocess.SubprocessError):
+            if attempt:raise
+            time.sleep(2)
     require(data.get('version')==1 and not data.get('archive'),'invalid live manifest')
     require([e['id'] for e in data['desks']]==[s['id'] for s in screens],'unexpected live desks')
     require(type(data['checked']) is int and 0<data['checked']<=time.time()+60,'invalid check time')
