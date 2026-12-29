@@ -1,0 +1,15 @@
+{
+  "softwareVersion": "1.2-preview.1",
+  "lastConfirmed": "1.1",
+  "confirmedReleases": {
+    "1.1": "4d63f2f6064b01b97cdcd317518f180b8573e66a"
+  },
+  "notes": {
+    "1.1": [
+      "The owner's second public software release: the full World-first reader, 25 news desks and eight tools and games, with the approved botanical art and Chamber masthead."
+    ],
+    "1.2-preview.1": [
+      "First local Ocean preview. Software version, source revision and news collection time can now be read separately. No new public release is implied."
+    ]
+  }
+}

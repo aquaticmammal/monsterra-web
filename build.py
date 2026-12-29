@@ -5,6 +5,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from release_meta import metadata as release_metadata, source_identity, check_deploy, release_head, about
 from collect import ROOT,sources,desks,publisher_hosts,photo_hosts,validate_catalog,validate_package,json_bytes,require
 
 FIXTURE='--fixture' in sys.argv
@@ -50,6 +51,9 @@ def main():
     package_path=secure_path(ROOT/('fixture-data.json' if FIXTURE else 'editions-data.json'))
     package=json.loads(package_path.read_bytes())
     validate_package(package,int(time.time()),fixture=FIXTURE)
+    release=release_metadata(json.loads(secure_path(ROOT/'releases.json').read_bytes()),package['manifest'],source_identity(ROOT))
+    check_deploy(release)
+    publication_info={'release.json':json_bytes(release).decode('utf8'),'about.html':about(release)}
     dest=secure_path(ROOT/('preview' if FIXTURE else 'dist'))
     reader=secure_path(ROOT/'reader')
     files={name:secure_path(reader/name) for name in STATIC}
@@ -60,7 +64,7 @@ def main():
         secure_path(path)
         if path.is_file():
             rel=path.relative_to(dest).as_posix()
-            require(rel in STATIC or rel in known_editions or rel=='editions/index.json','unexpected output file: '+rel)
+            require(rel in STATIC or rel in known_editions or rel=='editions/index.json' or rel in publication_info,'unexpected output file: '+rel)
 
     header,meta=header_and_meta(files['_headers'].read_text('utf8'))
     texts={}
@@ -73,12 +77,13 @@ def main():
         if name=='edition.js':text='const PUBLISHERS='+json.dumps(registry(),ensure_ascii=True,separators=(',',':'))+';\n'+text
         if name=='index.html':
             require('<head>' in text,'missing head')
-            text=text.replace('<head>','<head>\n  '+meta,1)
+            text=text.replace('<head>','<head>\n  '+meta+'\n  '+release_head(release),1)
             if FIXTURE:
                 text=text.replace('>Monsterra</p>','>Monsterra · Dated archive</p>')
                 text=text.replace('<title>Monsterra</title>','<title>Monsterra · Dated archive</title>')
         texts[name]=text
 
+    texts.update(publication_info)
     dest.mkdir(exist_ok=True)
     for name,text in texts.items():
         out=secure_path(dest/name)
@@ -96,6 +101,6 @@ def main():
     meta_path=secure_path(dest/'editions/index.json')
     meta_path.parent.mkdir(exist_ok=True,parents=True)
     meta_path.write_bytes(json_bytes(package['manifest']))
-    print(dest,len(STATIC)+len(extra),'allowlisted files',len(package['editions']),'checked editions')
+    print(dest,len(texts)+len(extra),'allowlisted files',len(package['editions']),'checked editions')
 
 if __name__=='__main__':main()

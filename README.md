@@ -2,7 +2,14 @@
 
 [A living newspaper in three columns](https://monsterra-news.pages.dev/). Swipe between lanes on a narrow screen, hover to slow a column, or use Space to pause. Open any headline to read the original reporting. The checked time belongs to the edition. Each story has its own publication date.
 
-This edition covers West Asia, Palestine and international context. Publishers supply the headlines and photos. The reader loads photos directly from selected publisher image hosts with no referrer. Use Images to switch to the botanical backgrounds. No publisher photos or article bodies are stored in this repository. Opening a publisher link takes you to their site.
+The reader opens on World; the Screen menu contains 25 news desks and eight tools and games. Publishers supply the headlines and photos. The reader loads photos directly from selected publisher image hosts with no referrer. Use Images to switch to the botanical backgrounds. No publisher photos or article bodies are stored in this repository. Opening a publisher link takes you to their site.
+
+## Software version
+
+The second public reader is **1.1**. A news refresh does not increment it.
+See [software releases and local rollback](RELEASES.md) for the current
+preview, or open `about.html` in a versioned build for its release and its
+separate news collection time.
 
 ## Run locally
 
@@ -19,4 +26,4 @@ Open http://127.0.0.1:8080/ in a browser. The optional check.cjs smoke test uses
 
 Each run gathers direct feeds once for all readers. Old items expire after seven days. Failed sources can keep eligible stories for up to 24 hours from the last successful check. Insufficient coverage stops the update, leaving the last good publication in place.
 
-The workflow runs checks on main and every four hours. Deployments require Cloudflare Pages credentials in Actions secrets named CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN. Use the manual publish option first. Set the Actions variable AUTOPUBLISH to yes to allow scheduled deployments. Forks should set their own production URL and project name before enabling the workflow.
+The existing workflow checks main and preview branches; scheduled collection is every two hours, at minute 17 UTC. Deployments require Cloudflare Pages credentials in Actions secrets named CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN. Use the manual publish option first. Set the Actions variable AUTOPUBLISH to yes to allow scheduled deployments. Forks should set their own production URL and project name before enabling the workflow.
