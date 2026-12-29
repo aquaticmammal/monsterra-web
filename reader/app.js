@@ -809,6 +809,9 @@ function renderLanes(feedSet) {
     lastProgrammaticScrollTime: 0,
     programmaticScrollTop: null,
     lastNativeScrollAt: -Infinity,
+    nativeTouch: false,
+    touchPointers: new Set(),
+    nativeTouches: new Set(),
     dragging: false,
     dragged: false,
     lastY: 0,
@@ -1674,6 +1677,21 @@ function whisperFriendlySummary(value = "") {
   return compact.length > 220 ? `${compact.slice(0, 217)}...` : compact;
 }
 
+function nativeTouchActive(motion, now = performance.now()) {
+  return Boolean(motion.nativeTouch && (motion.touchPointers.size ||
+    motion.nativeTouches.size || now - motion.lastNativeScrollAt < 180));
+}
+
+function beginNativeTouch(motion, index) {
+  motion.nativeTouch = true;
+  motion.lastNativeScrollAt = performance.now();
+  motion.position = motion.track.scrollTop;
+  motion.programmaticScrollTop = null;
+  motion.velocity = 0; // A new gesture supersedes an old release impulse.
+  motion.smoothStep = 0;
+  setActiveLane(index); // Do not clear the reader's persistent pace.
+}
+
 function autoScroll(now = performance.now()) {
   const elapsed = state.lastFrameTime ? Math.max(0, now - state.lastFrameTime) : FRAME_TARGET_MS;
   // Use elapsed time rather than frame count. A quarter-second ceiling
@@ -1705,7 +1723,8 @@ function autoScroll(now = performance.now()) {
         motion.programmaticScrollTop = null;
         motion.lastNativeScrollAt = now;
       }
-      if (now - motion.lastNativeScrollAt < 100) return;
+      if (nativeTouchActive(motion, now) || now - motion.lastNativeScrollAt < 100) return;
+      motion.nativeTouch = false;
       const bottom = motion.scrollBottom || updateLaneMetrics(index);
       if (bottom <= 0) return;
 
@@ -1903,6 +1922,8 @@ function setupLaneInteraction() {
     }, { passive: true });
 
     track.addEventListener("wheel", (event) => {
+      // Pinch/modified-wheel browser zoom must not alter persistent lane pace.
+      if (event.ctrlKey || event.metaKey) return;
       event.preventDefault();
       setActiveLane(index);
       setLaneSpeedBias(index, motion.speedBias + normalizedWheelDelta(event) * WHEEL_BIAS_SCALE, { announce: true });
@@ -1926,7 +1947,8 @@ function setupLaneInteraction() {
     track.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
       if (event.pointerType === "touch") {
-        motion.lastNativeScrollAt = performance.now();
+        motion.touchPointers.add(event.pointerId);
+        beginNativeTouch(motion, index);
         return;
       }
       setActiveLane(index);
@@ -1970,7 +1992,26 @@ function setupLaneInteraction() {
       motion.lastTime = now;
     });
 
+    // Pointercancel arrives at the start of a native pan on some browsers,
+    // not the end of the finger contact. TouchEvents keep that contact alive.
+    track.addEventListener("touchstart", (event) => {
+      for (const touch of event.changedTouches) motion.nativeTouches.add(touch.identifier);
+      beginNativeTouch(motion, index);
+    }, { passive: true });
+
+    const releaseTouch = (event) => {
+      for (const touch of event.changedTouches) motion.nativeTouches.delete(touch.identifier);
+      motion.lastNativeScrollAt = performance.now();
+    };
+    track.addEventListener("touchend", releaseTouch, { passive: true });
+    track.addEventListener("touchcancel", releaseTouch, { passive: true });
+
     function releasePointer(event) {
+      if (event.pointerType === "touch") {
+        motion.touchPointers.delete(event.pointerId);
+        motion.lastNativeScrollAt = performance.now();
+        return;
+      }
       if (!motion.dragging || event.pointerId !== motion.pressId) return;
       motion.pressTarget=null;
       motion.pressId=null;
@@ -2150,7 +2191,20 @@ window.addEventListener("hashchange", () => {
   if (requested !== state.selectedSetId || location.hash !== "#" + requested) selectFeedSet(requested, { persist: false });
 });
 
-document.addEventListener("visibilitychange", () => { state.lastFrameTime = 0; });
+document.addEventListener("visibilitychange", () => {
+  state.lastFrameTime = 0;
+  if (document.hidden) clearNativeTouches();
+});
+window.addEventListener("blur", clearNativeTouches);
+
+function clearNativeTouches() {
+  for (const motion of state.laneMotion) {
+    if (!motion.nativeTouch) continue;
+    motion.touchPointers.clear();
+    motion.nativeTouches.clear();
+    motion.lastNativeScrollAt = performance.now();
+  }
+}
 
 window.addEventListener("pagehide", () => {
   persistLaneSpeedBiases();
