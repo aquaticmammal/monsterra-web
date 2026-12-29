@@ -1513,7 +1513,7 @@ function statsSnapshot(fps) {
   const visibleNodes = visibleNodesByLane.reduce((total, count) => total + count, 0);
   const renderNow = state.virtualRenderMs.reduce((total, value) => total + (value || 0), 0);
   const frameAvg = average(state.frameMsSamples);
-  const fpsAvg = average(state.frameSamples);
+  const fpsAvg = frameAvg ? 1000 / frameAvg : 0;
   const fpsLow = Math.min(...state.frameSamples.filter((value) => Number.isFinite(value)), fps);
   const imageBytes = measuredImageBytes();
   const byteTotal = state.stats.bytes.feed + state.stats.bytes.json + state.stats.bytes.article + imageBytes;
@@ -1530,7 +1530,10 @@ function statsSnapshot(fps) {
     fpsAvg,
     fpsLow,
     frameAvg,
+    frameP50: percentile(state.frameMsSamples, 0.50),
     frameP95: percentile(state.frameMsSamples, 0.95),
+    frameP99: percentile(state.frameMsSamples, 0.99),
+    frameWorst: percentile(state.frameMsSamples, 1),
     visibleNodes,
     visibleNodesByLane,
     renderNow,
@@ -1549,7 +1552,7 @@ function statsTooltip(snapshot) {
     `Monsterra diagnostics`,
     `Screen ${snapshot.feedSet?.label || "Opening"} (${snapshot.feedSet?.id || ""})`,
     `FPS ${snapshot.fps.toFixed(1)} avg ${snapshot.fpsAvg.toFixed(1)} low ${snapshot.fpsLow.toFixed(1)}`,
-    `Frame ${state.smoothedFrameMs.toFixed(1)}ms avg ${snapshot.frameAvg.toFixed(1)} p95 ${snapshot.frameP95.toFixed(1)}`,
+    `Raw frame ms · p50 ${snapshot.frameP50.toFixed(1)} · p95 ${snapshot.frameP95.toFixed(1)} · p99 ${snapshot.frameP99.toFixed(1)} · worst ${snapshot.frameWorst.toFixed(1)} (last ${state.frameMsSamples.length} frames)`,
     `Virtual nodes ${snapshot.visibleNodes} lanes ${snapshot.visibleNodesByLane.join("/")}`,
     `Virtual render ${snapshot.renderNow.toFixed(2)}ms avg ${snapshot.renderAvg.toFixed(2)} p95 ${snapshot.renderP95.toFixed(2)}`,
     `Edition requests ${stats.feedRequests.success}/${stats.feedRequests.total} ok, ${stats.feedRequests.failed} failed, ${stats.feedRequests.pending} pending`,
@@ -1578,7 +1581,7 @@ function updatePerfReadout(fps) {
   ].join(" · ");
   perfDetails.innerHTML = `
     <span>fps <b>${snapshot.fps.toFixed(1)}</b> avg ${snapshot.fpsAvg.toFixed(1)} low ${snapshot.fpsLow.toFixed(1)}</span>
-    <span>frame <b>${state.smoothedFrameMs.toFixed(1)}ms</b> avg ${snapshot.frameAvg.toFixed(1)} p95 ${snapshot.frameP95.toFixed(1)}</span>
+    <span>raw frame ms <b>p50 ${snapshot.frameP50.toFixed(1)} p95 ${snapshot.frameP95.toFixed(1)}</b> p99 ${snapshot.frameP99.toFixed(1)} worst ${snapshot.frameWorst.toFixed(1)}</span>
     <span>nodes <b>${snapshot.visibleNodes}</b> lanes ${snapshot.visibleNodesByLane.join("/")}</span>
     <span>render <b>${snapshot.renderNow.toFixed(2)}ms</b> avg ${snapshot.renderAvg.toFixed(2)} p95 ${snapshot.renderP95.toFixed(2)}</span>
     <span>requests <b>${stats.feedRequests.success}/${stats.feedRequests.total}</b> fail ${stats.feedRequests.failed} pending ${stats.feedRequests.pending}</span>
@@ -1698,13 +1701,14 @@ function beginNativeTouch(motion, index) {
 }
 
 function autoScroll(now = performance.now()) {
+  const hasPreviousFrame = Boolean(state.lastFrameTime);
   const elapsed = state.lastFrameTime ? Math.max(0, now - state.lastFrameTime) : FRAME_TARGET_MS;
   // Use elapsed time rather than frame count. A quarter-second ceiling
   // prevents a long suspended frame from teleporting the news lanes.
   const frameScale = Math.min(250, elapsed) / FRAME_TARGET_MS;
   state.smoothedFrameMs += (elapsed - state.smoothedFrameMs) * FRAME_SMOOTHING_ALPHA;
   state.lastFrameTime = now;
-  recordFrameSample(now, state.smoothedFrameMs);
+  if (hasPreviousFrame && !document.hidden) recordFrameSample(now, elapsed);
 
   if (document.hidden) {
     requestAnimationFrame(autoScroll);
