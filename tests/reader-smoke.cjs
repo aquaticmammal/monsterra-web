@@ -55,7 +55,7 @@ async function firefox(){
  const showing=id=>ev('document.body.dataset.hostedView === "news" && currentEdition?.desk === '+JSON.stringify(id)+' && document.querySelectorAll(".story").length>0');
  await launched.goto(base+"/");await wait(()=>showing("world"),"World landing");assert.equal(await ev('location.hash'),"#world");
  assert.equal(await ev('document.querySelector("#feedSetSelect").options.length'),desks.length);assert.equal(await ev('document.querySelectorAll("#feedSetSelect optgroup").length'),2);
- assert.ok(await ev('document.querySelector(".masthead-strip .title-outline") && !!document.querySelector(".edition-cadence .note-outline")'));
+ assert.ok(await ev('document.querySelector(".masthead-strip .title-outline") && document.querySelector(".edition-cadence").textContent.includes("About every two hours")'));
  assert.ok(await ev('!!document.querySelector(".story-card .copy-archive[href^=\'https://web.archive.org/web/*/https://\']")'));
  assert.ok(await ev('[...document.querySelectorAll(".story-card")].every(card=>card.querySelector(".story").href===card.querySelector(".copy-original").href)'));
  assert.ok(await ev('[...document.querySelectorAll(".story-card")].some(card=>{const t=card.querySelector(".copy-translate");return !t.hidden&&new URL(t.href).searchParams.get("sl")==="es"&&new URL(t.href).searchParams.get("u")===card.querySelector(".story").href})'));

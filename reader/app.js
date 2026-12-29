@@ -114,7 +114,7 @@ const storyTemplate = document.querySelector("#storyTemplate");
 const tickerText = document.querySelector("#tickerText");
 const worldClocks = document.querySelector("#worldClocks");
 const pauseToggle = document.querySelector("#pauseToggle");
-const refreshFeeds = document.querySelector("#refreshFeeds");
+
 const qualityToggle = document.querySelector("#qualityToggle");
 const imageAssistToggle = document.querySelector("#imageAssistToggle");
 const clearReadMarksButton = document.querySelector("#clearReadMarks");
@@ -183,7 +183,7 @@ toolbar.appendChild(commandWhisper);
 
 toolbarReveal.className = "toolbar-reveal";
 toolbarReveal.type = "button";
-toolbarReveal.textContent = "Menu";
+toolbarReveal.textContent = "Show";
 toolbarReveal.title = "Show topbar";
 toolbarReveal.setAttribute("aria-controls", "toolbarControls");
 toolbarReveal.setAttribute("aria-expanded", "true");
@@ -572,7 +572,7 @@ function setSpeed(value, { persist = true, announce = false } = {}) {
 function applyVisualQuality() {
   document.body.dataset.visualQuality = state.visualQuality;
   if (!qualityToggle) return;
-  qualityToggle.textContent = state.visualQuality === "smooth" ? "Smooth" : "Rich";
+  qualityToggle.textContent = "Rich";
   qualityToggle.classList.toggle("is-active", state.visualQuality === "rich");
   qualityToggle.setAttribute("aria-pressed", String(state.visualQuality === "rich"));
   qualityToggle.title = state.visualQuality === "smooth"
@@ -593,7 +593,7 @@ function applyImageAssistState() {
   document.body.dataset.imageAssist = state.imageAssist ? "on" : "off";
   document.body.dataset.stealth = state.imageAssist ? "off" : "on";
   document.body.classList.toggle("quiet", !state.imageAssist);
-  if (clearReadMarksButton) clearReadMarksButton.hidden = state.imageAssist;
+  
   if (!imageAssistToggle) return;
   imageAssistToggle.textContent = state.imageAssist ? "Images" : "Stealth";
   imageAssistToggle.classList.toggle("is-active", state.imageAssist);
@@ -1998,6 +1998,7 @@ function isTypingTarget(target) {
 }
 
 function handleKeyboard(event) {
+  if(event.target.closest?.("dialog,summary,button,a,select")) return;
   if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target) || event.target?.closest?.("#hostedModule")) return;
 
   if (event.key === " ") {
@@ -2008,7 +2009,7 @@ function handleKeyboard(event) {
 
   if (event.key.toLowerCase() === "r") {
     event.preventDefault();
-    showWhisper("Refreshing");
+    showWhisper("Checking published edition");
     loadFeeds({ force: true });
     return;
   }
@@ -2348,10 +2349,7 @@ pauseToggle.addEventListener("click", () => {
   setPaused(!state.paused);
 });
 
-refreshFeeds.addEventListener("click", () => {
-  showWhisper("Refreshing");
-  loadFeeds({ force: true });
-});
+
 
 qualityToggle?.addEventListener("click", () => {
   setVisualQuality();

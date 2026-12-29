@@ -1,0 +1,79 @@
+/* A small reading strip. Keep the existing lane geometry and all its themes. */
+#toolbarControls{min-height:0;grid-template-rows:auto auto auto;overflow:visible;z-index:21}
+#toolbarControls .toolbar-main{display:grid;grid-template-columns:minmax(210px,1fr) auto auto;gap:5px 18px;align-items:center;padding:6px 12px;min-height:0}
+#toolbarControls .masthead-strip{grid-column:1;justify-content:flex-start}
+#toolbarControls .title-outline{width:156px}
+#toolbarControls .edition-cadence{font:600 12px/1.2 system-ui;color:#fff4cd;text-shadow:none;-webkit-text-stroke:0;background:#16261fed;border-radius:5px;padding:5px 9px;max-width:none}
+#toolbarControls .world-clocks{grid-column:2}
+#toolbarControls .readership-slot{grid-column:3;color:#fff4da;background:#101a17dc;border-radius:5px}
+#toolbarControls .readership-slot *{text-shadow:none;-webkit-text-stroke:0}
+#toolbarControls .toolbar-main .controls{grid-column:1/-1;display:flex!important;align-items:center;gap:6px;justify-content:flex-start}
+#toolbarControls .screen-control{flex:1 1 180px;max-width:25rem;min-width:122px}
+#toolbarControls #feedSetSelect:not(.is-screen-listbox){width:100%;max-width:100%;min-width:0;min-height:35px}
+#toolbarControls #feedSetSelect.is-screen-listbox{left:0;right:auto}
+#toolbarControls .controls button,#settings .controls button,#tucked button,.studios a,#lightLink,#saveLink,#settings>button,#settings form button{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+ color:#f7f6dd;background:#172c25f5;border:1px solid #d4e7b15e;border-radius:8px;
+ font:650 14px/1.1 system-ui;padding:6px 10px;min-height:35px;white-space:nowrap;text-decoration:none;text-shadow:none}
+#toolbarControls #toolbarToggle,#tucked button.toolbar-reveal{order:-2;background:#ffdb84;color:#231b0c;border-color:#fff0ba;font-weight:800}
+#toolbarControls #options{order:12;letter-spacing:1px}
+#toolbarControls .controls #statsToggle{order:10;flex:1;min-width:110px;max-width:245px}
+#toolbarControls #edition,#settings #edition{font-size:12px;color:#f5eccb;text-shadow:none;white-space:normal}
+#toolbarControls .controls #share{padding:5px 8px}
+#qualityToggle::before{content:"";width:10px;height:10px;box-shadow:0 0 0 1px #cae4c2;border-radius:50%}
+#qualityToggle[aria-pressed=true]::before{background:#bbf598;border:2px solid #1b3527}
+#toolbarControls .controls #imageAssistToggle[aria-pressed=true],#settings #imageAssistToggle[aria-pressed=true]{color:#c4f5b0}
+#toolbarControls .pace-control{flex:1 1 130px;max-width:240px}
+#toolbarControls .controls button:hover,#settings button:hover,#tucked button:hover,.studios a:hover,#lightLink:hover,#saveLink:hover{filter:brightness(1.35)}
+:is(#toolbarControls,#settings,#tucked) :focus-visible{outline:3px solid #ffc369;outline-offset:-3px}
+#settings{box-sizing:border-box;width:min(94vw,460px);max-height:88vh;overflow:auto;color:#f3f5db;background:#10221e;border:1px solid #74947a;border-radius:15px;padding:16px;font:15px/1.45 system-ui;overscroll-behavior:contain}
+#settings::backdrop{background:#060e10bb}
+#settings form{float:right}
+#settings h2{font:700 22px/1.5 Georgia,serif;margin:0}
+#settings p{font-size:14px;color:#d6ddbe}
+#settings .controls,.studios,#settings .world-clocks{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+#settings .pace-control,#settings #statsToggle{width:100%;flex:auto}
+#settings #aggregateTools{display:flex;flex-wrap:wrap;gap:6px}
+#settings #aggregateTools[hidden]{display:none}
+#settings .world-clocks,.studios,#smallGames,#smallCounter{margin:12px auto}
+.studios a{flex:auto;background:#273f36}
+#settings #clearReadMarks{background:none;color:#ffc999}
+#tucked{display:none}
+body[data-toolbar-collapsed=yes] .app-shell{grid-template-rows:auto minmax(0,1fr)}
+body[data-toolbar-collapsed=yes] #tucked{display:flex;align-items:center;gap:6px;padding:3px 6px;background:#12231e}
+#tucked select{color:#f4f5d9;background:#203b32;border:0;min-width:0;width:min(56vw,340px);font:600 14px system-ui;min-height:34px}
+#tucked button.toolbar-reveal{position:static}
+#tucked button:last-child{margin-left:auto}
+#toolbarControls .gw-arcade{z-index:12;isolation:auto}
+#toolbarControls .gw-drawer{max-height:min(48vh,460px)}
+#settings .gw-arcade{display:grid;grid-template-columns:1fr;gap:5px;border-radius:8px;padding:5px}
+#settings .gw-drawer{position:static;width:100%;max-height:none;border:0;padding:4px}
+#settings .gw-arcade summary,#settings .gw-brand{width:100%;border-radius:6px}
+#settings .gw-drawer ul{grid-template-columns:1fr}
+#settings .gw-feat{display:flex;overflow:auto}
+@media(prefers-reduced-motion:no-preference){.gw-more[open] .gw-drawer{animation:unfurl .21s ease-out}}
+@keyframes unfurl{from{opacity:.35;transform:translateY(-9px)}}
+@media(max-width:1250px){#toolbarControls .edition-cadence{display:none}#toolbarControls .toolbar-main{grid-template-columns:160px 1fr auto;gap:4px}}
+@media(max-width:980px),(max-height:510px){
+ #toolbarControls .masthead-strip,#toolbarControls .ticker{display:none}
+ #toolbarControls .toolbar-main{display:block;padding:4px;min-height:0}
+ #toolbarControls .toolbar-main .controls{flex-wrap:nowrap;gap:4px;min-width:0}
+ #toolbarControls .controls button,#toolbarControls .controls #share{padding:4px 7px;font-size:13px;min-height:40px;min-width:36px}
+ #toolbarControls .toolbar-main .controls .screen-control{flex:1;min-width:0;max-width:none;width:auto;display:flex;margin:0;padding:0}
+ #toolbarControls #feedSetSelect:not(.is-screen-listbox){min-height:40px;font:600 14px system-ui;padding:3px}
+ #settings .controls button,#settings a{min-height:39px}
+ #settings .world-clocks{display:flex!important}
+ #settings .readership-slot{justify-content:flex-start}
+}
+#toolbarControls .controls button:not(#statsToggle){flex:none;min-width:0;width:auto}
+#toolbarControls .masthead-strip{grid-row:1}
+#toolbarControls .brand{max-width:100%}
+#toolbarControls .title-outline path{fill:#fff3d6;stroke:none}
+#toolbarControls .world-clocks,#toolbarControls .readership-slot{grid-row:1}
+#toolbarControls .toolbar-main .controls{grid-row:2}
+#toolbarControls .controls button:hover,#settings button:hover{color:#fff;background:#365142}
+#toolbarControls .controls #toolbarToggle:hover{background:#ffeabe;color:#302410}
+@media(max-width:980px),(max-height:510px){
+ #toolbarControls .controls button:not(#statsToggle){min-width:36px}
+ #toolbarControls .controls #pauseToggle{width:64px}
+}

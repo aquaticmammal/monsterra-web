@@ -40,14 +40,14 @@ function stampEdition(d, entry, offline = false) {
   // Only the matching entry describes the packet actually on screen.
   const detail = !offline && entry?.checked === d.checked ? entry : null;
   const freshness = detail?.freshness;
-  const delayed = freshness === "retained" || freshness === "mixed" || entry?.state === "delayed" || age > 8 * 3600000;
+  const delayed = freshness === "retained" || freshness === "mixed" || entry?.state === "delayed" || age > 3 * 3600000;
   const time = instant.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
   const day = age > 20 * 3600000 ? instant.toLocaleDateString([], {month:"short",day:"numeric"}) + " " : "";
   const prefix = offline ? "Last good · " : hostedManifest.archive ? "Archive · " :
     freshness === "retained" ? "Retained · " : freshness === "mixed" ? "Partial · " : delayed ? "Delayed · " : "Checked ";
   const pending = validPending();
   const pendingHint = pending ? " · New ready" : "";
-  const pendingInfo = pending ? " · New verified edition ready; reading position held until you leave the lane, resume, or explicitly refresh." : "";
+  const pendingInfo = pending ? " · New verified edition ready; reading position held until you leave the lane, resume, or check again with R." : "";
   const details = [(entry?.label || d.desk), "Showing edition checked " + instant.toLocaleString(),
     Object.keys(d.stories).length + " stories"];
   if (detail && Number.isSafeInteger(detail.freshSourceCount) && Number.isSafeInteger(detail.carriedSourceCount))
@@ -58,7 +58,7 @@ function stampEdition(d, entry, offline = false) {
   if (detail?.contentChangeObservedAt) {
     details.push("Last content difference observed " + new Date(detail.contentChangeObservedAt * 1000).toLocaleString());
   }
-  badge(prefix + day + time + pendingHint, offline || delayed ? "delayed" : "ready",
+  badge(prefix + day + time + (age > 3*3600000 ? " · "+Math.floor(age/3600000)+"h old" : "") + pendingHint, offline || delayed ? "delayed" : "ready",
     details.join(" · ") + pendingInfo);
 }
 function checkManifest(m) {
@@ -110,6 +110,7 @@ function installManifest(m) {
   FEED_SETS.splice(0, FEED_SETS.length, ...screens);
   if (before !== optionSignature(FEED_SETS) || !feedSetSelect.options.length) populateFeedSetSelect();
   feedSetSelect.disabled = false;
+  document.dispatchEvent(new Event("monsterra-desks"));
 }
 // Never trust a URL from JSON until its protocol and publisher-specific host match.
 function approvedUrl(value, hosts, max) {
@@ -361,6 +362,7 @@ async function openHostedDesk(id,{refresh = false,manual = true,offline = false}
   if (moduleAlready) return;
   if (!retained) clearDesk();
   state.selectedSetId = id; feedSetSelect.value = id;
+  document.dispatchEvent(new Event("monsterra-desk"));
   const set = getSelectedFeedSet(); applyFeedGroup(set);
   document.querySelector("#aggregateTools").hidden = !AGGREGATE_SCREEN_ORDER.includes(id);
   document.querySelector("#aggregateMode").value = state.aggregateMode;
@@ -446,7 +448,7 @@ function startEdition() {
   share.onclick = async () => {
     if (!deskEntry(state.selectedSetId)) return;
     const url = new URL("./#" + state.selectedSetId,location.href).href;
-    try { await navigator.clipboard.writeText(url); flashAction(share,"Copied","Copy link"); }
+    try { await navigator.clipboard.writeText(url); showWhisper("Desk link copied"); }
     catch { window.prompt("Copy this desk link",url); }
   };
   const tick = () => {
