@@ -2,6 +2,7 @@
 // Same-origin manifest -> allowlisted edition -> approved card links and optional photos.
 let hostedManifest = null;
 let currentEdition = null;
+let currentEntry = null;
 let shownDesk = "";
 let lastGoodDesk = "";
 let navigation = 0;
@@ -22,19 +23,30 @@ const deskEntry = id => hostedManifest?.desks.find(desk => desk.id === id);
 const moduleBox = () => document.querySelector("#hostedModule");
 function badge(label, status, title = "") {
   const node = document.querySelector("#edition");
-  node.textContent = label;
+  if (node.textContent !== label) node.textContent = label;
   node.dataset.status = status;
   node.title = title;
+}
+function validPending() {
+  if (!pendingEdition) return false;
+  const latest = deskEntry(pendingEdition.d.desk);
+  return dataDesk(latest) && currentEdition?.desk === pendingEdition.d.desk &&
+    state.selectedSetId === latest.id && cacheKey(latest) === cacheKey(pendingEdition.entry) &&
+    pendingEdition.d.checked >= currentEdition.checked && pendingEdition.d !== currentEdition;
 }
 function stampEdition(d, entry, offline = false) {
   const instant = new Date(d.checked * 1000);
   const age = Date.now() - instant.getTime();
-  const delayed = entry.state === "delayed" || age > 8 * 3600000;
+  const delayed = entry?.state === "delayed" || age > 8 * 3600000;
   const time = instant.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
   const day = age > 20 * 3600000 ? instant.toLocaleDateString([], {month:"short",day:"numeric"}) + " " : "";
   const prefix = offline ? "Last good · " : (hostedManifest.archive ? "Archive · " : delayed ? "Delayed · " : "Checked ");
-  badge(prefix + day + time, offline || delayed ? "delayed" : "ready",
-    entry.label + " · " + instant.toLocaleString() + " · " + Object.keys(d.stories).length + " stories");
+  const pending = validPending();
+  const pendingHint = pending ? " · New ready" : "";
+  const pendingInfo = pending ? " · New verified edition ready; reading position held until you leave the lane, resume, or explicitly refresh." : "";
+  badge(prefix + day + time + pendingHint, offline || delayed ? "delayed" : "ready",
+    (entry?.label || d.desk) + " · Showing edition checked " + instant.toLocaleString() + " · " +
+    Object.keys(d.stories).length + " stories" + pendingInfo);
 }
 function checkManifest(m) {
   if (!objectRecord(m) || m.version !== 1 || !unixTime(m.checked) ||
@@ -59,6 +71,8 @@ function checkManifest(m) {
 }
 function installManifest(m) {
   hostedManifest = m;
+  // A pending packet is valid only for the newest directory and current desk.
+  if (!validPending()) pendingEdition = null;
   const screens = m.desks.map(entry => ({
     id:entry.id, label:entry.label, group:entry.group, entry,
     feeds:entry.lanes.map(l => ({
@@ -66,8 +80,10 @@ function installManifest(m) {
       suppressSourceDividers:AGGREGATE_SCREEN_ORDER.includes(entry.id)
     }))
   }));
+  const optionSignature = sets => JSON.stringify(sets.map(s => [s.id,s.group,optionLabel(s)]));
+  const before = optionSignature(FEED_SETS);
   FEED_SETS.splice(0, FEED_SETS.length, ...screens);
-  populateFeedSetSelect();
+  if (before !== optionSignature(FEED_SETS) || !feedSetSelect.options.length) populateFeedSetSelect();
   feedSetSelect.disabled = false;
 }
 // Never trust a URL from JSON until its protocol and publisher-specific host match.
@@ -198,11 +214,22 @@ function presentationLanes(d) {
 function displayEdition(d, entry, { manual = false, offline = false, redraw = false } = {}) {
   if (d.desk !== state.selectedSetId || entry.id !== d.desk) return;
   const old = currentEdition?.desk === d.desk ? currentEdition : null;
-  if (!manual && old && d.checked !== old.checked &&
-      (state.paused || state.laneMotion.some(m => m.dragging) || document.querySelector(".feed-track:hover,.feed-track:focus-within"))) {
-    pendingEdition = {d,entry,offline}; return;
+  const latest = deskEntry(d.desk);
+  // A deployment race, stale callback or clock cannot replace newer content.
+  if (old && d.checked < old.checked) {
+    stampEdition(old, currentEntry || latest, true);
+    return;
   }
-  pendingEdition = null;
+  if (!offline && !redraw && (!dataDesk(latest) || cacheKey(entry) !== cacheKey(latest) || d.checked !== latest.checked)) return;
+  if (!manual && old && d !== old &&
+      (state.paused || state.laneMotion.some(m => m.dragging || nativeTouchActive(m)) || document.querySelector(".feed-track:hover,.feed-track:focus-within"))) {
+    pendingEdition = {d,entry,offline};
+    stampEdition(old, currentEntry);
+    return;
+  }
+  // A user choosing an aggregate presentation is not asking to discard a
+  // newer verified packet waiting in the background.
+  if (!redraw) pendingEdition = null;
   const set = getSelectedFeedSet();
   if (!set) return;
   const same = !redraw && old && old.checked === d.checked && old === d;
@@ -239,7 +266,7 @@ function displayEdition(d, entry, { manual = false, offline = false, redraw = fa
     });
     updateTicker();
   }
-  currentEdition = d; shownDesk = d.desk; lastGoodDesk = d.desk;
+  currentEdition = d; currentEntry = entry; shownDesk = d.desk; lastGoodDesk = d.desk;
   badgeBody("news");
   stampEdition(d,entry,offline);
 }
@@ -261,7 +288,7 @@ function clearDesk() {
   window.MonsterraModules?.unmount();
   state.laneMotion.forEach(clearLaneInteractionTimers);
   feedGrid.replaceChildren(); moduleBox().replaceChildren(); state.stories = []; state.laneMotion = []; lanes = [];
-  state.virtualRenderMs = []; feedGrid.scrollLeft = 0; pendingEdition = null; currentEdition = null; shownDesk = "";
+  state.virtualRenderMs = []; feedGrid.scrollLeft = 0; pendingEdition = null; currentEdition = null; currentEntry = null; shownDesk = "";
 }
 async function openHostedDesk(id,{refresh = false,manual = true,offline = false} = {}) {
   const entry = deskEntry(id);
@@ -329,7 +356,9 @@ async function loadFeeds({force = false} = {}) {
     const entry = deskEntry(id);
     if (!force && shownDesk === id && entry?.state === "module") return;
     if (!force && shownDesk === id && entry && dataDesk(entry) && currentEdition &&
-       snapshotCache.get(cacheKey(entry)) === currentEdition) {stampEdition(currentEdition,entry); return;}
+       snapshotCache.get(cacheKey(entry)) === currentEdition) {
+      currentEntry = entry;
+      stampEdition(currentEdition,entry); return;}
     await openHostedDesk(id,{refresh:!!force,manual:!!force || !currentEdition});
   } catch (_err) {
     if (request !== manifestRequest) return;
@@ -347,7 +376,7 @@ function startEdition() {
   const change = () => {
     setAggregateSettings({mode:mode.value,depth:depth.value});
     if (currentEdition && AGGREGATE_SCREEN_ORDER.includes(currentEdition.desk)) {
-      displayEdition(currentEdition,deskEntry(currentEdition.desk),{manual:true,redraw:true});
+      displayEdition(currentEdition,currentEntry || deskEntry(currentEdition.desk),{manual:true,redraw:true});
     }
   };
   mode.onchange = depth.onchange = change;
@@ -360,7 +389,13 @@ function startEdition() {
   };
   const tick = () => {
     if (document.hidden) return;
-    if (pendingEdition) displayEdition(pendingEdition.d,pendingEdition.entry,{offline:pendingEdition.offline});
+    if (validPending()) {
+      const pending = pendingEdition;
+      displayEdition(pending.d,deskEntry(pending.d.desk),{offline:pending.offline});
+    } else if (pendingEdition) {
+      pendingEdition = null;
+      if (currentEdition) stampEdition(currentEdition, currentEntry);
+    }
     if (Date.now() - lastAttempt >= (hostedManifest ? 900000 : 60000)) void loadFeeds();
   };
   setInterval(tick,5000); document.addEventListener("visibilitychange",tick);
