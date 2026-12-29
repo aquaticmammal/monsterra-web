@@ -593,7 +593,7 @@ function applyImageAssistState() {
   document.body.dataset.imageAssist = state.imageAssist ? "on" : "off";
   document.body.dataset.stealth = state.imageAssist ? "off" : "on";
   document.body.classList.toggle("quiet", !state.imageAssist);
-  
+
   if (!imageAssistToggle) return;
   imageAssistToggle.textContent = state.imageAssist ? "Images" : "Stealth";
   imageAssistToggle.classList.toggle("is-active", state.imageAssist);

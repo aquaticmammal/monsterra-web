@@ -93,4 +93,3 @@ def check(base):
     print(f'{pages} documents, {sum(found.values())} lane entries, {len(entries)} distinct originals, {len(meta)} desks, 14 verified thumbnails. All internal links resolve.')
 if __name__=='__main__':
     check(sys.argv[1] if len(sys.argv)>1 else 'dist')
-

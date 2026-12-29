@@ -2,7 +2,21 @@
 
 [A living newspaper in three columns](https://monsterra-news.pages.dev/). Swipe between lanes on a narrow screen, hover to slow a column, or use Space to pause. Open any headline to read the original reporting. The checked time belongs to the edition. Each story has its own publication date.
 
-The reader opens on World; the Screen menu contains 25 news desks and eight tools and games. Publishers supply the headlines and photos. The reader loads photos directly from selected publisher image hosts with no referrer. Use Images to switch to the botanical backgrounds. No publisher photos or article bodies are stored in this repository; Image River’s separate dated visual archive includes credited public-domain NASA/NOAA photographs. Opening a publisher link takes you to their site.
+The reader opens on World; the Screen menu contains 25 news desks and eight tools and games. Publishers supply the headlines and photos. The reader loads photos directly from selected publisher image hosts with no referrer. Use Images to enter Stealth and stop loading publisher pictures. No publisher photos or article bodies are stored in this repository; Image River’s separate dated visual archive includes credited public-domain NASA/NOAA photographs. Opening a publisher link takes you to their site.
+
+## 1.4 local preview
+
+Open **Review Monsterra.cmd** alongside a checked dist directory on Windows, or run `python review_server.py --open`. The server binds only to loopback. A local build uses a snapshot, not a collector. Current publisher photos can still load on the wall. Light and Offline stay first-party until you explicitly leave the reader or request a publisher photo.
+
+- **Hide** retains quick desk navigation and a pause button. **Show** restores the full toolbar. On small screens **•••** contains secondary tools. Rich off selects Smooth. The keyboard R command rechecks the published files, with no request to collect publishers.
+- **Sources** opens the current lane with a search of publisher names and titles. Entire desk includes the deeper packet. Closing restores the pause state. Source Health shows desk dates and known coverage.
+- **Light** at `/light/` uses ordinary HTML links, eight entries per lane per page. It never initializes games, readership or autoscroll. Publisher photos require confirmation, since the transfer is unknown. Its separate Image River album serves only the 14 approved thumbnails, each with a known size.
+- **Offline** at `/offline/` loads a small catalog. Three presets and an advanced picker use verified same-origin packets. Prepared file size differs from input bytes. A browser can retain one opt-in headline copy. Storage is evictable, and it does not include photos. Open a downloaded file for real offline use. An archive lookup is a search for captures, not a claim that one exists.
+- This is a **preview**. The existing production release check blocks preview deployment. Preserve the release ledger and review schedule and permissions before any future promotion.
+
+### Local checks
+
+Run `python tests_night.py`, `python tests.py`, `python -m unittest discover -s tests -p test_release_version.py` and `node --test analytics/tests/collector.test.mjs`. After a checked build, run `python tests/verify_packets.py`. With Playwright and desktop Chrome installed, run `node tests/night-browser.cjs` and `node tests/touch.cjs`. Run `node tests/cross-browser.cjs` and `node tests/reader-smoke.cjs` each with and without `--firefox`. Firefox uses its own headless BiDi driver. Browser evidence is written outside dist. The paint probe is diagnostic only. Its temporary CSS changes disappear with the test browser.
 
 ## Plain HTML text edition
 

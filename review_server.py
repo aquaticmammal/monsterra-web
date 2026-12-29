@@ -51,4 +51,3 @@ if __name__=='__main__':
         if args.open:webbrowser.open(address)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
-
