@@ -35,7 +35,7 @@
  function sync(){
    picker.value=feedSetSelect.value;
    const hash=deskEntry(picker.value)?.state==='module'?'world':picker.value||'world';
-   get('lightLink').href='light/#'+encodeURIComponent(hash);
+   get('lightLink').href='light/'+(hash==='world'?'':encodeURIComponent(hash)+'/');
    get('saveLink').href='offline/#'+encodeURIComponent(hash);
  }
  function options(){

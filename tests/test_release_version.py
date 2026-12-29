@@ -86,7 +86,7 @@ class ReleaseVersion(unittest.TestCase):
             package=collect.assemble(rows,then,archive=True)
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
-            for name in ('build.py','release_meta.py','releases.json','collect.py','sources.json','text_edition.py'):
+            for name in ('build.py','release_meta.py','releases.json','collect.py','sources.json','text_edition.py','portable.py'):
                 shutil.copyfile(ROOT/name,root/name)
             shutil.copytree(ROOT/'reader',root/'reader')
             def make(packet):
@@ -128,7 +128,7 @@ class ReleaseVersion(unittest.TestCase):
             self.assertEqual(fresh['source'],release['source'])
             self.assertEqual(fresh['edition']['checked'],then+7200)
             self.assertEqual(set(first),set(second))
-            self.assertEqual({k for k in first if first[k]!=second[k] and not k.startswith(('editions/','text/'))},
+            self.assertEqual({k for k in first if first[k]!=second[k] and not k.startswith(('editions/','text/','light/'))},
                              {'about.html','release.json'})
             self.assertTrue(all(first[k]!=second[k] for k in first if k.startswith('text/')))
             self.assertEqual({k:v for k,v in second.items() if k.startswith('text/')},
@@ -141,8 +141,8 @@ class ReleaseVersion(unittest.TestCase):
             (root/'releases.json').write_text(json.dumps(ledger),encoding='utf-8')
             changed=make(later)
             self.assertEqual(json.loads(changed['release.json'])['softwareVersion'],ver)
-            self.assertEqual({k:v for k,v in second.items() if k.startswith(('editions/','text/'))},
-                             {k:v for k,v in changed.items() if k.startswith(('editions/','text/'))})
+            self.assertEqual({k:v for k,v in second.items() if k.startswith(('editions/','text/','light/'))},
+                             {k:v for k,v in changed.items() if k.startswith(('editions/','text/','light/'))})
             # A shorter verified packet must remove obsolete catalogued text
             # pages, not accidentally retain old headlines or delete extras.
             old_files = {k for k in second if k.startswith('text/') and '/page-' in k}

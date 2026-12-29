@@ -1,0 +1,89 @@
+"""Small reading surfaces. Input is the already validated published packet."""
+from datetime import datetime, timezone
+from html import escape as h
+import json
+from urllib.parse import urlsplit,urlencode
+from collect import DATA_DESKS, limit_for, require, safe, sources, usable_photo_reference, json_bytes
+from text_edition import status, directory, local_link
+
+CHUNK = 8  # per lane, 24 entries on a standard phone page
+
+
+def page(sid, number=1):
+    return 'light/' + ('' if sid == 'world' else sid + '/') + (f'p{number}/' if number > 1 else '') + 'index.html'
+
+
+def allowed():
+    out = set()
+    for d in DATA_DESKS:
+        out.update(page(d['id'], n) for n in range(1, 1+(limit_for(d)+CHUNK-1)//CHUNK))
+    return out
+
+
+def utc(ts):
+    return datetime.fromtimestamp(ts, timezone.utc).strftime('%d %b %Y · %H:%M UTC')
+
+
+def headline(row, hosts):
+    sid, title, url, date, *extra = row
+    pub = sources[sid]
+    require(safe(url, pub), 'unsafe light link')
+    image = extra[0] if extra else ''
+    option = ''
+    if image and usable_photo_reference(image, pub):
+        host = urlsplit(image).hostname
+        hosts.add(host)
+        option = (f'<button hidden data-photo="{h(image)}" aria-expanded="false" '
+                  f'title="External photo from {h(host)} · unknown size">Photo</button>')
+    language = pub.get('language','en')
+    if language.split('-')[0] != 'en':
+        dest = urlencode(dict(sl=language,tl='en',u=url))
+        option += f'<a href="https://translate.google.com/translate?{h(dest)}">Translate</a>'
+    return (f'<li><a class="headline" lang="{h(language)}" dir="auto" href="{h(url)}">{h(title)}</a>'
+            f'<footer><b>{h(pub["name"])}</b> {utc(date)} {option}</footer></li>')
+
+
+def light(package):
+    manifest = package['manifest']
+    entries = [e for e in manifest['desks'] if e['state'] != 'module']
+    pages = {}
+    for info in entries:
+        sid, label = info['id'], h(info['label'])
+        doc = package['editions'].get(sid)
+        lanes = doc['lanes'] if doc else []
+        count = max(1,(max(map(len,lanes),default=0)+CHUNK-1)//CHUNK)
+        for n in range(1,count+1):
+            path = page(sid,n)
+            home = local_link(path,'index.html')
+            root = local_link(path,page('world'))
+            hosts = set()
+            def jump(key,num=1):
+                return local_link(path,page(key,num))
+            back = f'<a rel="prev" href="{jump(sid,n-1)}">← Back</a>' if n>1 else ''
+            nxt = f'<a rel="next" href="{jump(sid,n+1)}">Next →</a>' if n<count else ''
+            turns = f'<nav class="turns" aria-label="Pages">{back} <span>{n} / {count}</span> {nxt}</nav>'
+            desks = ''.join(f'<a href="{jump(e["id"])}">' + ('● ' if e['id']==sid else '') +
+                            h(e['label']) + '</a>' for e in entries)
+            stamp = ('Archive · ' if manifest.get('archive') else '')+status(info,manifest,True)
+            body = []
+            start=(n-1)*CHUNK
+            for lane, keys in zip(info['lanes'],lanes):
+                selected = keys[start:start+CHUNK]
+                if not selected:continue
+                rows = ''.join(headline(doc['stories'][k],hosts) for k in selected)
+                body.append(f'<section><h2>{h(lane["lane"])}</h2><ol start="{start+1}">{rows}</ol></section>')
+            policy="img-src 'self' "+' '.join('https://'+host for host in sorted(hosts))
+            pages[path] = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="{policy}">
+<link rel="icon" href="data:,"><title>{label} · Monsterra Light</title>
+<link rel="stylesheet" href="{root}ink.css"><script defer src="{root}ink.js"></script></head>
+<body><header><a class="brand" href="{root}">Monsterra <i>Light</i></a><a href="{home}#{sid}">Full</a>
+<a href="{home}text/{sid}/">Text</a><a href="{home}offline/#{sid}">Offline</a></header>
+<main><details><summary>All desks</summary><nav class="desks" aria-label="All desks">{desks}</nav></details>
+<h1>{label}</h1><small>{stamp}</small>
+{turns}<div class="lanes">{''.join(body) or '<p>No published headlines on this desk.</p>'}</div>
+{turns if count>1 else ''}<p><a href="#top">Top ↑</a> · Times in UTC · No automatic photos or counting. Story and translation links leave Monsterra.</p>
+</main></body></html>"""
+    require(pages.keys()<=allowed(),'unknown light path')
+    return pages

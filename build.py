@@ -7,6 +7,7 @@ import sys
 import time
 from pathlib import Path
 from release_meta import metadata as release_metadata, source_identity, check_deploy, release_head, about
+import portable
 from text_edition import known_text_paths, text_pages
 from collect import ROOT,sources,desks,publisher_hosts,photo_hosts,validate_catalog,validate_package,json_bytes,require
 
@@ -26,7 +27,7 @@ MODULES=[
 'hosted-modules/little-greenhouse/index.html','hosted-modules/little-greenhouse/greenhouse.css',
 'hosted-modules/little-greenhouse/greenhouse.js',
 ]
-STATIC=['canopy.js','canopy.css','index.html','app.js','web.css','styles.css','edition.js','readership.js','readership.css','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
+STATIC=['light/ink.css','light/ink.js','canopy.js','canopy.css','index.html','app.js','web.css','styles.css','edition.js','readership.js','readership.css','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
 RIVER_ARCHIVE=['warty-octopus.webp', 'aurora-lake-michigan.webp', 'iss-green-chile.webp', 'kelantan-river.webp', 'deep-coral.webp', 'apollo8-lunar-surface.webp', 'glass-sponge.webp', 'mono-lake.webp', 'apollo17-lunar-rock.webp', 'artemis-earthrise.webp', 'coral-and-jelly.webp', 'amazon-rio-negro.webp', 'iss-radishes.webp', 'tambora-caldera.webp']
 BINARY_STATIC=['assets/river-archive/'+name for name in RIVER_ARCHIVE]
 STATIC+=BINARY_STATIC
@@ -65,7 +66,8 @@ def main():
     release=release_metadata(json.loads(secure_path(ROOT/'releases.json').read_bytes()),package['manifest'],source_identity(ROOT))
     check_deploy(release)
     publication_info={'release.json':json_bytes(release).decode('utf8'),'about.html':about(release)}
-    known_text=known_text_paths()
+    known_text=known_text_paths() | portable.allowed()
+    publication_info.update(portable.light(package))
     publication_info.update(text_pages(package))
     dest=secure_path(ROOT/('preview' if FIXTURE else 'dist'))
     reader=secure_path(ROOT/'reader')
@@ -117,7 +119,7 @@ def main():
     for name,text in texts.items():
         out=secure_path(dest/name)
         out.parent.mkdir(exist_ok=True,parents=True)
-        out.write_text(text,'utf8')
+        out.write_bytes(text.encode('utf8'))
     for name,content in binary.items():
         out=secure_path(dest/name)
         out.parent.mkdir(exist_ok=True,parents=True)
