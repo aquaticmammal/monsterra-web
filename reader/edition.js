@@ -236,6 +236,17 @@ function presentationLanes(d) {
   merged.slice(0,cap).forEach((key,i)=>stripes[i%count].push(key));
   return stripes;
 }
+// A new collection timestamp does not necessarily mean changed headlines.
+// Compare this reader's actually displayed packet, not the collector's
+// preceding-build flag (the reader may have missed that build).
+function sameEditionContents(a, b) {
+  if (a === b) return true;
+  if (!a || !b || a.desk !== b.desk || a.lanes.length !== b.lanes.length ||
+      Object.keys(a.stories).length !== Object.keys(b.stories).length) return false;
+  const equalList = (x,y) => Array.isArray(y) && x.length === y.length && x.every((v,i) => v === y[i]);
+  return a.lanes.every((list,i) => equalList(list,b.lanes[i])) &&
+    Object.entries(a.stories).every(([key,row]) => equalList(row,b.stories[key]));
+}
 function displayEdition(d, entry, { manual = false, offline = false, redraw = false } = {}) {
   if (d.desk !== state.selectedSetId || entry.id !== d.desk) return;
   const old = currentEdition?.desk === d.desk ? currentEdition : null;
@@ -246,7 +257,9 @@ function displayEdition(d, entry, { manual = false, offline = false, redraw = fa
     return;
   }
   if (!offline && !redraw && (!dataDesk(latest) || cacheKey(entry) !== cacheKey(latest) || d.checked !== latest.checked)) return;
-  if (!manual && old && d !== old &&
+  const sameLayout = old && JSON.stringify(currentEntry?.lanes) === JSON.stringify(entry.lanes);
+  const unchanged = old && sameLayout && sameEditionContents(old,d);
+  if (!manual && old && !unchanged &&
       (state.paused || state.laneMotion.some(m => m.dragging || nativeTouchActive(m)) || document.querySelector(".feed-track:hover,.feed-track:focus-within"))) {
     pendingEdition = {d,entry,offline};
     stampEdition(old, currentEntry);
@@ -257,8 +270,10 @@ function displayEdition(d, entry, { manual = false, offline = false, redraw = fa
   if (!redraw) pendingEdition = null;
   const set = getSelectedFeedSet();
   if (!set) return;
-  const same = !redraw && old && old.checked === d.checked && old === d;
+  const same = !redraw && unchanged;
   if (!same) {
+    // Catalog layout changes also wait for the reading guard above.
+    if (old && !sameLayout) renderLanes(set);
     const items = presentationLanes(d).map(list => list.map(key => {
       const [sid,title,url,published,photo] = d.stories[key];
       const src = PUBLISHERS[sid];
@@ -275,13 +290,13 @@ function displayEdition(d, entry, { manual = false, offline = false, redraw = fa
     items.forEach((stories,i) => {
       const lane = lanes[i], motion = state.laneMotion[i], feed = set.feeds[i];
       const pos = laneViewportPosition(motion,motion.track);
-      const anchor = old && motion.virtual?.items.find(it => it.story && it.offset + it.height > pos);
+      const anchor = old && sameLayout && motion.virtual?.items.find(it => it.story && it.offset + it.height > pos);
       const offset = anchor ? pos - anchor.offset : 0;
       const bySource = [...new Set(stories.map(item => item.imgSource))];
       const diagnostics = {totalSources:bySource.length,successfulSources:bySource.length,failedSources:0,failedSourceNames:[],failedMessages:[]};
       // Some aggregate lanes derive their sources from the assembled snapshot.
       const visibleFeed = feed.sources.length ? feed : {...feed,sources:bySource.map(k => PUBLISHERS[k])};
-      renderLane(lane,visibleFeed,{stories,title:feed.lane,diagnostics},{preserveScroll:!!old});
+      renderLane(lane,visibleFeed,{stories,title:feed.lane,diagnostics},{preserveScroll:!!old && sameLayout});
       const match = anchor && motion.virtual?.items.find(it => it.story?.originalUrl === anchor.story.originalUrl);
       if (match) {
         motion.position = Math.max(0, Math.min(motion.scrollBottom,match.offset + offset));
