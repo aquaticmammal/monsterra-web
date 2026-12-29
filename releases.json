@@ -1,5 +1,5 @@
 {
-  "softwareVersion": "1.2-preview.1",
+  "softwareVersion": "1.2",
   "lastConfirmed": "1.1",
   "confirmedReleases": {
     "1.1": "4d63f2f6064b01b97cdcd317518f180b8573e66a"
@@ -10,6 +10,9 @@
     ],
     "1.2-preview.1": [
       "First local Ocean preview. Software version, source revision and news collection time can now be read separately. No new public release is implied."
+    ],
+    "1.2": [
+      "Software release identity and history separated from news collection time. Correct action targets, reusable cards, stable reading position, touch and motion handling, and refresh diagnostics. Improved source retention and bounded photo metadata retrieval and retry."
     ]
   }
 }

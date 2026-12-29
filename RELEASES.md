@@ -6,7 +6,7 @@ switcher, 25 news desks and eight tools and games. This records the release that
 was already online. A Git history of nine public commits is not the release
 history, and an earlier upload's exact revision is not inferred here.
 
-The Ocean copy is **1.2-preview.1**, not a third public software release.
+The tested Ocean preview **1.2-preview.1** was accepted for release as **1.2** on the original public address.
 `releases.json` is the only source of the label. The two-hour collector, manual
 news refreshes, commits, workflow runs, deployment retries and Cloudflare
 uploads **never increment** it. A rollback does not consume a version number.
@@ -50,8 +50,7 @@ Desk timestamps and source checks remain in the checked edition data.
   delete or reassign an older confirmed version. Keep its `notes` too. The map
   remains downloadable in `release.json` to identify older builds. This avoids a commit
   trying to contain its own not-yet-known SHA. Never assume that a successful
-  build or push proves a public release. No live deployment is part of this
-  preview.
+  build or push proves a public release. A preview itself is never treated as a live deployment.
 - Keep the release ledger, implementation and tests in the release commit.
   This repository's deliberately closed `.gitignore` means **new** files
   need to be added explicitly; the supplied patch already tracks them. Do
