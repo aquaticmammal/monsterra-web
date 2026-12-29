@@ -37,16 +37,29 @@ function validPending() {
 function stampEdition(d, entry, offline = false) {
   const instant = new Date(d.checked * 1000);
   const age = Date.now() - instant.getTime();
-  const delayed = entry?.state === "delayed" || age > 8 * 3600000;
+  // Only the matching entry describes the packet actually on screen.
+  const detail = !offline && entry?.checked === d.checked ? entry : null;
+  const freshness = detail?.freshness;
+  const delayed = freshness === "retained" || freshness === "mixed" || entry?.state === "delayed" || age > 8 * 3600000;
   const time = instant.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
   const day = age > 20 * 3600000 ? instant.toLocaleDateString([], {month:"short",day:"numeric"}) + " " : "";
-  const prefix = offline ? "Last good · " : (hostedManifest.archive ? "Archive · " : delayed ? "Delayed · " : "Checked ");
+  const prefix = offline ? "Last good · " : hostedManifest.archive ? "Archive · " :
+    freshness === "retained" ? "Retained · " : freshness === "mixed" ? "Partial · " : delayed ? "Delayed · " : "Checked ";
   const pending = validPending();
   const pendingHint = pending ? " · New ready" : "";
   const pendingInfo = pending ? " · New verified edition ready; reading position held until you leave the lane, resume, or explicitly refresh." : "";
+  const details = [(entry?.label || d.desk), "Showing edition checked " + instant.toLocaleString(),
+    Object.keys(d.stories).length + " stories"];
+  if (detail && Number.isSafeInteger(detail.freshSourceCount) && Number.isSafeInteger(detail.carriedSourceCount))
+    details.push(detail.freshSourceCount + " newly checked sources · " + detail.carriedSourceCount + " carried sources");
+  if (detail?.missingSources?.length)
+    details.push("Missing source results: " + detail.missingSources.map(id => PUBLISHERS[id]?.name || id).join(", "));
+  if (detail?.contentChanged === false) details.push("No content change since the preceding verified edition");
+  if (detail?.contentChangeObservedAt) {
+    details.push("Last content difference observed " + new Date(detail.contentChangeObservedAt * 1000).toLocaleString());
+  }
   badge(prefix + day + time + pendingHint, offline || delayed ? "delayed" : "ready",
-    (entry?.label || d.desk) + " · Showing edition checked " + instant.toLocaleString() + " · " +
-    Object.keys(d.stories).length + " stories" + pendingInfo);
+    details.join(" · ") + pendingInfo);
 }
 function checkManifest(m) {
   if (!objectRecord(m) || m.version !== 1 || !unixTime(m.checked) ||
@@ -59,6 +72,18 @@ function checkManifest(m) {
         (dataDesk(d) && (!d.lanes.length || !unixTime(d.checked) || typeof d.sha256 !== "string" || !/^[a-f0-9]{64}$/.test(d.sha256)))) {
       throw Error("Invalid screen entry");
     }
+    // New collector metadata is additive; older manifests remain valid.
+    if (d.freshness !== undefined && !["fresh","mixed","retained","unavailable"].includes(d.freshness)) throw Error("Invalid freshness state");
+    for (const k of ["freshSourceCount","carriedSourceCount"]) {
+      if (d[k] !== undefined && (!Number.isSafeInteger(d[k]) || d[k] < 0 || d[k] > Object.keys(PUBLISHERS).length)) throw Error("Invalid source count");
+    }
+    if (d.missingSources !== undefined && (!Array.isArray(d.missingSources) ||
+      d.missingSources.length > Object.keys(PUBLISHERS).length ||
+      new Set(d.missingSources).size !== d.missingSources.length ||
+      !d.missingSources.every(id => typeof id === "string" && own(PUBLISHERS,id)))) throw Error("Invalid missing sources");
+    if (d.contentChanged !== undefined && d.contentChanged !== null && typeof d.contentChanged !== "boolean") throw Error("Invalid content change");
+    if (d.contentChangeObservedAt !== undefined && d.contentChangeObservedAt !== null &&
+        (!unixTime(d.contentChangeObservedAt) || d.contentChangeObservedAt > m.checked)) throw Error("Invalid change observation");
     seen.add(d.id);
     for (const l of d.lanes) {
       if (!objectRecord(l) || !safeString(l.lane,180) || !/^#[a-f0-9]{3,8}$/i.test(l.accent) ||
