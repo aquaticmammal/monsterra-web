@@ -146,7 +146,7 @@ def validate_catalog():
     require(len(desks)==len(screens) and len(screens)==33,'catalog desk count')
     require(sum(s['kind']=='regular' for s in screens)==22,'regular count')
     require(sum(s['kind']=='aggregate' for s in screens)==3,'aggregate count')
-    require(len(sources)==394,'catalog source count')
+    require(len(sources)==395,'catalog source count')
     for sid,v in sources.items():
         require(ID_RE.fullmatch(sid) and isinstance(v['name'],str) and 1<=len(v['name'])<=120,'bad source')
         require(isinstance(v['enabled'],bool),'source enabled')
@@ -276,7 +276,8 @@ def first_photo(urls,v,legacy=False):
 def title_text(raw):
     return ' '.join(re.sub('<[^>]+>','',html.unescape(raw or '')).split())[:280]
 
-def extract(raw,v):
+def extract(raw,v,metadata=None):
+    import reader_metadata as field
     if v.get('feedFormat')=='wordpress-json':
         # Existing catalog uses this adapter for Civil Eats, specifically the
         # WordPress posts endpoint; use only public canonical link and image metadata.
@@ -293,7 +294,8 @@ def extract(raw,v):
             imgs=[]
             for m in (i.get('_embedded') or {}).get('wp:featuredmedia',[]):
                 if isinstance(m,dict):imgs.append(m.get('source_url'))
-            if safe(url,v) and title and when:yield [title,url,when,first_photo(imgs,v)]
+            if safe(url,v) and title and when:
+                field.put(metadata,url,field.wp(i,title));yield [title,url,when,first_photo(imgs,v)]
         return
     require(v.get('feedFormat','') in ('','reddit-rss'),'unsupported feed format')
     require(len(raw)<=MAX_RAW and not any(x in raw.upper() for x in (b'<!ENTITY',b'<!DOCTYPE')) and b'\0' not in raw,'unsupported XML')
@@ -317,9 +319,10 @@ def extract(raw,v):
         url=urljoin(v['site'],link.strip()).split('#')[0]
         when=date(next((i.findtext(k) for k in ['pubDate','published','date','updated'] if i.findtext(k)),''))
         title=title_text(i.findtext('title') or '')
-        if safe(url,v) and title and when:yield [title,url,when,picture(i,v,attachment_refs.get(i,()))]
+        if safe(url,v) and title and when:
+            field.put(metadata,url,field.xml(i,title));yield [title,url,when,picture(i,v,attachment_refs.get(i,()))]
 
-def collect_feeds():
+def collect_feeds(metadata=None):
     started=time.monotonic()
     grouped=defaultdict(list)
     for sid,v in sources.items():
@@ -347,7 +350,7 @@ def collect_feeds():
                 # The bytes are cached for every alias/desk: no second fetch.
                 for sid in sids:
                     try:
-                        rows=list(extract(raw,sources[sid]))
+                        rows=list(extract(raw,sources[sid],metadata))
                         require(rows,'no usable links')
                         result[sid]=rows
                         print(sid,len(rows),stamp(max(i[2] for i in rows))[:10],flush=True)
@@ -489,7 +492,7 @@ def retain_matching_photos(result,prior):
                 r[3]=saved[sid,url];reused+=1
     return reused
 
-def assist_article_photos(result,prior,now):
+def assist_article_photos(result,prior,now,metadata=None):
     """Only source-approved, metadata-absent RSS; max 2 canonical heads/source.
     Check robots once per host, avoid redirects, paywall/403 workarounds,
     arbitrary URLs, body storage or image downloads. Retain previously accepted
@@ -530,6 +533,14 @@ def assist_article_photos(result,prior,now):
                 status,prefix,_=metadata_prefix(url,ARTICLE_HEAD_LIMIT,True)
                 stats['received_bytes']+=len(prefix)
                 if status not in (200,206) or not prefix:stats['blocked']+=1;continue
+                if metadata is not None:
+                    import reader_metadata as field
+                    extra=field.head_fields(prefix,row[0])
+                    if extra:
+                        existing=metadata.get(url,{})
+                        merged={**extra,**existing}
+                        if existing and any(k not in existing for k in ('by','first') if k in extra):merged['method']='Publisher feed and HTML metadata'
+                        metadata[url]=merged
                 photo=head_image(prefix,url,v)
                 if photo:picked.append((row,photo))
                 else:stats['blocked']+=1
@@ -890,8 +901,16 @@ def main():
     if args.fixture:package=fixture_package(args.fixture)
     else:
         prior=previous_editions(args.previous) if args.previous else {}
-        result=collect_feeds()
-        assist_article_photos(result,prior,int(time.time()))
+        metadata={}
+        result=collect_feeds(metadata)
+        assist_article_photos(result,prior,int(time.time()),metadata)
+        sidecar=ROOT/"reader-metadata-input.json"
+        require(sidecar.resolve()==sidecar and not sidecar.is_symlink(),"unsafe metadata output")
+        sidecar.write_bytes(json_bytes(metadata))
+        history_path=ROOT/"reader-prior-input.json"
+        require(history_path.resolve()==history_path and not history_path.is_symlink(),"unsafe history output")
+        history={row[2]:{"s":row[0],"t":row[1],"time":prev["checked"]} for prev in sorted(prior.values(),key=lambda item:item["checked"]) if isinstance(prev,dict) for row in prev.get("stories",{}).values()}
+        history_path.write_bytes(json_bytes(history))
         package=assemble(result,int(time.time()),prior)
     validate_package(package,int(time.time()),fixture=bool(args.fixture))
     path=ROOT/('fixture-data.json' if args.fixture else 'editions-data.json')

@@ -71,7 +71,7 @@ def check(base):
                 if len(row)>4 and row[4]:photos[row[4]]+=1
     found=Counter()
     pages=0
-    for mode in ('light','text','offline'):
+    for mode in ('light','text','offline','topics'):
         for file in (root/mode).rglob('*.html'):
             p=Links();p.feed(file.read_text('utf8'));p.close();pages+=1
             assert not (p.counts['img'] or p.counts['iframe'] or p.counts['object']),file
@@ -92,4 +92,20 @@ def check(base):
     assert entries.issubset(set(dump.splitlines())), 'plain text missing article'
     print(f'{pages} documents, {sum(found.values())} lane entries, {len(entries)} distinct originals, {len(meta)} desks, 14 verified thumbnails. All internal links resolve.')
 if __name__=='__main__':
-    check(sys.argv[1] if len(sys.argv)>1 else 'dist')
+    root=Path(sys.argv[1] if len(sys.argv)>1 else 'dist')
+    check(root)
+    classic=root/'classic';frozen=root/'classic-archive'
+    if classic.is_dir() or frozen.is_dir():
+        assert classic.is_dir() and frozen.is_dir()
+        check(classic);check(frozen)
+        original=json.loads((Path(__file__).resolve().parents[1]/'classic-baseline-sha256.json').read_bytes())
+        actual={p.relative_to(frozen).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in frozen.rglob('*') if p.is_file()}
+        assert actual==original
+        assert (classic/'editions/index.json').read_bytes()==(root/'editions/index.json').read_bytes()
+        release=json.loads((classic/'release.json').read_bytes())
+        assert release['softwareVersion']=='1.4' and release['edition']==json.loads((root/'release.json').read_bytes())['edition']
+        for name in ('app.js','styles.css','web.css','canopy.js','canopy.css','readership.js'):
+            assert (classic/name).read_bytes()==(frozen/name).read_bytes()
+        assert (classic/'edition.js').read_bytes().split(b'\n',1)[1]==(frozen/'edition.js').read_bytes().split(b'\n',1)[1]
+        assert b'name="monsterra-readership" content="disabled"' in (classic/'index.html').read_bytes()
+        print('Original 1.4 archive: all',len(actual),'hashes identical; Classic shares current checked manifest; original visual code unchanged.')

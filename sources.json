@@ -842,7 +842,8 @@
             "ceasefire-magazine-57cb9b26",
             "merip-a7f48a65",
             "972-magazine-21d62710",
-            "maktoob-media-547ac002"
+            "maktoob-media-547ac002",
+            "squirrel-notes"
           ]
         },
         {
@@ -5285,6 +5286,16 @@
           "/video_upload/post/"
         ]
       }
+    },
+    "squirrel-notes": {
+      "name": "Squirrel Notes · Zei Squirrel",
+      "url": "https://zeisquirrel.substack.com/feed",
+      "site": "https://zeisquirrel.substack.com/",
+      "enabled": true,
+      "family": "movement",
+      "language": "en",
+      "feedFormat": "",
+      "genre": "Opinion / commentary"
     }
   },
   "lanes": [

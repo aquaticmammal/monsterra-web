@@ -1,11 +1,12 @@
 {
-  "softwareVersion": "1.4",
-  "lastConfirmed": "1.3.1",
+  "softwareVersion": "1.5",
+  "lastConfirmed": "1.4",
   "confirmedReleases": {
     "1.1": "4d63f2f6064b01b97cdcd317518f180b8573e66a",
     "1.2": "3815a1972a50e571c1cf10903d0abd25b113f616",
     "1.3": "b525acffc7790104f97d463586fa5d854a62a553",
-    "1.3.1": "6f353af3cec08af142e3581373b5e662909e4d25"
+    "1.3.1": "6f353af3cec08af142e3581373b5e662909e4d25",
+    "1.4": "d1fbd7791b08a3c0a26d940c2ed20588030df039"
   },
   "notes": {
     "1.1": [
@@ -35,6 +36,33 @@
       "Compact and accessible masthead, improved Arcade links, searchable publisher and story indexes.",
       "Monsterra Light and verified portable/offline editions with optional attributed archive photos.",
       "Guarded automatic update recovery and accurate freshness; existing scroll engine, privacy and text editions preserved."
+    ],
+    "1.5-preview.2": [
+      "Reader Studio: five skins, native wheel scrolling, individual lane pace, reverse and pause.",
+      "Smaller optional photographs, attributed feed excerpts, checked cross-outlet comparisons and persistent regional shortcuts.",
+      "Local design review. The snapshot is dated; no analytics or publication.",
+      "Full Rainbow colors all six inked story plates. It is the June default unless the reader chose another skin."
+    ],
+    "1.5-preview.3": [
+      "Reader Studio: five skins, native wheel scrolling, individual lane pace, reverse and pause.",
+      "Smaller optional photographs, attributed feed excerpts, checked cross-outlet comparisons and persistent regional shortcuts.",
+      "Local design review. The snapshot is dated; no analytics or publication.",
+      "Full Rainbow colors all six inked story plates. It is the June default unless the reader chose another skin.",
+      "Red regional navigation in the existing upper masthead links to static, paginated Palestine, Sudan and Cuba topic pages from the same checked coverage index. Accessible from Light and text editions."
+    ],
+    "1.5-preview.4": [
+      "Reader Studio: five skins, native wheel scrolling, individual lane pace, reverse and pause.",
+      "Smaller optional photographs, attributed feed excerpts, checked cross-outlet comparisons and persistent regional shortcuts.",
+      "Local design review. The snapshot is dated; no analytics or publication.",
+      "Full Rainbow colors all six inked story plates. It is the June default unless the reader chose another skin.",
+      "Red regional navigation in the existing upper masthead links to static, paginated Palestine, Sudan and Cuba topic pages from the same checked coverage index. Accessible from Light and text editions.",
+      "Final proposal: independent Games and Skins controls, consolidated accessibility, restored Chamber mark, no chyron, real photo-only lanes, and a first-class personal 1.4 comparison."
+    ],
+    "1.5": [
+      "Reader Studio: Read, Watch, 4-up and Images-only, native wheel scrolling, individual lane pace, reverse and pause, bounded photograph loading and separate Games and Skins.",
+      "Publisher-supplied bylines and concise previews when available, related coverage, regional links for Palestine, Sudan and Cuba, plus source catalog and original links.",
+      "Full Rainbow colors the entire reader as the June default unless a reader chooses another skin; the original canopy remains available as an optional style.",
+      "Original Classic 1.4 is independently available with the same validated edition. Its exact dated archive is preserved separately. Existing Light, Offline and plain text remain available; the aggregate analytics system is unchanged on the main reader."
     ]
   }
 }

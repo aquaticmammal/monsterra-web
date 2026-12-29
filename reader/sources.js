@@ -1,7 +1,7 @@
 // Use the exact packet on screen, even when a newer directory is waiting.
 function openLaneSources(index){
  const entry=currentEntry, doc=currentEdition;
- if(!doc||!entry||doc.desk!==entry.id||!entry.lanes[index])return false;
+ if(!doc||!entry||doc.desk!==entry.id||!getSelectedFeedSet()?.feeds[index])return false;
  const modal=document.getElementById('sourcesDialog'),get=id=>modal.querySelector('#'+id);
  const box=get('sourcesList'),term=get('sourceFilter'),scope=get('sourceScope');
  const make=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n};
@@ -11,7 +11,7 @@ function openLaneSources(index){
     return a
  }
  const instant=ts=>new Date(ts*1000).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
- const lane=entry.lanes[index], visible=presentationLanes(doc)[index], missing=new Set(entry.missingSources||[]);
+ const lane={lane:getSelectedFeedSet().feeds[index].lane,sources:fieldReader.layoutSourceIds(entry,index)}, visible=presentationLanes(doc)[index], missing=new Set(entry.missingSources||[]);
  get('sourcesLabel').textContent=lane.lane;
  get('sourcesTime').textContent=entry.label+' · edition checked '+instant(doc.checked);
  scope.checked=false;term.value='';

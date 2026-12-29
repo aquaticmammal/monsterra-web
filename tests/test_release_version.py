@@ -18,6 +18,7 @@ import build
 import collect
 from text_edition import PAGE_SIZE, desk_file, known_text_paths, text_pages
 from release_meta import about, check_deploy, metadata, source_identity, version_key
+from topic_pages import known_topic_paths
 
 
 class ReleaseVersion(unittest.TestCase):
@@ -86,7 +87,7 @@ class ReleaseVersion(unittest.TestCase):
             package=collect.assemble(rows,then,archive=True)
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
-            for name in ('build.py','release_meta.py','releases.json','collect.py','sources.json','text_edition.py','portable.py'):
+            for name in ('build.py','release_meta.py','releases.json','collect.py','sources.json','text_edition.py','portable.py','reader_metadata.py','topic_pages.py','classic_refresh.py','classic-baseline-sha256.json','classic-1.4-exact-archive.zip'):
                 shutil.copyfile(ROOT/name,root/name)
             shutil.copytree(ROOT/'reader',root/'reader')
             def make(packet):
@@ -128,8 +129,19 @@ class ReleaseVersion(unittest.TestCase):
             self.assertEqual(fresh['source'],release['source'])
             self.assertEqual(fresh['edition']['checked'],then+7200)
             self.assertEqual(set(first),set(second))
-            self.assertEqual({k for k in first if first[k]!=second[k] and not k.startswith(('editions/','text/','light/','offline/'))},
-                             {'about.html','release.json'})
+            data_prefixes=('editions/','text/','light/','offline/','field/','topics/',
+                           'classic/editions/','classic/text/','classic/light/','classic/offline/','classic/topics/')
+            self.assertEqual({k for k in first if first[k]!=second[k] and not k.startswith(data_prefixes)},
+                             {'about.html','release.json','classic/about.html','classic/release.json'})
+            original=json.loads((ROOT/'classic-baseline-sha256.json').read_bytes())
+            import hashlib
+            self.assertEqual({k.removeprefix('classic-archive/'):hashlib.sha256(v).hexdigest()
+                              for k,v in second.items() if k.startswith('classic-archive/')},original)
+            self.assertEqual(json.loads(second['classic/release.json'])['edition']['checked'],then+7200)
+            self.assertEqual(json.loads(second['classic/release.json'])['softwareVersion'],'1.4')
+            self.assertEqual(second['classic/editions/index.json'],second['editions/index.json'])
+            self.assertEqual(second['classic/app.js'],second['classic-archive/app.js'])
+            self.assertEqual(second['classic/edition.js'].split(b'\n',1)[1],second['classic-archive/edition.js'].split(b'\n',1)[1])
             self.assertTrue(all(first[k]!=second[k] for k in first if k.startswith('text/')))
             self.assertEqual({k:v for k,v in second.items() if k.startswith('text/')},
                              {k:v.encode('utf8') for k,v in text_pages(later).items()})
@@ -203,7 +215,7 @@ class TextEdition(unittest.TestCase):
                 else:
                     path=normpath(join(dirname(file),link))
                     if link.endswith('/'):path=normpath(join(path,'index.html'))
-                    self.assertTrue(path in files or path=='index.html',(file,link,path))
+                    self.assertTrue(path in files or path=='index.html' or path in known_topic_paths(),(file,link,path))
             self.assertLessEqual(sum(map(len,p.headlines)),3*PAGE_SIZE)
         self.assertEqual(len([x for x in parsed if x.count('/')==2]),25)
         seen=set()

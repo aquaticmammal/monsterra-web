@@ -1,0 +1,46 @@
+"""Offline acceptance coverage: source provenance, conservative comparisons and failure modes."""
+import unittest, json
+from xml.etree.ElementTree import fromstring
+from pathlib import Path
+import reader_metadata as md
+from collect import extract,sources
+class Reader15(unittest.TestCase):
+ def test_clean(self):
+  self.assertEqual(md.author('wire@bad.example'),'')
+  self.assertEqual(md.author('bot@example.org (Jane Doe)'),'Jane Doe')
+  self.assertEqual(md.plain('<script>spam</script><p>Real &amp; true.</p>'),'Real & true.')
+  self.assertEqual(md.excerpt('Read more on our website','Other title'),'')
+  self.assertEqual(md.excerpt('Exact headline.','Exact headline'),'')
+  self.assertLessEqual(len(md.excerpt('word '*80,'z').split()),22)
+ def test_absent_author(self):
+  elm=fromstring('<item><description>Five words make a real excerpt.</description></item>')
+  self.assertNotIn('by',md.xml(elm,'Test'))
+ def test_native_extract_shape(self):
+  raw=b'<rss xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><item><title>Field notes</title><link>https://www.theguardian.com/world/test</link><pubDate>Mon, 28 Dec 2026 13:00:20 GMT</pubDate><dc:creator>Iris Ray</dc:creator><description>First actual words of the story from the publisher.</description></item></channel></rss>'
+  sink={};rows=list(extract(raw,sources['guardian-world-f0f6ff70'],sink));self.assertEqual(len(rows[0]),4);self.assertEqual(sink[rows[0][1]]['by'],'Iris Ray')
+ def test_clock(self):
+  live={'s.a':{'name':'Outlet A'}};url='https://one.example/test';pack={'editions':{'world':{'stories':{'k':['s.a','Current headline',url,100,'']}}},'manifest':{'checked':120}}
+  data,_,_=md.make(pack,live,{}, {url:{'t':'First headline','s':'s.a','time':110}});self.assertEqual(data['world']['k']['oldTitle'],'First headline')
+  data,_,_=md.make(pack,live,{}, {url:{'t':'Later headline','s':'s.a','time':140}});self.assertNotIn('k',data['world'])
+ def test_ambiguous_topic_does_not_signal(self):
+  def run(titles,urls,by={}):
+   rows={str(i):[str(i),n,urls[i],90000,''] for i,n in enumerate(titles)}; pubs={str(i):{} for i in range(len(titles))}
+   return md.make({'editions':{'world':{'stories':rows}},'manifest':{'checked':90060}},pubs,by)[1]
+  urls=['https://'+h+'.com/example' for h in ('red','blue','yellow')];a=run(['Cuba school garden opens','New Cuba rail timetable','Cuba hospital receives beds'],urls);self.assertFalse(a['signals']);self.assertEqual(len(a['topics']['Cuba']),3)
+  t=['Glacier research station resumes Antarctic penguin census','Antarctic penguin census resumes at glacier station','Penguin census returns to Antarctic glacier research station'];self.assertTrue(run(t,urls)['signals']);self.assertFalse(run(t,urls,{u:{'by':'Reuters'} for u in urls})['signals'])
+ def test_register(self):
+  self.assertEqual(sources['squirrel-notes']['genre'],'Opinion / commentary')
+  self.assertEqual(sources['squirrel-notes']['site'],'https://zeisquirrel.substack.com/')
+ def test_projection(self):
+  u='https://www.theguardian.com/world/test';sid='guardian-world-f0f6ff70'
+  j={'manifest':{'checked':123},'editions':{'world':{'stories':{'k':[sid,'Palestine field notes',u,100,'']},'checked':123}}}
+  m={u:{'by':'Real Author','first':'Actual publisher provided description words.','method':'Publisher feed','email':'not approved','html':'not approved'}}
+  world,coverage,_=md.make(j,sources,m)
+  self.assertEqual(world['world']['k']['by'],'Real Author')
+  self.assertFalse({'email','html'}&world['world']['k'].keys())
+  self.assertEqual(coverage['checked'],123)
+  self.assertEqual(coverage['topics']['Palestine'],[0])
+ def test_html_meta(self):
+  v=md.head_fields(b'<head><meta property="og:description" content="An actual publisher preview in the article head."><meta name="author" content="Marie Doe"></head>','test');self.assertEqual(v['by'],'Marie Doe');self.assertEqual(v['method'],'Publisher HTML metadata')
+  self.assertNotIn('by',md.head_fields(b'<head><meta property="article:author" content="https://www.example.com/author"></head>','test'))
+if __name__=='__main__':unittest.main()

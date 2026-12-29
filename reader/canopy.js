@@ -1,29 +1,37 @@
-// Share existing controls between the narrow reading room and the full masthead.
+// Keep one useful masthead; advanced and less frequent controls have real rooms.
 (()=>{
- const get=id=>document.getElementById(id), settings=get('settings'), more=get('gw-arcade-more');
+ const get=id=>document.getElementById(id), settings=get('settings'),games=get('gamesDialog');
  const compact=matchMedia('(max-width: 980px), (max-height: 510px)');
+ const narrow=matchMedia('(max-width: 1199px), (max-height: 510px)');
  const move=[
-   ['qualityToggle','smallTools'],['imageAssistToggle','smallTools'],['lightLink','smallTools'],
-   ['saveLink','smallTools'],['aggregateTools','smallTools'],['.pace-control','smallTools'],
-   ['statsToggle','smallTools'],['.gw-arcade','smallGames'],['worldClocks','smallClocks'],['.readership-slot','smallCounter']
- ].map(([key,target])=>{
+   ['imageAssistToggle','smallTools',compact],['aggregateTools','smallTools',compact],
+   ['statsToggle','smallTools',compact],['worldClocks','smallClocks',compact],['.readership-slot','smallCounter',compact],
+   ['skinsOpen','smallTools',narrow],['gamesOpen','smallTools',narrow],['fieldEntry','smallTools',narrow]
+ ].map(([key,target,query])=>{
     const el=key.startsWith('.')?document.querySelector(key):get(key);
-    const home=document.createComment(key);el.before(home);return {el,home,target:get(target)}
+    const home=document.createComment(key);el.before(home);return {el,home,target:get(target),query}
  });
+ get('smallTools').append(document.querySelector('.pace-control'));
  function layout(){
-   more.open=false;
-   for(const {el,home,target} of move) compact.matches?target.append(el):home.after(el);
+   get('readerLayout').querySelector('[value=photos]').textContent=compact.matches?'Photos':'Images only';
+   for(const {el,home,target,query} of move)query.matches?target.append(el):home.after(el);
    if(settings.open)settings.close();
  }
- layout();compact.addEventListener('change',layout);
+ layout();compact.addEventListener('change',layout);narrow.addEventListener('change',layout);
  get('options').onclick=()=>{
-   more.open=false;
    const badge=get('edition');
    get('provenance').textContent=(badge.title||badge.textContent)+(validPending()?' · A newer edition is waiting.':'');
    settings.showModal();
  };
- settings.addEventListener('close',()=>{more.open=false});
- settings.addEventListener('cancel',e=>{if(more.open){e.preventDefault();more.open=false}});
+ let gamesPaused=true,gamesFromRoom=false;
+ get('gamesOpen').onclick=()=>{
+  gamesFromRoom=settings.open;if(gamesFromRoom)settings.close();
+  gamesPaused=state.paused;if(!gamesPaused)setPaused(true,{announce:false});
+  games.showModal();
+ };
+ games.addEventListener('close',()=>{if(!gamesPaused)setPaused(false,{announce:false});(gamesFromRoom?get('options'):get('gamesOpen')).focus()});
+ const access=get('accessMenu');document.addEventListener('pointerdown',e=>{if(access.open&&!access.contains(e.target))access.open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&access.open){access.open=false;access.querySelector('summary')?.focus();e.stopPropagation()}});
  // A native desk picker stays available when the masthead is tucked away.
  const bar=document.createElement('nav'), picker=document.createElement('select'), pause=document.createElement('button');
  bar.id='tucked';bar.setAttribute('aria-label','Compact reader');
@@ -36,8 +44,10 @@
  function sync(){
    picker.value=feedSetSelect.value;
    const hash=deskEntry(picker.value)?.state==='module'?'world':picker.value||'world';
-   get('lightLink').href='light/'+(hash==='world'?'':encodeURIComponent(hash)+'/');
+   const light='light/'+(hash==='world'?'':encodeURIComponent(hash)+'/');
+   get('lightLink').href=light;get('lightAlternate').href=light;
    get('saveLink').href='offline/#'+encodeURIComponent(hash);
+   get('plainLink').href='text/'+encodeURIComponent(hash)+'/';
  }
  function options(){
    picker.replaceChildren(...Array.from(feedSetSelect.children,o=>o.cloneNode(true)));
@@ -46,6 +56,6 @@
  }
  document.addEventListener('monsterra-desks',options);
  document.addEventListener('monsterra-desk',sync);options();
- toolbarToggle.addEventListener('click',()=>{more.open=false;toolbarReveal.focus()});
+ toolbarToggle.addEventListener('click',()=>{access.open=false;get('fieldEntry').open=false;toolbarReveal.focus()});
  toolbarReveal.addEventListener('click',()=>toolbarToggle.focus());
 })();

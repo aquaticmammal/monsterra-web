@@ -33,9 +33,11 @@ jobs:
         run: |
           python3 -B tests.py
           python3 -B tests_night.py
+          python3 -B tests_reader15.py
           python3 -B -m unittest discover -s tests -p test_release_version.py
           node --check reader/readership.js
           node --check reader/app.js
+          node --check reader/field.js
           node --check reader/sources.js
           node --check reader/canopy.js
           node --check reader/light/ink.js
@@ -49,6 +51,8 @@ jobs:
       - if: steps.cadence.outputs.go == 'true'
         run: |
           python3 -B collect.py --previous https://monsterra-news.pages.dev
+          test -s reader-metadata-input.json
+          test -s reader-prior-input.json
           python3 -B build.py
           python3 -B tests/verify_packets.py
       - id: publish
@@ -58,7 +62,10 @@ jobs:
         if: steps.publish.outputs.go == 'true'
         with:
           name: verified-edition
-          path: editions-data.json
+          path: |
+            editions-data.json
+            reader-metadata-input.json
+            reader-prior-input.json
           retention-days: 1
           if-no-files-found: error
   deploy:
@@ -73,7 +80,11 @@ jobs:
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         with:
           name: verified-edition
-      - run: python3 -B build.py
+      - run: |
+          test -s reader-metadata-input.json
+          test -s reader-prior-input.json
+          python3 -B build.py
+          python3 -B tests/verify_packets.py
         env:
           MONSTERRA_READERSHIP_ENABLE_BUILD: ${{ vars.MONSTERRA_READERSHIP_ENABLE_BUILD }}
       - run: npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund wrangler@4.177.0

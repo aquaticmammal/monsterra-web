@@ -111,7 +111,6 @@ const STORAGE_KEYS = {
 const toolbar = document.querySelector(".toolbar");
 const feedGrid = document.querySelector("#feedGrid");
 const storyTemplate = document.querySelector("#storyTemplate");
-const tickerText = document.querySelector("#tickerText");
 const worldClocks = document.querySelector("#worldClocks");
 const pauseToggle = document.querySelector("#pauseToggle");
 
@@ -165,6 +164,7 @@ const state = {
   // Approved photo URLs live in the edition, not in mutable render state.
   // Bounded per-reader cooldown also covers repeated URLs in multiple lanes.
   imageFailureUntil: new Map(),
+  photoAspects: new Map(),
   sourceFeedCache: new Map(),
   sourceHealth: new Map(),
   stats: initialStats(),
@@ -315,7 +315,7 @@ function backdropImageFor(seed) {
 }
 
 function getSelectedFeedSet() {
-  return FEED_SETS.find((set) => set.id === state.selectedSetId);
+  return fieldReader.presentedSet(FEED_SETS.find((set) => set.id === state.selectedSetId));
 }
 
 function feedSetGroup(feedSet) {
@@ -572,7 +572,7 @@ function setSpeed(value, { persist = true, announce = false } = {}) {
 function applyVisualQuality() {
   document.body.dataset.visualQuality = state.visualQuality;
   if (!qualityToggle) return;
-  qualityToggle.textContent = state.visualQuality === "rich" ? "Rich" : "Rich off";
+  qualityToggle.textContent = state.visualQuality === "rich" ? "Reduce graphics" : "Restore full graphics";
   qualityToggle.classList.toggle("is-active", state.visualQuality === "rich");
   qualityToggle.setAttribute("aria-pressed", String(state.visualQuality === "rich"));
   qualityToggle.title = state.visualQuality === "smooth"
@@ -886,7 +886,7 @@ function renderLanes(feedSet) {
     track: null,
     isStatic: Boolean(feed.moduleId),
     velocity: 0,
-    speedBias: getStoredLaneSpeedBias(feedSet.id, feed.lane),
+    speedBias: 0, field: fieldReader.motion(feedSet.id,feed.lane),
     laneDrift: laneDriftFor(feedSet.id, feed.lane, index),
     smoothStep: 0,
     position: 0,
@@ -943,16 +943,20 @@ function renderLanes(feedSet) {
       sourcePeek.click();
     });
     title.textContent = feed.lane;
+    title.title = feed.lane;
     track.className = "feed-track";
+    if(!feed.moduleId){track.tabIndex=0;track.setAttribute("aria-label",feed.lane+" stories. Scroll with the arrow keys or mouse wheel.")}
     if (feed.moduleId) track.classList.add("module-track");
     state.laneMotion[index].track = track;
 
     kicker.append(label, sourcePeek);
+    if(!feed.moduleId)fieldReader.controls(kicker,state.laneMotion[index],feedSet.id,feed.lane);
     header.append(kicker, title);
     lane.append(header, track);
     fragment.appendChild(lane);
   });
 
+  feedGrid.dataset.visibleColumns=String(feedSet.feeds.length);
   feedGrid.replaceChildren(fragment);
   lanes = [...feedGrid.querySelectorAll(".feed-lane")];
   setActiveLane(0);
@@ -1067,7 +1071,7 @@ function sourceDividerFor(story) {
   const flowers = document.createElement("span");
   flowers.className = "source-divider-flowers";
   flowers.setAttribute("aria-hidden", "true");
-  flowers.textContent = generatePlantEmojis(`${sourceName} banner`);
+  flowers.textContent = "🌷";
 
   copy.append(name, family);
   divider.append(mark, copy, flowers);
@@ -1075,13 +1079,14 @@ function sourceDividerFor(story) {
 }
 
 function estimatedStoryItemHeight() {
+  if(document.documentElement.dataset.readerSkin!=="original")return fieldReader.rowHeight();
   const storyHeight = Math.max(224, Math.min(340, window.innerHeight * 0.32));
   const footerAndDivider = window.innerWidth <= 720 ? 88 : 36;
   return Math.ceil(storyHeight + footerAndDivider);
 }
 
 function estimatedDividerItemHeight() {
-  return state.imageAssist ? 46 : 30;
+  return 30;
 }
 
 const stealthLayoutCache = new WeakMap();
@@ -1132,14 +1137,16 @@ function itemHeightFor(item,track) {
   if (item.type === "divider") return estimatedDividerItemHeight();
   if (state.imageAssist) {
     delete item.stealthLayout;
-    return estimatedStoryItemHeight();
+    const geometry=fieldReader.rowGeometry(item.story,track);item.photoWidth=geometry.photoWidth;return geometry.height;
   }
-  item.stealthLayout = stealthLayoutFor(item.story,track);
+  item.photoWidth=0;item.stealthLayout = stealthLayoutFor(item.story,track);
   return item.stealthLayout.height;
 }
 
 function applyVirtualItemGeometry(shell,item) {
   shell.style.height = `${item.height}px`;
+  shell.classList.toggle("image-only-failed",document.documentElement.dataset.readerView==="photos"&&item.type==="story"&&item.height<=1);
+  if(item.photoWidth)shell.style.setProperty("--field-photo-w",item.photoWidth+"px");else shell.style.removeProperty("--field-photo-w");
   shell.style.transform = `translate3d(0, ${item.offset}px, 0)`;
   const names = ["--stealth-copy-h","--stealth-footer-h","--stealth-title-lines","--stealth-summary-lines","--stealth-action-h"];
   const l = item.stealthLayout;
@@ -1149,6 +1156,7 @@ function applyVirtualItemGeometry(shell,item) {
 
 const PHOTO_RETRY_DELAY_MS = 30 * 60 * 1000;
 const PHOTO_FAILURE_LIMIT = 512;
+let photoRelayoutTimer=0;function schedulePhotoRelayout(){if(photoRelayoutTimer)return;photoRelayoutTimer=setTimeout(()=>{photoRelayoutTimer=0;window.dispatchEvent(new Event('resize'))},180)}
 
 function rememberPhotoFailure(failures, url) {
   if (!url) return;
@@ -1156,6 +1164,66 @@ function rememberPhotoFailure(failures, url) {
   failures.set(url, Date.now() + PHOTO_RETRY_DELAY_MS);
   while (failures.size > PHOTO_FAILURE_LIMIT) failures.delete(failures.keys().next().value);
 }
+
+/* Admission is shared by the actual mounted lanes. Visible image work always
+ * outranks two future images per moving, visible lane. No detached preload objects,
+ * extra fetch, or data on hidden/Stealth readers. The two slots are bounded even
+ * while native scrolling outruns the virtual window. */
+const photoAdmission = (() => {
+  const active = new Map();
+  let peak=0, started=0, buffered=0;
+  const limit=2;
+  const release=(img)=>{const job=active.get(img);if(!job)return;clearTimeout(job.timer);img.removeEventListener("load",job.done);img.removeEventListener("error",job.done);active.delete(img)};
+  function start(img,kind) {
+    if(active.size>=limit||!img.dataset.admitPhoto||img.dataset.photoStarted)return;
+    let timer;
+    const done=()=>{img.removeAttribute("data-photo-waiting");release(img)};
+    const addr=img.dataset.admitPhoto;
+    img.dataset.photoStarted="yes";
+    img.dataset.photoKind=kind;
+    img.addEventListener("load",done,{once:true});img.addEventListener("error",done,{once:true});
+    timer=setTimeout(()=>{if(!active.has(img))return;release(img);img.removeAttribute("src");img.removeAttribute("data-photo-waiting");img.dispatchEvent(new Event("error"))},12000);
+    active.set(img,{timer,done,generation:state.photoGeneration});
+    started++;if(kind==="next")buffered++;
+    peak=Math.max(peak,active.size);
+    img.loading="eager";img.src=addr;
+    if(img.complete&&img.naturalWidth)done();
+  }
+  function tick() {
+    for(const [img,job] of active)if(!img.isConnected||!state.imageAssist||job.generation!==state.photoGeneration){
+      release(img);img.removeAttribute("src");img.removeAttribute("data-photo-started");
+    }
+    if(document.hidden||!state.imageAssist||active.size>=limit)return;
+    const now=performance.now(),current=[],ahead=[];
+    const save=Boolean(navigator.connection?.saveData)||/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||"");
+    for(const m of state.laneMotion){
+      const t=m?.track,v=m?.virtual;if(!t||!v||m.isStatic||!v.mounted)continue;
+      const r=t.getBoundingClientRect();if(r.right<=0||r.left>=innerWidth||r.bottom<=0||r.top>=innerHeight)continue;
+      const top=t.scrollTop,end=top+t.clientHeight,reverse=m.field?.direction<0;
+      const canBuffer=!save&&!state.paused&&!m.field?.paused&&!m.dragging&&!state.isFastScrolling&&Math.abs(m.smoothStep)<FAST_SCROLL_THRESHOLD&&now>=(m.manualUntil||0)&&now>=(m.bufferHoldUntil||0)&&now-m.lastNativeScrollAt>350;
+      const next=[];
+      for(const [item,shell] of v.mounted){
+        if(item.type!=="story"||item.height<=1)continue;
+        if(!item.story.hasRealImage)continue;
+        const img=shell.querySelector("img");
+        if(!img)continue;
+        if(item.offset+item.height>top&&item.offset<end){
+          if(img.dataset.admitPhoto&&!img.dataset.photoStarted)current.push(img);
+        }else if(canBuffer){
+          const d=reverse?top-(item.offset+item.height):item.offset-end;
+          if(d>=0&&d<=Math.min(t.clientHeight*1.5,1200))next.push({img,d});
+        }
+      }
+      next.sort((a,b)=>a.d-b.d);for(const {img} of next.slice(0,2)){if(img.dataset.admitPhoto&&!img.dataset.photoStarted)ahead.push(img)}
+    }
+    for(const img of current){if(active.size>=limit)return;start(img,"visible")}
+    for(const img of ahead){if(active.size>=limit)return;start(img,"next")}
+  }
+  setInterval(tick,100);
+  document.addEventListener("visibilitychange",tick);
+  window.addEventListener("monsterra:stealth",tick);
+  return {stats:()=>({active:active.size,peak,started,buffered})};
+})();
 
 function createStoryItem(story, now) {
   const node = storyTemplate.content.firstElementChild.cloneNode(true);
@@ -1195,20 +1263,32 @@ function createStoryItem(story, now) {
   if (state.imageAssist) {
     image.referrerPolicy="no-referrer";
     image.loading="lazy";
-    image.src = presentRealImage ? approvedPhotoUrl : fallbackImage;
+    if(presentRealImage){image.dataset.admitPhoto=approvedPhotoUrl;image.dataset.photoWaiting="yes"}else image.src=fallbackImage;
     image.style.objectPosition = presentRealImage ? "center center" : placeholderFocus;
     image.alt = "";
     image.decoding = "async";
     image.loading = "lazy";
     image.draggable = false;
+    image.addEventListener("load",()=>{
+      if(image.naturalWidth&&image.naturalHeight>image.naturalWidth*.9)image.dataset.tall="yes";
+      if(!presentRealImage||!image.dataset.admitPhoto||!image.naturalWidth||!image.naturalHeight)return;
+      const ratio=image.naturalWidth/image.naturalHeight,aspects=state.photoAspects,old=aspects.get(approvedPhotoUrl);
+      if(old===undefined||Math.abs(old-ratio)>.03){
+        aspects.delete(approvedPhotoUrl);aspects.set(approvedPhotoUrl,ratio);
+        while(aspects.size>1024)aspects.delete(aspects.keys().next().value);
+        if(document.documentElement.dataset.readerView!=="watch")schedulePhotoRelayout();
+      }
+    },{once:true});
     image.addEventListener("error", () => {
       if (!state.imageAssist || generation !== state.photoGeneration) return;
       state.stats.images.brokenFallbacks += 1;
       if (!presentRealImage) return; // The local fallback failed; don't request it in a loop.
-      rememberPhotoFailure(failures, approvedPhotoUrl);
+      rememberPhotoFailure(failures, approvedPhotoUrl);schedulePhotoRelayout();
       node.classList.remove("has-real-image");
       node.classList.add("has-placeholder-image");
       storyLink.dataset.imageStatus = "placeholder";
+      image.removeAttribute("data-photo-waiting");
+      image.removeAttribute("data-admit-photo");
       image.src = fallbackImage;
       image.style.objectPosition = placeholderFocus;
     }, { once: true });
@@ -1257,6 +1337,7 @@ function createStoryItem(story, now) {
     time.remove();
   }
 
+  fieldReader.card(node,story);
   return node;
 }
 
@@ -1339,6 +1420,7 @@ function relayoutVirtualItems(virtual,track) {
   });
 
   virtual.totalHeight = offset;
+  track.classList.toggle("photo-all-failed",document.documentElement.dataset.readerView==="photos"&&virtual.items.some(i=>i.story)&&virtual.items.filter(i=>i.story).every(i=>i.height<=1));
   virtual.layer.style.height = `${offset}px`;
   virtual.start = -1;
   virtual.end = -1;
@@ -1473,7 +1555,9 @@ function maybeRenderVirtualLane(index, now, { force = false } = {}) {
   const movedEnough = Math.abs(track.scrollTop - lastPosition) >= virtualRenderDistance();
 
   if (movedEnough) {
-    scheduleVirtualLaneRender(index);
+    const first=virtual.items[virtual.start];const last=virtual.items[virtual.end-1];
+    if(!first||!last||track.scrollTop<first.offset||track.scrollTop+track.clientHeight>last.offset+last.height)renderVirtualLane(index);
+    else scheduleVirtualLaneRender(index);
   }
 }
 
@@ -1505,7 +1589,7 @@ function renderLane(laneElement, feed, feedResult, options = {}) {
   }
 
   if (!feedResult.stories.length) {
-    setLaneStatus(laneElement, feed, "No stories", "No publishable stories in this lane at the last check.");
+    setLaneStatus(laneElement, feed, "No stories", document.documentElement.dataset.readerView==="photos"?"No approved publisher photographs in this lane of the current edition.":"No publishable stories in this lane at the last check.");
     return;
   }
 
@@ -1582,17 +1666,6 @@ function primeLaneMotion(laneElement) {
   });
 }
 
-function updateTicker() {
-  const headlines = state.stories
-    .slice()
-    .sort((a, b) => (b.date || 0) - (a.date || 0))
-    .slice(0, 18)
-    .map((story) => story.title);
-
-  tickerText.textContent = headlines.length
-    ? `${getSelectedFeedSet().label}: ${headlines.join("  /  ")}`
-    : "Loading the wires...";
-}
 
 function mirrorUrlFor(articleUrl) {
   return articleUrl ? "https://web.archive.org/web/*/" + articleUrl : "";
@@ -1921,7 +1994,7 @@ function autoScroll(now = performance.now()) {
         motion.programmaticScrollTop = null;
         motion.lastNativeScrollAt = now;
       }
-      if (nativeTouchActive(motion, now) || now - motion.lastNativeScrollAt < 100) return;
+      if (motion.field?.paused || now < (motion.manualUntil || 0) || nativeTouchActive(motion, now) || now - motion.lastNativeScrollAt < 100) return;
       motion.nativeTouch = false;
       const bottom = motion.scrollBottom || updateLaneMetrics(index);
       if (bottom <= 0) return;
@@ -1929,7 +2002,7 @@ function autoScroll(now = performance.now()) {
       const hoverBias = motion.actionHovering ? 0.16 : motion.pointerInside ? 0.58 : 1;
       const focusBias = index === state.activeLaneIndex ? 0.82 : 1;
       const autoPace = paceFromSlider(state.speed) * motion.laneDrift * focusBias * viewportAutoPaceScale();
-      const persistentStep = (autoPace + motion.speedBias) * hoverBias;
+      const persistentStep = (autoPace + motion.speedBias) * hoverBias * (motion.field?.rate ?? 1) * (motion.field?.direction ?? 1);
       const releaseStep = motion.velocity * (motion.actionHovering ? 0.24 : 1);
       const targetStep = clampScrollStep(persistentStep + releaseStep);
       const easing = 1 - Math.pow(1 - (Math.abs(targetStep) > 4 ? 0.085 : 0.12), frameScale);
@@ -2108,6 +2181,7 @@ function setupLaneInteraction() {
       return;
     }
 
+    track.addEventListener("keydown",e=>{if(e.target===track&&["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes(e.key)){motion.manualUntil=performance.now()+1000;e.stopPropagation()}});
     track.addEventListener("scroll", () => {
       const now = performance.now();
       if (motion.dragging) return;
@@ -2123,10 +2197,9 @@ function setupLaneInteraction() {
     track.addEventListener("wheel", (event) => {
       // Pinch/modified-wheel browser zoom must not alter persistent lane pace.
       if (event.ctrlKey || event.metaKey) return;
-      event.preventDefault();
       setActiveLane(index);
-      setLaneSpeedBias(index, motion.speedBias + normalizedWheelDelta(event) * WHEEL_BIAS_SCALE, { announce: true });
-    }, { passive: false });
+      motion.manualUntil = performance.now()+1000; motion.velocity=0; motion.smoothStep=0;
+    }, { passive: true });
 
     track.addEventListener("pointerover", (event) => {
       if (event.pointerType === "touch") return;
@@ -2145,6 +2218,7 @@ function setupLaneInteraction() {
 
     track.addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
+      if(event.pointerType!=="touch"&&event.clientX>=track.getBoundingClientRect().right-(track.offsetWidth-track.clientWidth))return;
       if (event.pointerType === "touch") {
         motion.touchPointers.add(event.pointerId);
         beginNativeTouch(motion, index);
@@ -2296,21 +2370,9 @@ function startEmojiGarden() {
   if (!emojiGarden) return;
   window.clearInterval(state.emojiTimer);
   emojiGarden.replaceChildren();
-
-  if (!state.imageAssist || state.visualQuality === "smooth") {
-    return;
-  }
-
-  if (reduceMotionQuery.matches) {
-    emojiGarden.textContent = generatePlantEmojis();
-    return;
-  }
-
-  for (let index = 0; index < 10; index++) {
-    window.setTimeout(growEmoji, index * 70);
-  }
-
-  state.emojiTimer = window.setInterval(growEmoji, 220);
+  if (!state.imageAssist || document.documentElement.dataset.easter!=="on") return;
+  // Easter is a short calendar event; static flourish, no indefinite animation.
+  emojiGarden.textContent="🌱 🥚 🌷";
 }
 
 function renderWorldClocks() {

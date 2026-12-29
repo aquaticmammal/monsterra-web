@@ -220,12 +220,12 @@ async function loadModuleDesk(id) {
 // Keep the collector's balanced order. Alternative sorting and the reader's
 // authored depth choices apply only to the existing public aggregate packet.
 function presentationLanes(d) {
-  if (!AGGREGATE_SCREEN_ORDER.includes(d.desk)) return d.lanes;
+  if (!AGGREGATE_SCREEN_ORDER.includes(d.desk)) return fieldReader.presentedLists(d,d.lanes);
   const base = ({all:540,"all-news-2":420,"all-all":900})[d.desk];
   const cap = Math.round(base * (state.aggregateDepth === "monster" ? 1.8 : state.aggregateDepth === "deep" ? 1.35 : 1));
   const count = d.lanes.length;
   if (state.aggregateMode === "balanced") {
-    return d.lanes.map((list,i) => list.slice(0,Math.ceil((cap-i)/count)));
+    return fieldReader.presentedLists(d,d.lanes.map((list,i) => list.slice(0,Math.ceil((cap-i)/count))));
   }
   const merged = [...new Set(d.lanes.flat())];
   merged.sort((left,right) => {
@@ -235,7 +235,7 @@ function presentationLanes(d) {
   });
   const stripes=Array.from({length:count},()=>[]);
   merged.slice(0,cap).forEach((key,i)=>stripes[i%count].push(key));
-  return stripes;
+  return fieldReader.presentedLists(d,stripes);
 }
 // A new collection timestamp does not necessarily mean changed headlines.
 // Compare this reader's actually displayed packet, not the collector's
@@ -296,11 +296,11 @@ function displayEdition(d, entry, { manual = false, offline = false, redraw = fa
     const savedFocus = manual && sameLayout ? captureStoryFocus() : null;
     // Catalog layout changes also wait for the reading guard above.
     if (old && !sameLayout) renderLanes(set);
-    const items = presentationLanes(d).map(list => list.map(key => {
+    const items = presentationLanes(d).map((list,laneIndex) => list.map((key,storyIndex) => {
       const [sid,title,url,published,photo] = d.stories[key];
       const src = PUBLISHERS[sid];
       return {
-        source:src.name, sourceName:src.name, sourceVisual:sourceVisualFor(src), originalUrl:url,
+        key, prism:(laneIndex*2+storyIndex)%6, sourceId:sid, source:src.name, sourceName:src.name, sourceVisual:sourceVisualFor(src), originalUrl:url,
         title,date:new Date(published * 1000), image:photo || "", hasRealImage:!!photo,imgSource:sid,
         imageStatus:photo ? "rss" : "placeholder",linkMode:"direct",language:src.language || "en"
       };
@@ -326,10 +326,10 @@ function displayEdition(d, entry, { manual = false, offline = false, redraw = fa
         renderVirtualLane(i,{force:true});
       }
     });
-    updateTicker();
     restoreStoryFocus(savedFocus);
   }
   currentEdition = d; currentEntry = entry; shownDesk = d.desk; lastGoodDesk = d.desk;
+  fieldReader.edition(d,entry);
   badgeBody("news");
   stampEdition(d,entry,offline);
 }
@@ -374,7 +374,7 @@ async function openHostedDesk(id,{refresh = false,manual = true,offline = false}
     try {
       if (!window.MonsterraModules?.mount(entry.moduleId || id,moduleBox(),{manifest:hostedManifest,loadDesk:loadModuleDesk,publishers:PUBLISHERS}))
         throw Error("Module not installed");
-      shownDesk = id; badge("Local screen","module",set.label); tickerText.textContent = set.label + " · Monsterra";
+      shownDesk = id; badge("Local screen","module",set.label);
     } catch {
       showIssue(set.label,"This local screen could not open. Choose another screen or try again.");
       badge("Module unavailable","unavailable",set.label);
@@ -383,14 +383,13 @@ async function openHostedDesk(id,{refresh = false,manual = true,offline = false}
   }
   if (!dataDesk(entry)) {
     if (retained) { stampEdition(currentEdition,entry,true); return; }
-    tickerText.textContent = set.label + " · no published edition";
     showIssue(set.label,entry.reason || "This desk does not have a published edition yet. Other screens are available in the selector.");
     badge("Unavailable","unavailable",set.label); return;
   }
   if (!retained) {
     badgeBody("news"); renderLanes(set);
     lanes.forEach((lane,i) => setLaneStatus(lane,set.feeds[i],"Loading","Opening the published edition."));
-    badge("Opening edition…","loading",set.label); tickerText.textContent = "Opening " + set.label + "…";
+    badge("Opening edition…","loading",set.label);
   }
   try {
     const d = await readSnapshot(entry,refresh && manual);
@@ -402,7 +401,6 @@ async function openHostedDesk(id,{refresh = false,manual = true,offline = false}
     const saved = [...snapshotCache.values()].reverse().find(doc => doc.desk === id);
     if (saved) { displayEdition(saved,entry,{manual:true,offline:true}); return; }
     showIssue(set.label,"This edition could not be loaded. Your other desks have not changed.");
-    tickerText.textContent = set.label + " · edition unavailable";
     badge("Unavailable","unavailable",set.label);
   }
 }
@@ -429,7 +427,6 @@ async function loadFeeds({force = false} = {}) {
     if (currentEdition) stampEdition(currentEdition,deskEntry(currentEdition.desk),true);
     else if (!hostedManifest) {
       badge("Directory unavailable","unavailable");
-      tickerText.textContent = "Desk directory unavailable";
       showIssue("The desk directory is unavailable","The latest directory could not be loaded. Try again without leaving Monsterra.",{back:false});
     }
   } finally { if (request === manifestRequest) refreshBusy = false; }

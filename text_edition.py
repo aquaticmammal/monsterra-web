@@ -91,7 +91,8 @@ def scope(manifest):
 
 def navigation(current, info=None, page=1, pages=1):
     links = [anchor(local_link(current, 'text/index.html'), 'All text desks'),
-             anchor(local_link(current, 'index.html'), 'Full visual reader')]
+             anchor(local_link(current, 'index.html'), 'Full visual reader'),
+             *[anchor(local_link(current, f'topics/{name.lower()}/index.html'), name) for name in ('Palestine','Sudan','Cuba')]]
     if info and page > 1:
         links.append(anchor(local_link(current, desk_file(info['id'], page-1)), 'Previous headlines'))
     if info and page < pages:
@@ -164,6 +165,7 @@ def text_pages(package):
         'also leave Monsterra. External sites have their own privacy practices.</p>',
         '<p>' + anchor(local_link(index, 'index.html'), 'Full visual reader') + ' | ' +
         anchor('latest.txt', 'Download all headlines as plain text') + '</p>',
+        '<p>Special coverage: ' + ' | '.join(anchor(local_link(index, f'topics/{name.lower()}/index.html'), name) for name in ('Palestine','Sudan','Cuba')) + '</p>',
     ]
     for group, label in [('news', 'News desks'), ('curiosity', 'Curiosity desks')]:
         body.extend([f'<h2>{label}</h2>', '<ul>'])

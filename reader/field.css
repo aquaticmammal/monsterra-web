@@ -1,0 +1,422 @@
+/* Field Index / 1.5 study. All colors below are UI tokens; thumbnails remain photographic. */
+:root{--f-bg:#eeeede;--f-surface:#faf9eb;--f-alt:#e4e7d3;--f-ink:#18382a;--f-muted:#506052;--f-line:#b7c1a9;--f-deep:#163c2b;--f-on:#f4f2d8;--f-accent:#b3462b;--f-tint:#d2ddb3;--f-hot:#a62e29;--f-shadow:rgba(25,49,32,.25)}
+:root[data-reader-skin=night]{--f-bg:#111c32;--f-surface:#18253f;--f-alt:#1e304b;--f-ink:#e7ebfc;--f-muted:#b9c9dc;--f-line:#3d5472;--f-deep:#16243a;--f-on:#e8f3f4;--f-accent:#88d9cf;--f-tint:#273c52;--f-hot:#ffb4a8;--f-shadow:#020914}
+:root[data-reader-skin=dark]{--f-bg:#090a0a;--f-surface:#101112;--f-alt:#1b1c1c;--f-ink:#f7f5e9;--f-muted:#cacbc3;--f-line:#4d514a;--f-deep:#080909;--f-on:#f4f3ed;--f-accent:#d7ed80;--f-tint:#292d23;--f-hot:#ffb1a2;--f-shadow:#000}
+:root[data-reader-skin=rainbow]{--f-bg:#211a2a;--f-surface:#292333;--f-alt:#342b40;--f-ink:#fff5df;--f-muted:#dbc9dc;--f-line:#68556d;--f-deep:#24192e;--f-on:#fff5e6;--f-accent:#f8c075;--f-tint:#423449;--f-hot:#ffaba7;--f-shadow:#140e19}
+:root[data-reader-skin=original]{--f-bg:#281c25;--f-surface:#253330;--f-alt:#34483e;--f-ink:#fff5d7;--f-muted:#d2dfcd;--f-line:#657966;--f-deep:#27382d;--f-on:#fff5db;--f-accent:#ffd181;--f-tint:#3d463a;--f-hot:#ffb2a2}
+#toolbarControls #fieldStrip{grid-column:1/-1;display:flex;align-items:center;gap:3px;min-height:34px;padding:2px 10px;border-block:1px solid var(--f-line);background:var(--f-alt);color:var(--f-ink);overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
+#fieldStrip .field-tag{font:800 10px/1.1 ui-monospace,monospace;letter-spacing:.13em;margin-right:5px;color:var(--f-muted)}
+#fieldStrip button,.field-choices button,#fieldBody>button,#fieldDialog header button{color:var(--f-ink);font:700 13px/1.1 system-ui;background:transparent;border:1px solid transparent;border-radius:3px;padding:7px 9px;cursor:pointer;min-height:30px}
+#fieldStrip button:hover,#fieldStrip button:focus-visible,.field-choices button:hover{border-color:var(--f-line);background:var(--f-surface)}
+#fieldStrip i{height:17px;margin-inline:6px;border-left:1px solid var(--f-line)}
+#fieldStrip #fieldStyle{font-weight:800}
+#fieldStrip #fieldSignal{margin-left:auto;color:var(--f-hot);border-color:currentColor;font-size:11px}
+#fieldStrip #fieldSignal::before{content:'● ';font-size:10px}#fieldStrip [hidden]{display:none!important}
+.field-pacing{display:flex;align-items:center;gap:3px;flex:none;line-height:1}
+.feed-lane header .field-pacing button,.feed-lane header .lane-source-peek{color:var(--f-ink);background:var(--f-surface);font:700 12px/1 system-ui;border:1px solid var(--f-line);border-radius:3px;min-width:29px;min-height:28px;padding:2px 6px;cursor:pointer;letter-spacing:0;text-transform:none}
+.field-pacing button[aria-pressed=true]{background:var(--f-deep)!important;color:var(--f-on)!important}
+.field-pacing input{width:58px;max-width:18vw;min-width:28px;min-height:27px;margin:0;accent-color:var(--f-accent);cursor:pointer}
+.field-speed-label,.field-pacing output{color:var(--f-muted);font:700 11px/1.2 ui-monospace,monospace}.field-speed-label{margin-left:3px}
+#feedGrid .lane-kicker{display:flex;align-items:center;justify-content:flex-start;gap:5px;flex-wrap:wrap}
+#feedGrid .lane-kicker>p{flex:1 1 55px;max-width:none;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#feedGrid .lane-source-peek{margin:0}
+#fieldDialog{position:fixed;inset:0;box-sizing:border-box;width:min(94vw,650px);max-width:94vw;height:min(80vh,720px);max-height:90dvh;margin:auto;padding:0;color:var(--f-ink);background:var(--f-surface);border:1px solid var(--f-line);border-top:4px solid var(--f-accent);border-radius:5px;box-shadow:0 16px 60px var(--f-shadow);font:15px/1.45 system-ui}
+#fieldDialog[open]{display:flex;flex-direction:column}#fieldDialog::backdrop{background:#07150de0}
+#fieldDialog>header{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--f-alt);border-bottom:1px solid var(--f-line);padding:17px 23px}
+#fieldDialog header small,#fieldBody .field-count,.field-meta,.field-filehead>small{font:750 11px/1.45 ui-monospace,monospace;letter-spacing:.05em;color:var(--f-muted)}
+#fieldDialog header small{text-transform:uppercase}#fieldDialog h2{font:700 clamp(25px,5vw,38px)/1.05 Georgia,serif;margin:3px 0 0;letter-spacing:-.035em}
+#fieldDialog header button,#fieldBody>button,.field-choices button{border:1px solid var(--f-line);background:var(--f-surface);min-height:38px}
+#fieldBody{min-height:0;overflow:auto;padding:18px 23px 28px;overscroll-behavior:contain}
+#fieldBody h3{font:700 23px/1.15 Georgia,serif;margin:20px 0 8px}
+#fieldBody p{margin:0 0 12px}#fieldBody .field-description{max-width:60ch;color:var(--f-muted);line-height:1.45}
+.field-palettes{display:grid;gap:6px;margin:12px 0 18px}
+.field-palettes button{display:grid;grid-template-columns:44px 1fr;column-gap:10px;text-align:left;align-items:center;padding:7px;cursor:pointer;border:1px solid var(--f-line);border-radius:4px;color:var(--f-ink);background:var(--f-surface);font:inherit;min-height:52px}
+.field-palettes button[aria-pressed=true],.field-choices button[aria-pressed=true]{border:2px solid var(--f-accent);background:var(--f-alt)}
+.field-palettes strong{font:750 16px/1.2 system-ui}.field-palettes small{font:13px/1.25 system-ui;color:var(--f-muted)}
+.field-code{align-self:stretch;grid-row:span 2;display:grid;place-items:center;border-radius:2px;color:#173827;background:#d3dfbb;font:700 17px Georgia,serif}
+[data-swatch=night] .field-code{background:#18243f;color:#acd8ee}[data-swatch=dark] .field-code{background:#111;color:#d4f27b}
+[data-swatch=rainbow] .field-code{background:linear-gradient(145deg,#e9949d 25%,#e5cd79 25% 50%,#75bea6 50% 75%,#a99ad8 75%);color:#211729}
+[data-swatch=original] .field-code{background:linear-gradient(120deg,#6d2846,#175655);color:#fff5cf}
+.field-choices{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#fieldBody input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--f-line);background:var(--f-bg);color:var(--f-ink);font:16px system-ui;margin-bottom:9px}
+.field-publishers article{padding:8px 0;border-bottom:1px solid var(--f-line)}
+.field-publishers small,.field-list small,.field-filehead small{display:block;color:var(--f-muted)}
+#fieldBody a{color:var(--f-ink);text-underline-offset:3px}
+.field-publishers a,.field-list a{font-weight:650}
+.field-list{list-style:none;padding:0;margin:10px 0}
+.field-list li{padding:10px 0;border-top:1px solid var(--f-line)}
+.field-meta{display:flex;justify-content:space-between;gap:6px}
+.field-meta time{white-space:nowrap}
+#fieldBody .field-filehead{padding:12px 15px;border-inline-start:3px solid var(--f-accent);background:var(--f-alt)}
+#fieldBody .field-filehead h3{margin:6px 0 8px}.field-filehead blockquote{margin:6px 0;font:17px/1.35 Georgia,serif}
+.field-filehead a{display:inline-block;margin-top:8px}#fieldBody .field-empty{padding:14px;background:var(--f-alt);border-inline-start:2px solid var(--f-line)}
+html:not([data-reader-skin=original]) body,html:not([data-reader-skin=original]) body::before,html:not([data-reader-skin=original]) body::after{background:var(--f-bg)!important;color:var(--f-ink)}html:not([data-reader-skin=original]) body::after{display:none}
+html:not([data-reader-skin=original]) .app-shell,html:not([data-reader-skin=original]) #feedGrid{background:var(--f-bg)!important;box-shadow:none!important}
+html:not([data-reader-skin=original]) #toolbarControls{background:var(--f-deep)!important;color:var(--f-on);border-color:var(--f-line);border-radius:4px;box-shadow:none}
+html:not([data-reader-skin=original]) #toolbarControls .toolbar-main{background:var(--f-deep) url("assets/backdrops/botanical-fern-08.svg") no-repeat 70% 20%/auto 155%;background-blend-mode:soft-light}
+html:not([data-reader-skin=original]) #toolbarControls .title-outline path{fill:#040805;stroke:#fff9e8;stroke-width:40;paint-order:stroke fill}
+html:not([data-reader-skin=original]) #toolbarControls .ticker{background:var(--f-deep);color:var(--f-on)}
+html:not([data-reader-skin=original]) #toolbarControls .edition-cadence{background:none;color:var(--f-on)}
+html:not([data-reader-skin=original]) #feedGrid .feed-lane:not(.is-module-lane){border:1px solid var(--f-line);border-radius:3px;background:var(--f-surface);box-shadow:none}
+html:not([data-reader-skin=original]) #feedGrid .feed-lane:not(.is-module-lane)>header{border:0;border-bottom:2px solid var(--f-line);border-top:3px solid var(--f-accent);background:var(--f-alt);color:var(--f-ink);box-shadow:none;text-shadow:none;padding:8px 11px}
+html:not([data-reader-skin=original]) #feedGrid .feed-lane>header h2{color:var(--f-ink);font:750 clamp(19px,2vw,26px)/1.1 Georgia,serif;letter-spacing:-.035em;text-align:left;text-shadow:none;margin:3px 0 0}
+html:not([data-reader-skin=original]) #feedGrid .lane-kicker p{font:700 10px/1.3 ui-monospace,monospace;color:var(--f-muted);text-shadow:none;text-transform:uppercase;letter-spacing:.06em}
+html:not([data-reader-skin=original]) #feedGrid .feed-track{background:var(--f-surface);scrollbar-color:var(--f-line) var(--f-surface)}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story-card{display:flex;flex-direction:column;height:100%;min-height:0;padding:7px 11px 4px;background:var(--f-surface);color:var(--f-ink);border:0;border-bottom:1px solid var(--f-line);border-radius:0;box-shadow:none;contain:layout paint style}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story{min-height:0;height:auto;flex:1;display:block;position:relative;margin:0;overflow:hidden;border:0;border-radius:0;padding:0;background:none!important;box-shadow:none!important;color:var(--f-ink);text-shadow:none}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story::before,html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story::after,html:not([data-reader-skin=original]) #feedGrid .story-card::before{display:none}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story img{display:block;float:right;position:static;width:clamp(52px,14%,75px);height:57px;margin:3px 0 3px 8px;opacity:1!important;filter:none;object-fit:cover;transform:none!important;border-radius:2px;mix-blend-mode:normal}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .has-placeholder-image .story img{display:none!important}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story-copy{display:block;position:static;min-width:0;margin:0;padding:0;text-shadow:none!important;transform:none!important;background:none!important;border:0;box-shadow:none;overflow:visible;color:var(--f-ink)}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story h3{font:700 clamp(17px,1.48vw,22px)/1.13 Georgia,serif;color:var(--f-ink)!important;letter-spacing:-.023em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;max-width:none;margin:2px 0;text-shadow:none}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story .summary{font:14px/1.3 system-ui;margin:4px 0 0;color:var(--f-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#feedGrid .field-credit{font:700 11px/1.35 system-ui;margin:0;color:var(--f-accent);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+body[data-stealth=on] #feedGrid .field-credit{display:none}html[data-reader-skin=original] #feedGrid .field-credit{color:#ffdfab}
+html[data-reader-density=brief] body:not([data-stealth=on]) #feedGrid .story .summary{display:none}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story-footer{min-height:28px;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:nowrap;flex:none;padding:0;margin:0;background:none;border:0;box-shadow:none}
+html[data-reader-skin] #feedGrid .plant-divider{display:none}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story-actions{display:flex;align-items:center;gap:6px;flex:none;width:auto;order:2}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story-actions a,html:not([data-reader-skin=original]) #feedGrid .field-inspect{background:transparent;color:var(--f-muted);font:650 12px/1 system-ui;min-height:26px;padding:3px 0;border:0;box-shadow:none;text-shadow:none;text-decoration:underline;text-underline-offset:3px;border-radius:0}
+#feedGrid .field-inspect{cursor:pointer}html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .copy-original{display:none}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story-meta{order:1;min-width:0;flex:1;justify-content:flex-start;text-align:left;gap:4px}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story-meta .source,html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story-meta time{font:650 11px/1.3 system-ui;color:var(--f-muted);text-shadow:none}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story-meta time::before{content:'·';margin-inline:2px 4px}
+html[data-reader-skin] #feedGrid .source-divider{background:var(--f-alt);color:var(--f-ink);box-shadow:none;border:0;border-bottom:1px solid var(--f-line);border-radius:0}
+html[data-reader-skin] #feedGrid .source-divider *{text-shadow:none;color:var(--f-muted)}html[data-reader-skin] #feedGrid .source-divider-flowers{opacity:.65}
+html[data-reader-skin=rainbow] #feedGrid .feed-lane:nth-child(3n+1)>header{border-image:none!important;border-top-color:#f0889b!important}
+html[data-reader-skin=rainbow] #feedGrid .feed-lane:nth-child(3n+2)>header{border-top-color:#85dac0!important}
+html[data-reader-skin=rainbow] #feedGrid .feed-lane:nth-child(3n)>header{border-top-color:#c2a3f2!important}
+html[data-reader-skin=rainbow] #fieldStrip{border-top:3px solid transparent;border-image:linear-gradient(to right,#ec7c98,#f9ae79,#e7dc8c,#78d7b2,#80c4eb,#ab9eed,#e2a2e3) 1}
+@media(max-width:720px){#fieldStrip .field-tag{display:none}#toolbarControls #fieldStrip{gap:0;padding:0 4px;min-height:33px}#fieldStrip button{padding:7px 6px;min-height:33px;font-size:12px}#fieldStrip i{margin-inline:3px}#fieldStrip #fieldSignal{font-size:10px}
+#fieldDialog>header,#fieldBody{padding:13px 15px}#feedGrid .field-pacing input{width:67px}.field-pacing button,.lane-source-peek{min-height:31px!important}#tucked select{width:auto;max-width:min(48vw,230px);flex:1}
+html:not([data-reader-skin=original]) #feedGrid .feed-lane:not(.is-module-lane)>header{padding:4px 8px}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story h3{font-size:19px}
+}
+@media(max-width:350px){.field-speed-label{display:none}#fieldStrip #fieldSignal{font-size:0}#fieldStrip #fieldSignal::after{content:'Wire';font-size:11px}}
+@media(prefers-reduced-motion:reduce){#fieldStrip *,#fieldDialog *,#feedGrid .field-pacing *{animation:none!important;transition:none!important}}
+/* Proof pass: let text set each virtual row's height, not the photograph. */
+html:not([data-reader-skin=original]) #feedGrid .feed-lane:not(.is-module-lane)>header{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;justify-items:stretch;align-items:center;gap:4px;max-height:none;min-height:0}
+html:not([data-reader-skin=original]) #feedGrid .feed-lane:not(.is-module-lane)>header h2{grid-row:1;grid-column:1;width:100%;display:flex;align-items:baseline;gap:8px;margin:0}
+html:not([data-reader-skin=original]) #feedGrid .feed-lane:not(.is-module-lane)>header h2::before{content:"01";font:750 11px ui-monospace,monospace;color:var(--f-accent);letter-spacing:.03em}
+html:not([data-reader-skin=original]) #feedGrid .feed-lane:nth-child(2)>header h2::before{content:"02"}
+html:not([data-reader-skin=original]) #feedGrid .feed-lane:nth-child(3)>header h2::before{content:"03"}
+html:not([data-reader-skin=original]) #feedGrid .lane-kicker{grid-row:2;grid-column:1;flex-wrap:nowrap}
+html:not([data-reader-skin=original]) #feedGrid .lane-kicker>p{font-size:9px;flex:auto;order:4;text-align:right}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .field-credit[hidden]{display:none}
+html[data-reader-skin] #feedGrid .source-divider{height:100%;min-height:0;position:relative;padding-inline:11px;background:var(--f-alt);border:0;border-radius:0;color:var(--f-ink)}
+html[data-reader-skin] #feedGrid .source-divider::before,html[data-reader-skin] #feedGrid .source-divider::after{display:none}
+html[data-reader-skin] #feedGrid .source-divider-mark{background:var(--f-tint);border:1px solid var(--f-line);box-shadow:none;color:var(--f-ink);border-radius:2px;min-width:26px;text-shadow:none;line-height:1}
+html[data-reader-skin] #feedGrid .source-divider-flowers{display:none}
+html[data-reader-skin] #feedGrid .source-divider-copy{flex:1;gap:9px;flex-direction:row;align-items:baseline;line-height:1}
+html[data-reader-skin] #feedGrid .source-divider-copy strong{color:var(--f-ink);letter-spacing:.065em;font-size:11px}
+html[data-reader-skin] #feedGrid .source-divider-copy small{font-size:9px}
+html:not([data-reader-skin=original]) #feedGrid .story-actions button:focus-visible,html:not([data-reader-skin=original]) #feedGrid a:focus-visible,#fieldStrip button:focus-visible,#fieldDialog :focus-visible,.field-pacing :focus-visible{outline:2px solid var(--f-accent);outline-offset:1px}
+html:not([data-reader-skin=original]) #toolbarControls .title-outline{width:clamp(158px,14vw,203px)}
+html:not([data-reader-skin=original]) #toolbarControls .title-outline path{stroke-width:65}
+html:not([data-reader-skin=original]) #toolbarControls .toolbar-main{background-size:auto 230%;background-position:68% 28%}
+#tucked .field-tucked-regions{display:inline-flex;align-items:center;gap:1px}
+#tucked .field-tucked-regions button{border:0;background:transparent;color:#fff1c8;font:700 12px system-ui;min-height:34px;padding:3px 5px}
+@media(max-width:720px){#feedGrid .lane-kicker>p{display:none}
+#tucked .field-tucked-regions button{font-size:11px;padding:2px 3px}
+#tucked select{max-width:clamp(70px,25vw,164px)}
+#fieldStrip #fieldSignal{min-width:0;padding:5px 6px;font-size:11px}
+#fieldStrip .field-tag{display:none}
+}
+
+/* Full Rainbow: six inked printing plates, not an accent strip. No motion or flashing. */
+html[data-reader-skin=rainbow]{--f-bg:#24102d;--f-surface:#27192d;--f-alt:#3c2346;--f-ink:#fff8ed;--f-muted:#f1d9e7;--f-line:#896687;--f-deep:#301733;--f-accent:#fed578;--f-on:#fff8e8;--f-tint:#482b51;--f-hot:#ffe8b4}
+html[data-reader-skin=rainbow] #toolbarControls .toolbar-main{background-color:#34152f;background-image:linear-gradient(104deg,#721c42 0%,#8b3f1d 18%,#68541d 34%,#075e4a 53%,#194b83 75%,#54236d 100%)!important;background-size:100% 100%!important;background-blend-mode:normal}
+html[data-reader-skin=rainbow] #toolbarControls .toolbar-main .controls{background:#1c152ce8;border-radius:3px;padding:2px 4px}
+html[data-reader-skin=rainbow] #toolbarControls .title-outline path{fill:#191323;stroke:#fffbe7}
+html[data-reader-skin=rainbow] #toolbarControls .ticker{background:#39133a;color:#fff2dc}
+html[data-reader-skin=rainbow] #fieldStrip{border:0;border-top:3px solid #f5d66f;background:#271a33;color:#fff8e7;gap:4px}
+html[data-reader-skin=rainbow] #fieldStrip>button{border:1px solid #f4dfcc63;color:#fff;background:#773347}
+html[data-reader-skin=rainbow] #fieldStrip [data-field-topic=Cuba]{background:#9b3050;color:#fff}
+html[data-reader-skin=rainbow] #fieldStrip [data-field-topic=Palestine]{background:#ffbc74;color:#382005}
+html[data-reader-skin=rainbow] #fieldStrip [data-field-topic=Sudan]{background:#f6d75c;color:#322705}
+html[data-reader-skin=rainbow] #fieldStrip #fieldCatalog{background:#127464;color:#fff}
+html[data-reader-skin=rainbow] #fieldStrip #fieldStyle{background:#255fa0;color:#fff}
+html[data-reader-skin=rainbow] #fieldStrip #fieldSignal{background:#813b82;color:#fff4ed}
+html[data-reader-skin=rainbow] #feedGrid .feed-lane:nth-child(3n+1)>header{background:#922c49;color:#fff5ec;border-top:4px solid #ffac78!important}
+html[data-reader-skin=rainbow] #feedGrid .feed-lane:nth-child(3n+2)>header{background:#096456;color:#f7fff2;border-top:4px solid #f1d85e!important}
+html[data-reader-skin=rainbow] #feedGrid .feed-lane:nth-child(3n)>header{background:#473476;color:#fff4ff;border-top:4px solid #70c2ff!important}
+html[data-reader-skin=rainbow] #feedGrid .feed-lane>header h2,html[data-reader-skin=rainbow] #feedGrid .lane-kicker>p,html[data-reader-skin=rainbow] #feedGrid .field-speed-label,html[data-reader-skin=rainbow] #feedGrid .field-pacing output{color:#fff7ed}
+html[data-reader-skin=rainbow] #feedGrid .feed-lane>header h2::before{color:#ffdf88}
+html[data-reader-skin=rainbow] #feedGrid .lane-source-peek,html[data-reader-skin=rainbow] #feedGrid .field-pacing button{color:#25152b;background:#fff0d3;border-color:#fff0d3}
+html[data-reader-skin=rainbow] #feedGrid .feed-track{scrollbar-color:#ddaccf #35203a;background:#28182d}
+html[data-reader-skin=rainbow] #feedGrid .source-divider{background:#31213b;border-bottom:1px solid #806185}
+html[data-reader-skin=rainbow] #feedGrid .source-divider *{color:#eadce4}
+html[data-reader-skin=rainbow] #feedGrid .source-divider-mark{background:#4e3057;border-color:#9b75a5}
+html[data-reader-skin=rainbow] #feedGrid .story-card[data-prism="0"]{--pr-bg:#731b3c;--pr-ink:#fff6ed;--pr-second:#ffe1dc;--pr-line:#ff8790}
+html[data-reader-skin=rainbow] #feedGrid .story-card[data-prism="1"]{--pr-bg:#8a3518;--pr-ink:#fff8e9;--pr-second:#ffe3bd;--pr-line:#ffac66}
+html[data-reader-skin=rainbow] #feedGrid .story-card[data-prism="2"]{--pr-bg:#f0cf66;--pr-ink:#302308;--pr-second:#4e3b10;--pr-line:#8c6320}
+html[data-reader-skin=rainbow] #feedGrid .story-card[data-prism="3"]{--pr-bg:#075846;--pr-ink:#f7fff1;--pr-second:#c9f0d7;--pr-line:#7ee3b7}
+html[data-reader-skin=rainbow] #feedGrid .story-card[data-prism="4"]{--pr-bg:#183e78;--pr-ink:#f4f7ff;--pr-second:#d3e6ff;--pr-line:#83bcf6}
+html[data-reader-skin=rainbow] #feedGrid .story-card[data-prism="5"]{--pr-bg:#552775;--pr-ink:#fff6ff;--pr-second:#f2dcff;--pr-line:#d5a0fd}
+html[data-reader-skin=rainbow] body:not([data-stealth=on]) #feedGrid .story-card[data-prism]{background:var(--pr-bg);color:var(--pr-ink);border-bottom:2px solid var(--pr-line);border-left:4px solid var(--pr-line)}
+html[data-reader-skin=rainbow] body:not([data-stealth=on]) #feedGrid .story-card[data-prism] .story h3{color:var(--pr-ink)!important}
+html[data-reader-skin=rainbow] body:not([data-stealth=on]) #feedGrid .story-card[data-prism] :is(.summary,.field-credit,.source,time,.field-inspect,.story-actions a){color:var(--pr-second)!important}
+html[data-reader-skin=rainbow] #feedGrid .story-card[data-prism] a:focus-visible,html[data-reader-skin=rainbow] #feedGrid .story-card[data-prism] button:focus-visible{outline-color:var(--pr-ink)}
+#fieldSeason{margin:0 0 14px;display:block}#fieldSeason strong{display:block}
+#fieldSeason[aria-pressed=true]{border-color:var(--f-accent)}
+@media(max-width:720px){html[data-reader-skin=rainbow] #toolbarControls #fieldStrip{gap:2px}}
+
+/* Owner correction: no extra masthead row. Compact optional field drawer. */
+#toolbarControls{grid-template-rows:auto auto}
+#toolbarControls .field-entry{position:relative;flex:none;align-self:center;color:#fff7de;z-index:28}
+#toolbarControls .field-entry>summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:4px;min-height:35px;padding:4px 8px;border:1px solid #d4e7b15e;border-radius:7px;background:#172c25f5;font:700 13px/1 system-ui;cursor:pointer;white-space:nowrap}
+#toolbarControls .field-entry>summary::-webkit-details-marker{display:none}
+#toolbarControls .field-entry>summary::after{content:'▾';font-size:10px}
+#toolbarControls .field-entry.has-wire>summary::before{content:'●';color:#ff9993;font-size:11px}
+#toolbarControls .field-entry[open]>summary{background:#365142}
+#toolbarControls .field-entry #fieldStrip{position:absolute;top:calc(100% + 5px);right:0;min-width:215px;width:max-content;max-width:min(330px,84vw);box-shadow:0 10px 25px #0006;padding:8px;flex-wrap:wrap;overflow:visible;gap:4px;z-index:30;border:1px solid var(--f-line);border-radius:4px}
+#toolbarControls .field-entry #fieldStrip .field-tag{display:block;flex-basis:100%;padding:3px 4px;font-size:10px}
+#toolbarControls .field-entry #fieldStrip>button{background:var(--f-surface);color:var(--f-ink);border:1px solid var(--f-line);padding:7px 9px;min-height:38px}
+#toolbarControls .field-entry #fieldStrip>i{display:none}
+#toolbarControls .field-entry #fieldStrip #fieldSignal{margin-left:0;color:var(--f-hot)}
+#toolbarControls .field-entry:not([open]) #fieldStrip{display:none!important}
+@media(max-width:980px),(max-height:510px){
+ #toolbarControls .field-entry>summary{min-height:40px}
+ #toolbarControls .field-entry #fieldStrip{position:fixed;right:8px;top:50px}
+ #toolbarControls .field-entry #fieldStrip .field-tag{display:block}
+}
+
+/* One lane heading row. Its whole width is readable, no duplicate desk title. */
+html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane)>header{display:flex!important;flex-direction:row!important;justify-content:space-between;align-items:center;min-height:34px;max-height:none;gap:5px;padding:2px 7px!important;border-top-width:2px!important;border-bottom-width:1px!important}
+html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane)>header h2{order:-1;display:block!important;flex:1 1 auto;min-width:0;max-width:none;width:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important;font:750 clamp(15px,1.1vw,18px)/1.15 Georgia,serif;text-align:left;letter-spacing:-.025em}
+html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane)>header h2::before{content:none!important;display:none!important}
+html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane) .lane-kicker{display:flex;flex-wrap:nowrap;flex:0 0 auto;gap:4px;order:1;min-width:0}
+html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane) .lane-kicker>p{display:none}
+html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane) .lane-pacing{order:2}
+html #feedGrid .field-speed-label{display:none}
+html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane) .field-pacing{gap:3px}
+html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane) .lane-source-peek{min-height:26px!important;min-width:48px;padding:2px 5px;font-size:11px}
+html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane) .field-pacing button{min-height:26px!important;min-width:26px;padding:1px 4px;font-size:13px}
+html #feedGrid .field-pacing input{width:clamp(31px,3.8vw,55px);height:24px;min-height:24px;padding:0}
+html #feedGrid .field-pacing output{display:block;min-width:25px;font-size:10px}
+html #feedGrid .has-custom-pace:not(.is-module-lane)>header::after{display:none}
+html #feedGrid .has-source-warning:not(.is-module-lane)>header{padding-right:24px!important}
+html #feedGrid .has-source-warning:not(.is-module-lane) .lane-warning{right:4px;top:50%;transform:translateY(-50%);flex:none}
+@media(pointer:coarse),(max-width:720px){
+ html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane)>header{min-height:38px;gap:3px;padding-inline:5px!important}
+ html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane) .field-pacing button,html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane) .lane-source-peek{min-height:32px!important;min-width:32px}
+ html[data-reader-skin] #feedGrid .feed-lane:not(.is-module-lane) .lane-source-peek{min-width:45px}
+ html #feedGrid .field-pacing input{width:38px;height:32px}
+}
+
+/* Slight breathing room and a genuinely grabbable native rail. No overlay fake scrollbar. */
+html #feedGrid{gap:3px;padding-inline:2px}
+html #feedGrid .feed-track{scrollbar-width:auto;scrollbar-gutter:stable;scrollbar-color:var(--f-muted) var(--f-alt)}
+html #feedGrid .feed-track::-webkit-scrollbar{width:12px}
+html #feedGrid .feed-track::-webkit-scrollbar-track{background:var(--f-alt)}
+html #feedGrid .feed-track::-webkit-scrollbar-thumb{background:var(--f-muted);border:2px solid var(--f-alt);border-radius:6px;min-height:32px}
+html #feedGrid .feed-track:focus-visible{outline:2px solid var(--f-accent);outline-offset:-2px}
+@media(max-width:720px){html #feedGrid{gap:0;padding-inline:0}}
+
+/* A botanical beat is intentional. Keep it, but use a single thin source strip. */
+html[data-reader-skin] #feedGrid .source-divider{height:100%;padding:3px 9px;gap:5px;overflow:hidden}
+html[data-reader-skin] #feedGrid .source-divider-mark{min-width:25px;min-height:21px;font-size:10px}
+html[data-reader-skin] #feedGrid .source-divider-copy{display:flex;align-items:center;flex-direction:row;white-space:nowrap;overflow:hidden;min-width:0}
+html[data-reader-skin] #feedGrid .source-divider-name{font:800 11px/1.1 system-ui;overflow:hidden;text-overflow:ellipsis}
+html[data-reader-skin] #feedGrid .source-divider-family{font-size:9px;opacity:.8;overflow:hidden;text-overflow:ellipsis}
+html[data-reader-skin] #feedGrid .source-divider-flowers{display:block;font-size:11px;line-height:1.2;white-space:nowrap;max-width:46px;overflow:hidden;text-overflow:clip;opacity:.85}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story img{width:clamp(86px,24%,108px);height:76px;max-height:76px;margin:3px 0 3px 9px;border-radius:2px}
+html[data-reader-skin] body:not([data-stealth=on]) #feedGrid .story-card{padding-top:5px;padding-bottom:2px}
+#feedGrid .story img[data-photo-waiting]{opacity:0!important}
+/* Easter only: leave functional icons intact, retire repeated everyday decoration. */
+html #feedGrid .plant-divider,html #feedGrid .status-flowers{display:none!important}
+html:not([data-easter=on]) #feedGrid .source-divider-flowers,html:not([data-easter=on]) .toolbar-garden{display:none!important}
+html[data-easter=on] #feedGrid .source-divider-flowers{display:block;flex:0 0 auto;width:18px;max-width:18px;text-align:center;filter:none}
+html[data-easter=on] #toolbarControls .toolbar-garden{position:absolute;right:16px;left:auto;top:4px;bottom:auto;width:auto;height:auto;font-size:14px;opacity:.45;z-index:0;animation:none;pointer-events:none}
+html[data-easter=on] body[data-stealth=on] #feedGrid .source-divider-flowers,html[data-easter=on] body[data-stealth=on] #toolbarControls .toolbar-garden{display:none!important}
+#feedGrid .field-stop::before{content:"";display:block;width:8px;height:11px;border-right:3px solid currentColor;border-left:3px solid currentColor;box-sizing:border-box}
+#feedGrid .field-stop[aria-pressed=true]::before{width:0;height:0;border:0;border-left:9px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+
+/* Presentation and palette are independent. Watch is not an enlarged header. */
+#toolbarControls .controls #readerLayout{flex:0 0 auto;width:auto;min-width:60px;max-width:94px;height:35px;background:#172c25;color:#fff4d6;border:1px solid #d4e7b15e;border-radius:6px;font:700 13px system-ui;padding:3px 5px}
+@media(max-width:980px),(max-height:510px){#toolbarControls .controls #readerLayout{min-height:40px;width:66px;max-width:68px;padding:3px 2px}#toolbarControls .field-entry>summary{padding:4px 5px}#toolbarControls .controls #pauseToggle{width:57px;padding-inline:4px!important}}
+@media(min-width:1600px){html[data-reader-view=wide] #feedGrid[data-visible-columns="4"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;overflow-x:hidden}}
+html[data-reader-view=watch] body:not([data-stealth=on]) #feedGrid .story-card .story{display:flex;flex-direction:column;gap:5px}
+html[data-reader-view=watch] body:not([data-stealth=on]) #feedGrid .story-card .story img{float:none;display:block;width:100%;height:clamp(145px,17.6vw,300px);max-height:none;min-height:0;flex:none;margin:0;object-fit:cover;object-position:50% 44%!important;border-radius:2px}
+html[data-reader-view=watch] body:not([data-stealth=on]) #feedGrid .story-card.has-placeholder-image .story img{display:none!important}
+html[data-reader-view=watch] body:not([data-stealth=on]) #feedGrid .story-card.has-placeholder-image[data-photo-expected=true] .story::before{display:none}
+html[data-reader-view=watch] body:not([data-stealth=on]) #feedGrid .story-card.has-real-image .story img[data-photo-waiting]{opacity:.7!important;background:var(--f-alt)}
+@media(max-width:720px){
+ html[data-reader-view=watch] body:not([data-stealth=on]) #feedGrid .story-card .story img,html[data-reader-view=watch] body:not([data-stealth=on]) #feedGrid .story-card.has-placeholder-image[data-photo-expected=true] .story::before{height:clamp(145px,51vw,215px)}
+}
+
+html[data-reader-view=watch] body:not([data-stealth=on]) #feedGrid .story-card .story img[data-tall=yes]{object-fit:contain;background:var(--f-alt)}
+
+/* Owner-placed red regional links in the empty masthead space, never a new row. */
+#toolbarControls .masthead-strip .masthead-regions{display:flex;align-items:center;justify-content:center;flex:0 0 auto;gap:5px;margin-inline:auto;white-space:nowrap;min-width:0;max-width:100%}
+#toolbarControls .masthead-regions a,#toolbarControls .field-entry #fieldStrip a[data-field-topic],#tucked .field-tucked-regions a{display:inline-flex;align-items:center;justify-content:center;min-height:27px;padding:3px 9px;color:#fff8ef!important;background:#9e2634!important;border:1px solid #f5a29d!important;border-radius:4px;text-decoration:none;font:800 13px/1.15 system-ui,sans-serif;text-shadow:none;white-space:nowrap}
+#toolbarControls .masthead-regions a:hover,#toolbarControls .field-entry #fieldStrip a[data-field-topic]:hover,#tucked .field-tucked-regions a:hover{background:#d44348!important;color:#fff!important}
+#toolbarControls .masthead-regions a:focus-visible,#toolbarControls .field-entry #fieldStrip a[data-field-topic]:focus-visible,#tucked .field-tucked-regions a:focus-visible{outline:2px solid #fff6da;outline-offset:2px}
+#toolbarControls .field-entry #fieldStrip a[data-field-topic]{min-height:38px}
+#tucked .field-tucked-regions a{font-size:11px;min-height:30px;padding:3px 4px;border-color:#edb1a5!important}
+@media(min-width:1251px) and (max-width:1560px){
+ #toolbarControls .masthead-strip{gap:6px}
+ #toolbarControls .masthead-strip .brand .title-outline{width:clamp(140px,11vw,180px)}
+ #toolbarControls .edition-cadence{font-size:10px;padding:4px 4px;white-space:nowrap;max-width:none}
+ #toolbarControls .masthead-regions a{font-size:12px;padding-inline:5px}
+}
+@media(min-width:1200px) and (max-width:1250px){
+ #toolbarControls .toolbar-main{grid-template-columns:minmax(320px,1fr) auto auto;gap:4px 8px}
+ #toolbarControls .masthead-strip{gap:4px}
+ #toolbarControls .masthead-strip .brand .title-outline{width:122px}
+ #toolbarControls .masthead-regions{gap:3px;margin:0}
+ #toolbarControls .masthead-regions a{font-size:11px;padding-inline:4px}
+ #toolbarControls .world-clocks{font-size:12px;gap:4px 7px}
+}
+
+/* Owner's illustrated Read cards: photo spans right-hand story body, with its
+   true aspect-derived width (at most 43% desktop/39% phone to protect text). */
+html[data-reader-view]:not([data-reader-view=watch]) body:not([data-stealth=on]) #feedGrid .story-card.has-real-image .story{display:flex;flex-direction:row-reverse;align-items:stretch;gap:9px;min-height:0}
+html[data-reader-view]:not([data-reader-view=watch]) body:not([data-stealth=on]) #feedGrid .story-card.has-real-image .story img{width:var(--field-photo-w,35%);height:100%;max-height:none;max-width:43%;margin:0;float:none;position:static;align-self:stretch;flex:0 0 auto;object-fit:cover;object-position:50% 40%!important;border-radius:2px}
+html[data-reader-view]:not([data-reader-view=watch]) body:not([data-stealth=on]) #feedGrid .story-card.has-real-image .story-copy{flex:1 1 auto;min-width:0;max-width:none;height:auto!important;overflow:hidden}
+@media(max-width:720px){html[data-reader-view]:not([data-reader-view=watch]) body:not([data-stealth=on]) #feedGrid .story-card.has-real-image .story img{max-width:39%}}
+
+/* Botanical image is a continuous panoramic field: cover the masthead edge
+   to edge, with the original landscape un-tiled or stretched into a square. */
+html[data-reader-skin]:not([data-reader-skin=rainbow]):not([data-reader-skin=original]) #toolbarControls .toolbar-main{background-color:var(--f-deep);background-image:url("assets/backdrops/botanical-fern-08.svg");background-size:cover;background-position:50% 76%;background-repeat:no-repeat;background-blend-mode:soft-light}
+
+@media(max-width:1199px){#toolbarControls .masthead-regions{display:none}}
+
+html[data-reader-view]:not([data-reader-view=watch]) body:not([data-stealth=on]) #feedGrid .story-card.has-real-image .story-copy{align-self:flex-start;justify-content:flex-start;margin:0!important;padding:0!important;align-content:start}
+html[data-reader-view] body:not([data-stealth=on]) #feedGrid .story img[data-photo-waiting]{opacity:0!important}
+
+@media(max-width:1199px){#toolbarControls .masthead-strip .masthead-regions{display:none!important}}
+/* The larger photo mustn't turn a headline into a fragment. */
+html[data-reader-view]:not([data-reader-view=watch]) body:not([data-stealth=on]) #feedGrid .story h3{-webkit-line-clamp:4}
+@media(max-width:720px){html[data-reader-view]:not([data-reader-view=watch]) body:not([data-stealth=on]) #feedGrid .story h3{-webkit-line-clamp:5}}
+
+/* Final owner review: a readable, botanical masthead without a chyron. */
+@font-face{font-family:"Chamber Mark";src:url("assets/chamber-light.otf") format("opentype");font-style:normal;font-weight:400;font-display:swap}
+#toolbarControls{grid-template-rows:auto!important}
+#toolbarControls .readership-slot{display:flex;gap:5px;align-items:center;justify-content:flex-end}
+#toolbarControls .readership-slot #share,#settings .readership-slot #share{display:inline-flex;align-items:center;justify-content:center;width:30px;min-height:28px;padding:3px;border:1px solid #d4e7b175;background:#203e31;color:#fff1d8;border-radius:4px;cursor:pointer}
+#toolbarControls .readership-slot #share svg,#settings .readership-slot #share svg{width:19px;height:19px}
+#toolbarControls .controls #options .room-short{display:none}
+#toolbarControls .controls #options{letter-spacing:0;font-weight:760}
+#toolbarControls .controls #gamesOpen{color:#ffe9cd;background:#58354d;border-color:#c391a4}
+#toolbarControls .controls #skinsOpen{background:#2e4c42;color:#f8e8b6}
+#toolbarControls .controls #statsToggle{min-width:96px;max-width:190px}
+#toolbarControls .controls .screen-control{min-width:110px;max-width:24rem}
+#toolbarControls .controls .access-switch{flex:none;display:flex;align-items:stretch;gap:0;position:relative;min-width:0}
+#toolbarControls .controls #lightLink{font-family:"Chamber Mark",Georgia,serif;font-weight:400;font-size:20px;line-height:.9;padding:4px 9px;justify-content:center;color:#183126;background:linear-gradient(145deg,#faf6db,#d3e9ad);border:1px solid #eff6d1;border-radius:7px 0 0 7px;gap:4px;white-space:nowrap;text-shadow:none}
+#toolbarControls .controls #lightLink:hover{color:#102416;background:#effad1;filter:none}
+#toolbarControls .controls #lightLink .light-full{font:inherit}
+#accessMenu{position:relative;align-self:stretch;min-width:0}
+#accessMenu summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:35px;min-width:28px;gap:3px;padding:4px 6px;color:#fff3d9;background:#2e4c3e;border:1px solid #a8bf90;border-radius:0 7px 7px 0;font:700 14px/1 system-ui;cursor:pointer}
+#accessMenu summary::-webkit-details-marker{display:none}
+#accessMenu summary::before{content:"Access";font-size:11px}
+#accessMenu[open] nav{position:absolute;top:calc(100% + 5px);right:0;min-width:205px;max-width:85vw;z-index:40;padding:7px;border:1px solid var(--f-line);background:var(--f-surface);color:var(--f-ink);box-shadow:0 10px 28px var(--f-shadow);border-radius:5px}
+#accessMenu nav a{display:block;border:0;border-bottom:1px solid var(--f-line);background:none!important;box-shadow:none;text-decoration:none;font:750 14px/1.3 system-ui;color:var(--f-ink)!important;padding:9px 8px;min-height:45px}
+#accessMenu nav a:last-child{border-bottom:0}
+#accessMenu nav a small{display:block;margin-top:2px;color:var(--f-muted);font:500 12px/1.25 system-ui}
+#accessMenu nav a:hover,#accessMenu nav a:focus-visible{background:var(--f-alt)!important}
+#toolbarControls .field-entry #fieldStrip{z-index:40}
+#settings .controls #gamesOpen,#settings .controls #skinsOpen{min-height:42px}
+#settings .field-entry{flex:0 0 auto;width:100%;border:1px solid #74947a;border-radius:6px;padding:3px 6px;background:#1e392d}
+#settings .field-entry>summary{cursor:pointer;font:750 14px system-ui;padding:7px}
+#settings .field-entry #fieldStrip{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:4px 2px}
+#settings .field-entry:not([open]) #fieldStrip{display:none}
+#settings .field-entry #fieldStrip .field-tag{display:none}
+#settings .field-entry #fieldStrip a[data-field-topic]{display:inline-flex;color:#fff8ef;background:#9e2634;border:1px solid #f5a29d;border-radius:4px;text-decoration:none;font:750 13px system-ui;padding:9px}
+#settings .personal-link{background:#4d3447;color:#fff3dc;font-weight:800}
+#settings .personal-note{margin-top:3px;font-size:12px;color:#cbd8be}
+#settings .advanced-reading{border-top:1px solid #6c8b78;padding:9px 0;margin-top:10px}
+#settings .advanced-reading summary{cursor:pointer;font:700 13px system-ui;color:#d4e6c2;margin-bottom:7px}
+#settings .advanced-reading button{padding:6px 10px}
+@media(max-width:1480px) and (min-width:1200px){
+ #toolbarControls .toolbar-main .controls{gap:4px}
+ #toolbarControls .controls button:not(#toolbarToggle),#toolbarControls .controls #lightLink{padding-inline:7px}
+ #toolbarControls .controls #statsToggle{min-width:92px;max-width:140px}
+ #toolbarControls .controls .screen-control{min-width:120px}
+}
+@media(max-width:980px),(max-height:510px){
+ #toolbarControls .controls #options .room-full{display:none}
+ #toolbarControls .controls #options .room-short{display:inline}
+ #toolbarControls .controls #options{padding-inline:4px;min-width:41px;font-size:12px}
+ #toolbarControls .controls .screen-control{flex:1 1 52px;min-width:48px!important}
+ #toolbarControls .controls #pauseToggle{width:51px;font-size:12px;padding-inline:3px}
+ #toolbarControls .controls #readerLayout{width:57px;max-width:61px;min-width:0;font-size:12px}
+ #toolbarControls .controls #lightLink{min-height:40px;font-size:18px;padding-inline:5px}
+ #toolbarControls .controls #lightLink .light-full{display:none}
+ #accessMenu summary{min-height:40px;min-width:21px;padding:3px;font-size:13px}
+ #accessMenu summary::before{display:none}
+ #accessMenu[open] nav{position:fixed;top:50px;right:8px}
+ #toolbarControls .toolbar-main .controls{gap:3px}
+}
+@media(max-width:350px){#toolbarControls .controls #pauseToggle{width:44px;font-size:11px}#toolbarControls .controls #readerLayout{width:54px}#toolbarControls .controls #lightLink{font-size:16px;padding-inline:4px}#toolbarControls .controls #toolbarToggle{padding-inline:4px;min-width:36px}}
+
+/* Two real arcade panels. All game anchors remain locally authored; no iframe. */
+#gamesDialog{box-sizing:border-box;width:min(94vw,890px);max-width:94vw;max-height:88vh;margin:auto;padding:0;color:var(--f-ink);background:var(--f-surface);border:1px solid var(--f-line);border-top:4px solid var(--f-accent);border-radius:7px;box-shadow:0 20px 60px #0007;overflow:auto;overscroll-behavior:contain;font:15px/1.45 system-ui}
+#gamesDialog::backdrop{background:#051810c9}
+#gamesDialog>header{position:sticky;top:0;z-index:5;padding:13px 18px;background:var(--f-deep);color:var(--f-on);display:flex;align-items:center;justify-content:space-between}
+#gamesDialog header small{font:700 11px system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--f-on)}
+#gamesDialog header h2{font:800 34px/1 Georgia,serif;margin:4px 0 0}
+#gamesDialog header button{background:var(--f-surface);color:var(--f-ink);border:1px solid var(--f-line);min-height:37px;padding:6px 12px;border-radius:5px;font:700 14px system-ui;cursor:pointer}
+#gamesDialog .games-note{margin:10px 18px 5px;font-size:13px;color:var(--f-muted)}
+#gamesDialog .gw-arcade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start;background:none;color:var(--f-ink);font:600 14px system-ui;padding:6px 17px 17px;isolation:auto}
+#gamesDialog .game-portals{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#gamesDialog .game-portals a{justify-content:center;border-radius:5px;min-height:44px;background:#402c4e;color:#fff8ed}
+#gamesDialog .game-portals .gw-data{background:#244b3e;color:#eff8de}
+#gamesDialog .game-feature-panel,#gamesDialog .game-more-panel{background:var(--f-alt);border:1px solid var(--f-line);border-radius:5px;min-width:0;padding:9px}
+#gamesDialog .game-feature-panel h3,#gamesDialog .game-more-panel h3{font:750 22px/1.15 Georgia,serif;color:var(--f-ink);margin:3px 4px 10px}
+#gamesDialog .gw-feat{display:grid;grid-template-columns:1fr;gap:9px;overflow:visible}
+#gamesDialog .gw-feat a{font:750 16px system-ui;padding:12px 9px;min-height:54px;border-radius:5px;justify-content:flex-start;white-space:normal}
+#gamesDialog .gw-drawer{position:static;inset:auto;width:auto;max-height:none;overflow:visible;background:none;box-shadow:none;color:var(--f-ink);border:0;padding:0}
+#gamesDialog .gw-drawer h2{font:800 13px/1.2 system-ui;text-transform:uppercase;letter-spacing:.045em;color:var(--f-accent);margin:8px 0 4px;padding:0}
+#gamesDialog .gw-drawer ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#gamesDialog .gw-drawer a{font:650 13px/1.15 system-ui;min-height:40px;background:var(--f-surface);color:var(--f-ink);border:1px solid var(--f-line);padding:7px;white-space:normal}
+#gamesDialog .gw-drawer .gw-all{font-weight:800;background:var(--f-deep);color:var(--f-on)}
+#gamesDialog a:focus-visible{outline:2px solid var(--f-accent);outline-offset:2px}
+@media(max-width:640px){#gamesDialog .gw-arcade{grid-template-columns:1fr;padding:5px 10px 12px}#gamesDialog .gw-feat a{min-height:42px;padding:9px}#gamesDialog .game-portals a{font-size:13px}}
+
+/* Photos-only: actual source-linked pictures, no decorative fake photo tiles.
+   Details and source/reader actions appear on keyboard focus or hover. */
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .virtual-item.image-only-failed{display:none!important}
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card{display:block;position:relative;height:100%;padding:2px;overflow:hidden;background:var(--f-bg)!important;border:0}
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card .story{display:block!important;position:relative;height:100%;min-height:0;width:100%;padding:0;overflow:hidden}
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card .story img{display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;float:none;object-fit:contain;object-position:center!important;margin:0;border-radius:2px;background:var(--f-bg);opacity:1!important}
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card img[data-photo-waiting]{visibility:hidden!important}
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card .story-copy{position:absolute!important;width:1px;height:1px!important;clip-path:inset(50%);overflow:hidden!important;left:0;bottom:0;z-index:2;opacity:0}
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card .story-footer{position:absolute;bottom:3px;left:3px;right:3px;z-index:3;background:#12221ee8!important;color:#fff5da!important;border:0;padding:3px 8px;opacity:0;min-height:29px;pointer-events:none}
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card:hover .story-copy,html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card:focus-within .story-copy{clip-path:none;opacity:1;position:absolute!important;width:100%;height:auto!important;bottom:34px;left:0;padding:7px 9px;background:#101c19e8!important;color:#fff5da!important}
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card:is(:hover,:focus-within) .story-footer{opacity:1;pointer-events:auto}
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card .story h3{font:700 18px/1.15 Georgia,serif;color:#fff7e6!important;text-shadow:none!important}
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card :is(.source,time,.field-inspect,.story-actions a,.field-credit){color:#fff3d6!important}
+html[data-reader-view=photos] body:not([data-stealth=on]) #feedGrid .story-card .summary{display:none!important}
+
+/* Atmospheric botanical gradients. Gentle tonal depth, never the discarded
+   burgundy/teal blend. Keep the personal Original palette and Rainbow intact. */
+html[data-reader-skin=fern]{--soft-card-a:#fcfaed;--soft-card-b:#edf1db;--soft-head-a:#e9efd5;--soft-head-b:#cbdcbd;--soft-source-a:#dce7d0;--soft-source-b:#eef0db}
+html[data-reader-skin=night]{--soft-card-a:#1a2b45;--soft-card-b:#142039;--soft-head-a:#243d55;--soft-head-b:#192944;--soft-source-a:#263c52;--soft-source-b:#1d304b}
+html[data-reader-skin=dark]{--soft-card-a:#151914;--soft-card-b:#0c100f;--soft-head-a:#28352a;--soft-head-b:#17201a;--soft-source-a:#202a20;--soft-source-b:#121914}
+html:is([data-reader-skin=fern],[data-reader-skin=night],[data-reader-skin=dark]) #toolbarControls .toolbar-main{
+ background-image:linear-gradient(104deg,rgba(12,36,25,.28),rgba(32,64,40,.10) 50%,rgba(12,29,27,.32)),url("assets/backdrops/botanical-fern-08.svg");
+ background-size:cover,cover;background-position:center,50% 76%;background-repeat:no-repeat;background-blend-mode:normal,soft-light
+}
+html:is([data-reader-skin=fern],[data-reader-skin=night],[data-reader-skin=dark]) #feedGrid .feed-lane:not(.is-module-lane)>header{
+ background:linear-gradient(115deg,var(--soft-head-a),var(--soft-head-b));border-color:var(--f-line)
+}
+html:is([data-reader-skin=fern],[data-reader-skin=night],[data-reader-skin=dark]):not([data-reader-view=photos]) body:not([data-stealth=on]) #feedGrid .story-card{
+ background:linear-gradient(118deg,var(--soft-card-a),var(--soft-card-b));border-bottom-color:var(--f-line)
+}
+html:is([data-reader-skin=fern],[data-reader-skin=night],[data-reader-skin=dark]) #feedGrid .source-divider{
+ background:linear-gradient(100deg,var(--soft-source-a),var(--soft-source-b));border-bottom:1px solid var(--f-line)
+}
+html[data-reader-skin=fern] #feedGrid .source-divider-mark{background:linear-gradient(135deg,#e9edcf,#afc795);box-shadow:0 1px 3px #27463220}
+@media(min-width:981px) and (min-height:511px){#toolbarControls .controls #readerLayout{min-width:97px;max-width:118px}}
+#gamesDialog .game-side-more{margin-top:15px;padding-top:5px;border-top:1px solid var(--f-line)}
+#gamesDialog .game-side-more ul{display:grid;grid-template-columns:1fr 1fr;gap:4px;list-style:none;padding:0;margin:5px 0}
+#gamesDialog .game-side-more a{display:flex;justify-content:flex-start;min-height:40px;padding:6px;border:1px solid var(--f-line);color:var(--f-ink);background:var(--f-surface);white-space:normal;border-radius:4px;font:650 13px system-ui}
+#gamesDialog .game-side-more h3{font-size:19px;margin:8px 4px 5px}
+html[data-reader-view=photos] #feedGrid .feed-track.photo-all-failed::after{content:"No photographs could be opened in this lane. Try Read or Watch.";display:block;padding:20px;color:var(--f-muted);font:650 14px/1.5 system-ui}
+html:is([data-reader-skin=fern],[data-reader-skin=night],[data-reader-skin=dark]) #toolbarControls .toolbar-main{
+ background-image:linear-gradient(104deg,color-mix(in srgb,var(--f-deep),transparent 33%),color-mix(in srgb,var(--f-deep),transparent 56%) 48%,color-mix(in srgb,var(--f-deep),transparent 38%)),url("assets/backdrops/botanical-fern-08.svg");
+}
+
+#fieldBody .field-personal{display:inline-block;margin:3px 0 10px;padding:7px 12px;color:#fff4e6;background:#51364a;border:1px solid #a7869b;border-radius:4px;font-weight:750;text-decoration:none}
+#fieldBody .field-personal:focus-visible{outline:2px solid #fff4e6;outline-offset:3px}

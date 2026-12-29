@@ -80,7 +80,7 @@ def light(package):
 <link rel="stylesheet" href="{root}ink.css"><script defer src="{root}ink.js"></script></head>
 <body><header><a class="brand" href="{root}">Monsterra <i>Light</i></a><a href="{home}#{sid}">Full</a>
 <a href="{home}text/{sid}/">Text</a><a href="{home}offline/#{sid}">Offline</a></header>
-<main><details><summary>All desks</summary><nav class="desks" aria-label="All desks">{desks}</nav></details>
+<main><details><summary>All desks and special coverage</summary><nav class="desks" aria-label="All desks"><a href="{home}topics/palestine/">Palestine</a><a href="{home}topics/sudan/">Sudan</a><a href="{home}topics/cuba/">Cuba</a>{desks}</nav></details>
 <h1>{label}</h1><small>{stamp}</small>
 {turns}<div class="lanes">{''.join(body) or '<p>No published headlines on this desk.</p>'}</div>
 {turns if count>1 else ''}<p><a href="#top">Top ↑</a> · Times in UTC · No automatic photos or counting. Story and translation links leave Monsterra.</p>

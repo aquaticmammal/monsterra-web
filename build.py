@@ -8,6 +8,9 @@ import time
 from pathlib import Path
 from release_meta import metadata as release_metadata, source_identity, check_deploy, release_head, about
 import portable
+import reader_metadata
+import classic_refresh
+from topic_pages import known_topic_paths
 from text_edition import known_text_paths, text_pages
 from collect import ROOT,sources,desks,publisher_hosts,photo_hosts,validate_catalog,validate_package,json_bytes,require
 
@@ -27,10 +30,12 @@ MODULES=[
 'hosted-modules/little-greenhouse/index.html','hosted-modules/little-greenhouse/greenhouse.css',
 'hosted-modules/little-greenhouse/greenhouse.js',
 ]
-STATIC=['sources.js','offline/index.html','offline/pack.css','offline/book.js','offline/pack.js','light/ink.css','light/ink.js','canopy.js','canopy.css','index.html','app.js','web.css','styles.css','edition.js','readership.js','readership.css','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
+STATIC=['field.js','field.css','sources.js','offline/index.html','offline/pack.css','offline/book.js','offline/pack.js','light/ink.css','light/ink.js','canopy.js','canopy.css','index.html','app.js','web.css','styles.css','edition.js','readership.js','readership.css','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
 RIVER_ARCHIVE=['warty-octopus.webp', 'aurora-lake-michigan.webp', 'iss-green-chile.webp', 'kelantan-river.webp', 'deep-coral.webp', 'apollo8-lunar-surface.webp', 'glass-sponge.webp', 'mono-lake.webp', 'apollo17-lunar-rock.webp', 'artemis-earthrise.webp', 'coral-and-jelly.webp', 'amazon-rio-negro.webp', 'iss-radishes.webp', 'tambora-caldera.webp']
 BINARY_STATIC=['assets/river-archive/'+name for name in RIVER_ARCHIVE]
 STATIC+=BINARY_STATIC
+FONT_STATIC='assets/chamber-light.otf'
+STATIC.append(FONT_STATIC)
 GAME_MANIFEST=ROOT/'reader'/'arcade'/'published-manifest.json'
 GAME_FILES=json.loads(GAME_MANIFEST.read_bytes())
 GAME_PATH=re.compile(r'arcade/play/(?:plant-shop|zaytouna|bahr-ghazza|rats-out-of-jaffa|dezionizer-five)/(?:index\.html|s[1-9][0-9]*\.js|habitat\.js|font-[0-9a-f]{14}\.woff2?|Amiri-OFL\.txt|Fraunces-OFL\.txt|Bahr-Ghazza-Credits\.md)')
@@ -44,7 +49,7 @@ def secure_path(path):
 
 def registry():
     return {sid:dict(name=v['name'],site=v['site'],hosts=publisher_hosts(v),images=photo_hosts(v),
-        language=v.get('language','en'),family=v.get('family',''),enabled=v['enabled'],imagePaths=v.get('photoPaths',{})) for sid,v in sources.items()}
+        genre=v.get('genre',''),language=v.get('language','en'),family=v.get('family',''),enabled=v['enabled'],imagePaths=v.get('photoPaths',{})) for sid,v in sources.items()}
 
 def header_and_meta(s):
     # Pages restricts every header line to 2,000 characters. The header allows
@@ -66,7 +71,8 @@ def main():
     release=release_metadata(json.loads(secure_path(ROOT/'releases.json').read_bytes()),package['manifest'],source_identity(ROOT))
     check_deploy(release)
     publication_info={'release.json':json_bytes(release).decode('utf8'),'about.html':about(release)}
-    known_text=known_text_paths() | portable.allowed()
+    known_text=known_text_paths() | portable.allowed() | known_topic_paths()
+    publication_info.update(reader_metadata.build_files(package,sources,ROOT))
     publication_info.update(portable.light(package))
     publication_info.update(text_pages(package))
     plates={name:secure_path(ROOT/'reader'/'assets'/'river-archive'/name).read_bytes() for name in RIVER_ARCHIVE}
@@ -81,11 +87,13 @@ def main():
     require(all(p.is_file() for p in files.values()),'missing allowlisted reader file: '+str([n for n,p in files.items() if not p.is_file()]))
     extra=['editions/index.json']+['editions/'+sid+'.json' for sid in package['editions']]
     known_editions={'editions/'+sid+'.json' for sid,s in desks.items() if s['kind']!='module'}
+    original=classic_refresh.archive_integrity(ROOT)
+    generated=known_text | known_editions | set(publication_info) | {'editions/index.json'}
     for path in [dest,*dest.rglob('*')]:
         secure_path(path)
         if path.is_file():
             rel=path.relative_to(dest).as_posix()
-            require(rel in STATIC or rel in known_editions or rel=='editions/index.json' or rel in publication_info or rel in known_text,'unexpected output file: '+rel)
+            require(rel in STATIC or rel in known_editions or rel=='editions/index.json' or rel in publication_info or rel in known_text or classic_refresh.generated_path_allowed(rel,original,generated),'unexpected output file: '+rel)
 
     header,meta=header_and_meta(files['_headers'].read_text('utf8'))
     texts={}
@@ -94,6 +102,11 @@ def main():
         if name in GAME_FILES:
             content=path.read_bytes();approved=GAME_FILES[name]
             require(len(content)==approved['bytes'] and hashlib.sha256(content).hexdigest()==approved['sha256'],'hosted game digest mismatch: '+name)
+            binary[name]=content
+            continue
+        if name==FONT_STATIC:
+            content=path.read_bytes()
+            require(len(content)==7904 and content[:4]==b'OTTO' and hashlib.sha256(content).hexdigest()=='b661722b3778190dc08a90e4456f240fc26de9fb458e376effdaea877368cd0a','unexpected Chamber brand font')
             binary[name]=content
             continue
         if name in BINARY_STATIC:
@@ -145,6 +158,7 @@ def main():
     meta_path=secure_path(dest/'editions/index.json')
     meta_path.parent.mkdir(exist_ok=True,parents=True)
     meta_path.write_bytes(json_bytes(package['manifest']))
-    print(dest,len(texts)+len(binary)+len(extra),'allowlisted files',len(package['editions']),'checked editions')
+    classic_refresh.publish_routes(ROOT,dest)
+    print(dest,len(texts)+len(binary)+len(extra),'allowlisted main files',len(package['editions']),'checked editions')
 
 if __name__=='__main__':main()
