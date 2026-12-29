@@ -1,6 +1,7 @@
 """One bounded collection per public, catalogued HTTPS feed; all desks reuse its output.
 
-Nothing from a feed is fetched: only the explicitly configured feed URLs.
+Only catalogued feed URLs and the explicitly opted-in, bounded article-head
+metadata assistance are fetched. No general article crawling.
 Photo URLs are validated link metadata (not downloaded or republished).
 A prior good edition remains available when its replacement is incomplete.
 """
@@ -34,6 +35,7 @@ screens=config['screens']
 desks={s['id']:s for s in screens}
 DATA_DESKS=[s for s in screens if s['kind']!='module']
 MAIN='iran-palestine'
+WORLD='world'
 DAY=86400
 MAX_RAW=5_000_000
 MAX_PACKAGE=50_000_000
@@ -42,6 +44,7 @@ MAIN_LIMIT=456
 OTHER_LIMIT=2000
 MAX_WORKERS=12
 MAX_COLLECTION_SECONDS=720
+MAX_PREVIOUS_SECONDS=120
 ID_RE=re.compile(r'[a-z0-9][a-z0-9-]{0,127}')
 HOST_RE=re.compile(r'[a-z0-9][a-z0-9.-]*\.[a-z]{2,63}')
 EXTRA_PHOTOS={
@@ -112,6 +115,19 @@ def picture_ok(link,v):
             if https_host(target)!='npr-production-npr.s3.us-east-1.amazonaws.com' or not urlsplit(target).path.startswith('/brightspot/'):return False
     return True
 
+def usable_photo_reference(link,v):
+    """Photo quality gate, separate from old packet integrity and URL security.
+    A publisher homepage and the observed Revelator footer badge are not
+    article photos. Do not reject unrelated or legitimately repeated wire images.
+    """
+    if not picture_ok(link,v):return False
+    u=urlsplit(link);page=urlsplit(v['site'])
+    if u.netloc==page.netloc and not u.query and u.path.rstrip('/')==page.path.rstrip('/'):
+        return False
+    if v.get('name')=='The Revelator' and u.path.lower().endswith('/cc4-by-nc-nd-300x105-1.png'):
+        return False
+    return True
+
 def desk_sources(s):
     if s['kind']=='aggregate':
         return list(dict.fromkeys(sid for ss in screens if ss['kind']=='regular' and
@@ -173,7 +189,7 @@ def fetch(url,timeout=16,allowed_endpoints=None):
     return data
 
 
-def media_candidates(item):
+def media_candidates(item,atom_images=()):
     """Read image references from nested Media RSS, enclosure and encoded HTML.
     No link or media requests, no arbitrary attribute harvesting, and no video.
     Dimensions, where supplied, prefer a usable card-sized photo over a tiny
@@ -188,6 +204,10 @@ def media_candidates(item):
         w,h=dimension(width),dimension(height)
         if (w and w<80) or (h and h<60):return
         found.append((url,w,h,priority))
+    # Atom attachment declarations come only from the direct, namespaced
+    # links on this entry (not its source/feed metadata or a foreign extension).
+    for x in atom_images:
+        add(x.get('href'),x.get('width'),x.get('height'),1)
     class HTMLImages(HTMLParser):
         def handle_starttag(self,tag,attrs):
             if tag.lower()!='img':return
@@ -226,16 +246,16 @@ def legacy_picture_urls(i):
         urls.extend(re.findall(r'<img[^>]*?\s(?:data-)?src=["\x27]([^"\x27]+)',i.findtext(tag) or '',re.I))
     return urls
 
-def picture(i,v):
+def picture(i,v,atom_images=()):
     # Keep previously accepted pictures byte-for-byte. New metadata/CDNs fill
     # holes rather than changing familiar images on the original desk.
     legacy=first_photo(legacy_picture_urls(i),v,legacy=True)
     if legacy:return legacy
     ranked=[]
     seen=set()
-    for num,(raw,w,h,priority) in enumerate(media_candidates(i)):
+    for num,(raw,w,h,priority) in enumerate(media_candidates(i,atom_images)):
         link=urljoin(v['site'],html.unescape(raw.strip()))
-        if link in seen or not picture_ok(link,v):continue
+        if link in seen or not usable_photo_reference(link,v):continue
         seen.add(link)
         # Target ~720 px for a scrolling newspaper card. Prefer actual photo
         # metadata to encoded thumbnails of unknown dimensions.
@@ -250,7 +270,7 @@ def first_photo(urls,v,legacy=False):
     for raw in urls:
         if not isinstance(raw,str):continue
         link=urljoin(v['site'],html.unescape(raw.strip()))
-        if picture_ok(link,v) and (not legacy or https_host(link) in legacy_photo_hosts(v)):return link
+        if usable_photo_reference(link,v) and (not legacy or https_host(link) in legacy_photo_hosts(v)):return link
     return ''
 
 def title_text(raw):
@@ -280,6 +300,15 @@ def extract(raw,v):
     # Some publishers append metrics after the RSS closing tag.
     if b'</rss>' in raw:raw=raw.split(b'</rss>',1)[0]+b'</rss>'
     root=ET.fromstring(raw)
+    # Preserve namespace information for the new Atom attachment path before
+    # the established RSS/Atom normalization below. Channel artwork and
+    # arbitrary foreign link tags are not an entry's photo.
+    atom='{http://www.w3.org/2005/Atom}'
+    raster_types={'image/jpeg','image/jpg','image/png','image/webp','image/avif','image/gif'}
+    attachment_refs={entry:[link for link in entry.findall(atom+'link')
+        if (link.get('rel') or '').lower()=='enclosure'
+        and (link.get('type') or '').split(';',1)[0].strip().lower() in raster_types]
+        for entry in root.findall(atom+'entry')} if root.tag==atom+'feed' else {}
     for e in root.iter():e.tag=e.tag.split('}')[-1]
     require(root.tag.lower() in ('rss','feed','rdf'),'not RSS or Atom')
     for i in (list(root.iter('item'))+list(root.iter('entry')))[:300]:
@@ -288,7 +317,7 @@ def extract(raw,v):
         url=urljoin(v['site'],link.strip()).split('#')[0]
         when=date(next((i.findtext(k) for k in ['pubDate','published','date','updated'] if i.findtext(k)),''))
         title=title_text(i.findtext('title') or '')
-        if safe(url,v) and title and when:yield [title,url,when,picture(i,v)]
+        if safe(url,v) and title and when:yield [title,url,when,picture(i,v,attachment_refs.get(i,()))]
 
 def collect_feeds():
     started=time.monotonic()
@@ -443,14 +472,14 @@ def head_image(body,url,v):
     except (ValueError,TypeError):return ''
     for _,value in sorted(parser.refs,key=lambda x:x[0]):
         link=urljoin(url,html.unescape(value.strip()))
-        if picture_ok(link,v) and not re.search(r'/(?:logo|favicon|avatar|placeholder|default-social|og-default)(?:[/_.-]|$)',urlsplit(link).path,re.I):return link
+        if usable_photo_reference(link,v) and not re.search(r'/(?:logo|favicon|avatar|placeholder|default-social|og-default)(?:[/_.-]|$)',urlsplit(link).path,re.I):return link
     return ''
 
 def retain_matching_photos(result,prior):
     saved={}
     for d in prior.values():
         for r in d['stories'].values():
-            if len(r)>4 and r[0] in sources and sources[r[0]]['enabled'] and picture_ok(r[4],sources[r[0]]):
+            if len(r)>4 and r[0] in sources and sources[r[0]]['enabled'] and usable_photo_reference(r[4],sources[r[0]]):
                 saved.setdefault((r[0],r[2]),r[4])
     reused=0
     for sid,rows in result.items():
@@ -467,14 +496,18 @@ def assist_article_photos(result,prior,now):
     metadata for identical stories so later passes need fewer requests.
     """
     started=time.monotonic()
-    absent=[sid for sid in sorted(ARTICLE_METADATA_SOURCES) if sources[sid].get('articleImageFallback') is True
-        and result.get(sid) and not any(r[3] for r in result[sid])]
     reused=retain_matching_photos(result,prior)
+    # The previous all-or-nothing publisher rule protected the small head
+    # request budget. Keep that budget, but spend it only on missing eligible
+    # rows, even when another item from the same feed already has a picture.
+    eligible={sid:eligible_source_rows(result.get(sid),sources[sid],now,7*DAY)
+        for sid in sorted(ARTICLE_METADATA_SOURCES)
+        if sources[sid].get('articleImageFallback') is True and result.get(sid)}
+    absent=[sid for sid,rows in eligible.items() if any(not r[3] for r in rows)]
     def source_assist(sid):
         stats=dict(robots_checks=0,article_requests=0,received_bytes=0,accepted=0,blocked=0)
         v=sources[sid]
-        candidates=[r for r in sorted(result[sid],key=lambda r:-r[2])[:24]
-            if not r[3] and -600<=now-r[2]<=7*DAY and safe(r[1],v)]
+        candidates=[r for r in eligible[sid] if not r[3]]
         if not candidates:return stats
         host=https_host(candidates[0][1])
         candidates=[r for r in candidates if https_host(r[1])==host][:ARTICLE_LIMIT_PER_SOURCE]
@@ -503,16 +536,19 @@ def assist_article_photos(result,prior,now):
             except Exception:stats['blocked']+=1
         # An identical social image on two different articles may be a generic
         # site preview. Do not use it as an article photo in this bounded pass.
-        repeats=defaultdict(int)
-        for _,photo in picked:repeats[photo]+=1
+        repeats=defaultdict(set)
+        for row in result[sid]:
+            if row[3]:repeats[row[3]].add(row[1])
+        for row,photo in picked:repeats[photo].add(row[1])
         for row,photo in picked:
-            if repeats[photo]==1:row[3]=photo;stats['accepted']+=1
+            if repeats[photo]=={row[1]}:row[3]=photo;stats['accepted']+=1
             else:stats['blocked']+=1
         return stats
     totals=dict(robots_checks=0,article_requests=0,received_bytes=0,accepted=0,blocked=0)
     with futures.ThreadPoolExecutor(3) as pool:
-        for stats in pool.map(source_assist,absent):
+        for sid,stats in zip(absent,pool.map(source_assist,absent)):
             for key,val in stats.items():totals[key]+=val
+            print('Article metadata source',sid,json.dumps(stats),flush=True)
     print('Article metadata summary',json.dumps(dict(**totals,retained_matching_photos=reused,elapsed_seconds=round(time.monotonic()-started,2))),flush=True)
     return totals
 
@@ -527,23 +563,57 @@ def interleave(keys,stories):
             if not q:del queues[sid]
     return ordered
 
-def make(result,now,prior=None,desk_id=MAIN):
+def eligible_source_rows(rows,v,now,age):
+    # An input feed may repeat a link or contain a timestamp ahead of its
+    # publisher clock. Neither can consume the 24-story editorial budget.
+    selected=[];seen=set()
+    for row in sorted(rows or [],key=lambda r:-r[2]):
+        title,url,t,*photo=row
+        if not -600<=now-t<=age or not safe(url,v) or url in seen:continue
+        selected.append(row);seen.add(url)
+        if len(selected)==24:break
+    return selected
+
+def shared_source_prior(prior,now):
+    """Only reuse already-published metadata with a still-valid source check.
+    Pick a source's latest original check, never combine older observations
+    with it or advance it. The same story may appear on several desks.
+    """
+    latest={}
+    for d in prior.values():
+        for sid,checked in d['sources'].items():
+            if sid in sources and sources[sid]['enabled'] and 0<=now-checked<=DAY:
+                latest[sid]=max(checked,latest.get(sid,0))
+    rows=defaultdict(dict)
+    for d in prior.values():
+        for key,row in d['stories'].items():
+            sid=row[0]
+            if sid in latest and d['sources'].get(sid)==latest[sid]:
+                rows[sid].setdefault(key,row[1:])
+    return {sid:(latest[sid],list(stories.values())) for sid,stories in rows.items()}
+
+def make(result,now,prior=None,desk_id=MAIN,shared_prior=None):
     s=desks[desk_id]
     data=dict(version=1,desk=desk_id,checked=now,sources={},stories={},lanes=[])
+    observed={}
     for sid in desk_sources(s):
         v=sources[sid]
         if not v['enabled']:continue
         items=result.get(sid)
         checked=now
-        if not items and prior and sid in prior['sources']:
-            checked=prior['sources'][sid]
-            if not 0<=now-checked<=DAY:continue
-            items=[r[1:] for r in prior['stories'].values() if r[0]==sid]
-        if not items:continue
-        for title,url,t,*photo in sorted(items,key=lambda i:-i[2])[:24]:
-            if not -600<=now-t<=eligible_age(s) or not safe(url,v):continue
+        if not items:
+            local_ts=prior['sources'].get(sid) if prior else None
+            shared=(shared_prior or {}).get(sid)
+            if shared and (local_ts is None or shared[0]>local_ts):
+                checked,items=shared
+            elif local_ts is not None and 0<=now-local_ts<=DAY:
+                checked=local_ts
+                items=[r[1:] for r in prior['stories'].values() if r[0]==sid]
+        if not items or not 0<=now-checked<=DAY:continue
+        observed[sid]=checked
+        for title,url,t,*photo in eligible_source_rows(items,v,now,eligible_age(s)):
             key=hashlib.sha256(url.encode()).hexdigest()[:24]
-            image=photo[0] if photo and picture_ok(photo[0],v) else ''
+            image=photo[0] if photo and usable_photo_reference(photo[0],v) else ''
             data['stories'].setdefault(key,[sid,title,url,t,image])
     if s['kind']=='aggregate':
         ordered=interleave(list(data['stories']),data['stories'])[:limit_for(s)]
@@ -560,8 +630,7 @@ def make(result,now,prior=None,desk_id=MAIN):
         data['lanes']=[[k for k in lane if k in used] for lane in data['lanes']]
     data['stories']={k:r for k,r in data['stories'].items() if k in used}
     for sid in {r[0] for r in data['stories'].values()}:
-        if result.get(sid):data['sources'][sid]=now
-        else:data['sources'][sid]=prior['sources'][sid]
+        data['sources'][sid]=observed[sid]
     return data
 
 def validate(d,now,partial=False):
@@ -605,36 +674,115 @@ def desk_info(s,state,edition=None,reason=''):
     if reason:info['reason']=reason[:200]
     return info
 
+class PriorEditions(dict):
+    """Dictionary of verified documents plus their own matching directory entries."""
+    def __init__(self):
+        super().__init__();self.entries={}
+
+# v1 desk metadata is append-only for older readers; old entries without these
+# fields remain valid. Counts refer to represented source IDs, not article ages.
+DETAIL_KEYS={'freshness','freshSourceCount','carriedSourceCount','missingSources',
+             'contentChanged','contentChangeObservedAt','contentId'}
+
+def desk_detail(s,state,d,checked,missing,changed,observed):
+    require(type(checked)==int and checked>0,'invalid directory time')
+    require(d is None or d['checked']<=checked,'desk check cannot follow directory check')
+    enabled={sid for sid in desk_sources(s) if sources[sid]['enabled']}
+    require(type(missing)==list and all(type(sid)==str and sid in enabled for sid in missing)
+            and missing==sorted(set(missing)),'invalid missing sources')
+    current=d['sources'] if d else {}
+    require(not set(missing).intersection(current),'represented source marked missing')
+    fresh=sum(ts==checked for ts in current.values())
+    carried=len(current)-fresh
+    freshness=('unavailable' if not d else 'retained' if d['checked']<checked else
+               'mixed' if carried or missing or state=='delayed' else 'fresh')
+    require(changed is None or type(changed)==bool,'invalid content change flag')
+    require(observed is None or type(observed)==int and 0<observed<=checked,'invalid observed change time')
+    require(changed is not True or observed==checked,'change observation mismatch')
+    require(changed is not None or observed is None,'unknown content history')
+    require(d is not None or (changed is None and observed is None),'unavailable change history')
+    require(freshness!='retained' or changed is False,'retained content cannot have changed')
+    return dict(freshness=freshness,freshSourceCount=fresh,carriedSourceCount=carried,
+                missingSources=missing,contentChanged=changed,contentChangeObservedAt=observed,
+                contentId=hashlib.sha256(json_bytes({k:d[k] for k in ('stories','lanes')})).hexdigest() if d else None)
+
+def checked_detail(info,s,d,checked):
+    if not DETAIL_KEYS.intersection(info):return {}
+    require(DETAIL_KEYS.issubset(info),'incomplete desk freshness metadata')
+    detail=desk_detail(s,info['state'],d,checked,info['missingSources'],info['contentChanged'],info['contentChangeObservedAt'])
+    require(all(info[k]==v and type(info[k])==type(v) for k,v in detail.items()),'incorrect desk freshness metadata')
+    return detail
+
 def previous_editions(base):
     require(base==BASE_ALLOWED,'unexpected production base URL')
-    prior={}
-    try:
-        manifest=json.loads(fetch(base+'/editions/index.json',timeout=6))
-        if isinstance(manifest.get('desks'),list):
-            ids=[s['id'] for s in manifest['desks'] if isinstance(s,dict) and s.get('id') in desks and s.get('state') in ('ready','delayed')]
-        else:ids=[MAIN] # migration from original single-desk manifest
-    except Exception as e:
-        print('Previous manifest unavailable:',type(e).__name__,flush=True)
-        ids=[MAIN]
-    # Same-origin known desk identifiers, not untrusted URLs from the manifest.
-    for sid in dict.fromkeys(ids):
+    # Keep the first web export migration path, but it too has a real check
+    # time and SHA-256. A failed directory fetch is not approval to use an
+    # unrelated or unverified document.
+    deadline=time.monotonic()+MAX_PREVIOUS_SECONDS
+    best=PriorEditions()
+    def get(path):
+        remaining=deadline-time.monotonic()
+        require(remaining>=4,'previous edition time budget')
+        return fetch(base+path,timeout=min(6,int(remaining)-1))
+    for attempt in range(2):
+        prior=PriorEditions()
         try:
-            d=json.loads(fetch(base+'/editions/'+sid+'.json',timeout=6))
-            validate(d,d['checked'],partial=True)
-            require(d['desk']==sid and d['checked']<=int(time.time())+60,'future/mismatched edition')
-            prior[sid]=d
-        except Exception as e:print('Previous',sid,'not usable:',type(e).__name__,flush=True)
-    return prior
+            raw=get('/editions/index.json');m=json.loads(raw)
+            require(type(m.get('checked'))==int and 0<m['checked']<=int(time.time())+60,'invalid prior directory time')
+            if isinstance(m.get('desks'),list):
+                require(len(m['desks'])<=128,'oversize prior directory')
+                entries=[entry for entry in m['desks'] if isinstance(entry,dict) and entry.get('id') in desks
+                         and entry.get('state') in ('ready','delayed')]
+                require(len({i['id'] for i in entries})==len(entries),'duplicate prior desk')
+            else:
+                # Exact old one-desk format from 408f888.
+                require(set(m)=={'checked','sha256'},'unknown prior directory')
+                entries=[dict(id=MAIN,state='ready',checked=m['checked'],sha256=m['sha256'])]
+        except Exception as e:
+            print('Previous directory unavailable:',type(e).__name__,flush=True)
+            if time.monotonic()+4>=deadline:break
+            continue
+        for info in entries:
+            sid=info['id']
+            try:
+                require(type(info.get('checked'))==int and info['checked']<=m['checked']+60
+                        and isinstance(info.get('sha256'),str) and re.fullmatch('[a-f0-9]{64}',info['sha256']),'prior directory entry')
+                body=get('/editions/'+sid+'.json')
+                require(hashlib.sha256(body).hexdigest()==info['sha256'],'previous directory and desk from different builds')
+                d=json.loads(body);validate(d,d['checked'],partial=True)
+                require(d['desk']==sid and d['checked']==info['checked'] and d['checked']<=int(time.time())+60,'future/mismatched edition')
+                # Old packets lack freshness detail; retain data but do not
+                # invent a timestamp for their last observed content change.
+                try:detail=checked_detail(info,desks[sid],d,m['checked'])
+                except (ValueError,TypeError,KeyError):pass
+                else:prior.entries[sid]={**info,**({'contentChangeObservedAt':None} if not detail else {})}
+                prior[sid]=d
+            except Exception as e:print('Previous',sid,'not usable:',type(e).__name__,flush=True)
+        if len(prior)>=len(best):best=prior
+        try:stable=get('/editions/index.json')==raw
+        except Exception:stable=False
+        if stable and len(prior)==len(entries):return prior
+        if time.monotonic()+4>=deadline:break
+    # Each returned file was individually verified against ONE directory
+    # body. Never combine packets from two observed directories on a race.
+    return best
 
 def still_lost(previous,candidate,results,now):
-    # Preserve a complete prior output if a failed endpoint would otherwise
-    # remove a source with still-in-window stories that readers already had.
+    # A failed endpoint would remove still-in-window stories readers had.
+    # Formerly this froze the entire desk, even after its 24h source carry
+    # expired; it now marks a valid mixed edition. Unusable candidates still
+    # retain their complete older desk and checked timestamp.
     return bool(previous and any(r[0] not in candidate['sources'] and not results.get(r[0]) and
         sources[r[0]]['enabled'] and 0<=now-r[3]<=eligible_age(desks[previous['desk']])
         for r in previous['stories'].values()))
 
 def assemble(result,now,prior=None,archive=False,fixture_desks=None):
     prior=prior or {}
+    # A repeated same-second assembly must not mistake a persisted source
+    # timestamp for a genuinely new direct fetch. Fail closed on time reversal
+    # instead of artificially incrementing the clock.
+    require(all(d['checked']<now for d in prior.values()),'previous desk check must precede this assembly')
+    shared=shared_source_prior(prior,now)
     editions={}
     infos=[]
     for s in screens:
@@ -644,24 +792,36 @@ def assemble(result,now,prior=None,archive=False,fixture_desks=None):
         old=prior.get(sid)
         fresh=None
         if fixture_desks is not None and sid not in fixture_desks:
-            infos.append(desk_info(s,'unavailable',reason='No dated fixture for this desk'));continue
+            info=desk_info(s,'unavailable',reason='No dated fixture for this desk')
+            info.update(desk_detail(s,'unavailable',None,now,[],None,None))
+            infos.append(info);continue
         try:
-            fresh=make(result,now,old,desk_id=sid)
+            fresh=make(result,now,old,desk_id=sid,shared_prior=shared)
             validate(fresh,now)
-            if still_lost(old,fresh,result,now):raise ValueError('a previously available source failed; kept last good edition')
             chosen,state=fresh,'ready';reason=''
+            if still_lost(old,fresh,result,now):
+                reason='A previously represented source could not be refreshed; showing eligible sources'
         except (ValueError,KeyError,TypeError) as e:
             if old:
                 chosen,state,reason=old,'delayed',str(e)
-            elif sid!=MAIN:
+            elif sid not in (MAIN,WORLD):
                 try:
                     validate(fresh,now,partial=True)
                     chosen,state,reason=fresh,'delayed','Partial first edition; one or more lanes unavailable'
                 except (ValueError,KeyError,TypeError,UnboundLocalError):
                     chosen,state,reason=None,'unavailable','No usable directly refreshed edition'
-            else:chosen,state,reason=None,'unavailable','No validated main edition'
+            else:chosen,state,reason=None,'unavailable','No validated landing or main edition'
         if chosen:editions[sid]=chosen
-        infos.append(desk_info(s,state,chosen,reason))
+        missing=sorted(id for id in desk_sources(s) if sources[id]['enabled'] and not result.get(id)
+                       and (not chosen or id not in chosen['sources']))
+        changed=None if not chosen or not old else any(chosen[k]!=old[k] for k in ('stories','lanes'))
+        observed=now if changed else None
+        if changed is False:
+            old_observed=getattr(prior,'entries',{}).get(sid,{}).get('contentChangeObservedAt')
+            if type(old_observed)==int and 0<old_observed<=now:observed=old_observed
+        info=desk_info(s,state,chosen,reason)
+        info.update(desk_detail(s,state,chosen,now,missing,changed,observed))
+        infos.append(info)
         print('Desk',sid,state,'stories',len(chosen['stories']) if chosen else 0,'photos',sum(bool(r[4]) for r in chosen['stories'].values() if len(r)>4) if chosen else 0,flush=True)
     manifest=dict(version=1,checked=now,desks=infos)
     if archive:manifest['archive']=True
@@ -679,14 +839,23 @@ def validate_package(package,now,fixture=False):
         sid=s['id'];state=info.get('state');d=editions.get(sid)
         require(state in ('ready','delayed','unavailable','module'),'invalid status')
         require((s['kind']=='module')==(state=='module'),'module state mismatch')
-        require(info==desk_info(s,state,d,info.get('reason','')),'manifest metadata/hash mismatch')
+        if state=='module':
+            require(not DETAIL_KEYS.intersection(info),'module has news freshness metadata')
+            detail={}
+        else:detail=checked_detail(info,s,d,m['checked'])
+        require(info==dict(desk_info(s,state,d,info.get('reason','')),**detail),'manifest metadata/hash mismatch')
         if state in ('ready','delayed'):
             require(d and d['desk']==sid and d['checked']<=m['checked']+60,'edition identity or date')
             validate(d,d['checked'] if state=='delayed' or fixture else m['checked'],partial=state=='delayed')
             found.add(sid)
         else:require(not d,'unexpected edition for module/unavailable')
     require(found==set(editions),'unreferenced edition files')
-    if not fixture:require(MAIN in found,'preserve a good production main edition; publication blocked')
+    if not fixture:
+        require(MAIN in found,'preserve a good production main edition; publication blocked')
+        require(WORLD in found,'preserve a usable World landing edition; publication blocked')
+        # "Delayed" on the landing desk may mean a wholly retained edition,
+        # but not a first partial packet with a completely empty news lane.
+        validate(editions[WORLD],editions[WORLD]['checked'])
     require(len(json_bytes(package))<=MAX_PACKAGE,'package too large')
 
 def read_fixture(path):

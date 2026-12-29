@@ -8,6 +8,7 @@ from urllib.parse import urljoin
 from collect import (ROOT,sources,desks,screens,DATA_DESKS,MAIN,DAY,AGGREGATE_CAP,config,make,validate,
     extract,assemble,validate_package,validate_catalog,fetch,collect_feeds,json_bytes,safe,picture_ok,https_host)
 from build import registry,secure_path,header_and_meta,STATIC
+from collect import eligible_source_rows,previous_editions,PriorEditions,BASE_ALLOWED,usable_photo_reference
 from collect import robots_permission,head_image,assist_article_photos,ARTICLE_METADATA_SOURCES,ARTICLE_HEAD_LIMIT,ROBOTS_LIMIT
 
 NOW=1800000000
@@ -53,6 +54,25 @@ class Desk(unittest.TestCase):
         self.assertEqual(next(i for i in p['manifest']['desks'] if i['id']==MAIN)['state'],'delayed')
         expired=make(self.r,NOW+DAY+1,new)
         self.assertNotIn(key,expired['sources'])
+    def test_source_carry_between_desks_is_time_limited(self):
+        # The old web export contains only its legacy desk. A temporary
+        # direct-source failure must not suppress an eligible configured writer
+        # across restored desks that never had a previous snapshot.
+        sid='motherhood-and-marxism-2615ce7d'
+        prior={MAIN:self.good}
+        self.r[sid]=None
+        current=assemble(self.r,NOW+3600,prior)
+        validate_package(current,NOW+3600)
+        for name in (MAIN,'business','movement-left','palestine-only','commons-care'):
+            self.assertEqual(current['editions'][name]['sources'][sid],NOW)
+        other='world'
+        self.assertNotIn(sid,current['editions'][other]['sources'])
+        # A global all-outage must not manufacture "fresh" source successes.
+        outage=assemble({},NOW+3600,prior)
+        self.assertIsNone(next(x['checked'] for x in outage['manifest']['desks'] if x['id']=='business'))
+        expired=assemble(self.r,NOW+DAY+1,prior)
+        self.assertNotIn(sid,expired['editions']['business']['sources'])
+
     def test_empty_and_no_synthetic_freshness(self):
         with self.assertRaises(ValueError):validate(make({},NOW),NOW)
         for k in config['lanes'][1]['sources']:self.r[k]=None
@@ -85,6 +105,28 @@ class Desk(unittest.TestCase):
         v['feedFormat']='wordpress-json'
         rows=[{'title':{'rendered':'Public essay'},'link':'https://publisher.example.com/a','date_gmt':'2026-01-01T00:00:00','_embedded':{'wp:featuredmedia':[{'source_url':'https://publisher.example.com/p.jpg'}]}}]
         self.assertEqual(next(extract(json_bytes(rows),v))[-1],'https://publisher.example.com/p.jpg')
+    def test_typed_atom_image_enclosure(self):
+        v={'site':'https://publisher.example.com/','url':'https://publisher.example.com/feed','name':'Test'}
+        template='<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Story</title><link rel="alternate" href="/story"/><updated>2026-12-28T19:00:00Z</updated>{}</entry></feed>'
+        for rel,mime,url,expected in (
+            ('enclosure','image/jpeg','https://publisher.example.com/cover.jpg','https://publisher.example.com/cover.jpg'),
+            ('enclosure','image/jpeg','https://other.example.com/cover.jpg',''),
+            ('enclosure','audio/mpeg','https://publisher.example.com/episode.mp3',''),
+            ('enclosure','image/svg+xml','https://publisher.example.com/logo',''),
+            ('related','image/jpeg','https://publisher.example.com/other.jpg',''),
+        ):
+            xml=template.format(f'<link rel="{rel}" type="{mime}" href="{url}"/>').encode()
+            row=next(extract(xml,v));self.assertEqual(row[1],v['site']+'story')
+            self.assertEqual(row[3],expected)
+
+    def test_atom_source_banner_and_foreign_namespace_are_not_entry_photos(self):
+        v={'site':'https://publisher.example.com/','url':'https://publisher.example.com/feed','name':'Test'}
+        template='<feed xmlns="http://www.w3.org/2005/Atom" xmlns:other="https://publisher.example.com/ext"><entry><title>Story</title><link rel="alternate" href="/story"/><updated>2026-12-28T19:00:00Z</updated>{}</entry></feed>'
+        banner='<source><link rel="enclosure" type="image/jpeg" href="/channel-banner.jpg"/></source>'
+        foreign='<other:link rel="enclosure" type="image/jpeg" href="/extension-banner.jpg"/>'
+        image='<link rel="enclosure" type="image/jpeg" href="/entry.jpg"/>'
+        self.assertFalse(next(extract(template.format(banner+foreign).encode(),v))[-1])
+        self.assertEqual(next(extract(template.format(banner+foreign+image).encode(),v))[-1],v['site']+'entry.jpg')
     def test_nested_media_and_publisher_cdn_quality(self):
         v=sources['guardian-world-f0f6ff70']
         xml=b"""<rss xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Headline</title><link>https://www.theguardian.com/world/test</link><pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>
@@ -168,10 +210,137 @@ class Desk(unittest.TestCase):
         self.assertEqual(calls[0][1:],(ROBOTS_LIMIT,False))
         self.assertTrue(all(c[1:]==(ARTICLE_HEAD_LIMIT,True) for c in calls[1:]))
         self.assertEqual(rows[0][3],old);self.assertTrue(rows[1][3] and rows[2][3]);self.assertFalse(rows[3][3])
-        # A source with a native feed photo does not trigger article lookup.
+        # A partially populated feed now fills its eligible newest holes,
+        # but never revisits already accepted addresses.
+        with patch('collect.metadata_prefix',side_effect=fake),patch('collect.time.sleep'):
+            stats=assist_article_photos({sid:rows},prior,NOW)
+        self.assertEqual(stats['robots_checks'],1);self.assertEqual(stats['article_requests'],1)
+        self.assertEqual(stats['accepted'],1)
         with patch('collect.metadata_prefix') as req:
             assist_article_photos({sid:rows},prior,NOW)
             req.assert_not_called()
+    def test_partial_image_cliff_and_publisher_budget(self):
+        sid='dw-6ba6f022';v=sources[sid];not_opted='telesur-english-ce590f08'
+        known='https://static.dw.com/image/real.jpg'
+        rows=[['First already has a photo',v['site']+'a',NOW,known]]
+        rows.extend([['Missing',v['site']+name,NOW-i,''] for i,name in enumerate(('b','c','d'),1)])
+        stale=['Old',v['site']+'old',NOW-8*DAY,''];rows.append(stale)
+        other=[['Other',sources[not_opted]['site']+'public',NOW,'']]
+        def heads(url,cap,head):
+            if not head:return (200,b'User-agent: *\nAllow: /',True)
+            # First requested candidate declares a reused site photo, not a
+            # second new story photograph; only the unique image may qualify.
+            img=known if url.endswith('/b') else 'https://static.dw.com/image/unique.jpg'
+            return (200,('<head><meta property="og:image" content="'+img+'"></head>').encode(),True)
+        with patch('collect.metadata_prefix',side_effect=heads) as req,patch('collect.time.sleep'):
+            stats=assist_article_photos({sid:rows,not_opted:other},{},NOW)
+        self.assertEqual(stats['article_requests'],2);self.assertEqual(stats['accepted'],1)
+        self.assertEqual(req.call_count,3)
+        self.assertEqual(rows[0][3],known);self.assertFalse(rows[1][3]);self.assertTrue(rows[2][3])
+        self.assertFalse(rows[3][3]);self.assertFalse(stale[3]);self.assertFalse(other[0][3])
+        self.assertTrue(all('dw.com' in call.args[0] for call in req.call_args_list))
+    def test_quality_excludes_only_observed_nonphotos(self):
+        kbs=sources['kbs-inter-korea-e4acd60b'];rev=sources['the-revelator-1bf64776']
+        root='https://world.kbs.co.kr/'
+        badge='https://therevelator.org/wp-content/uploads/2025/07/cc4-by-nc-nd-300x105-1.png'
+        # Previously published packet integrity remains verifiable.
+        self.assertTrue(picture_ok(root,kbs));self.assertTrue(picture_ok(badge,rev))
+        self.assertFalse(usable_photo_reference(root,kbs));self.assertFalse(usable_photo_reference(badge,rev))
+        self.assertTrue(usable_photo_reference('https://world.kbs.co.kr/image?id=123',kbs))
+        self.assertTrue(usable_photo_reference('https://therevelator.org/wp-content/uploads/a.jpg',rev))
+        for v,src in ((kbs,root),(rev,badge)):
+            xml=('<rss><channel><item><title>News</title><link>'+v['site']+'story</link>'
+                '<pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate>'
+                '<enclosure type="image/jpeg" url="'+src+'"/></item></channel></rss>').encode()
+            self.assertEqual(next(extract(xml,v))[-1],'')
+    def test_source_budget_counts_distinct_eligible_rows(self):
+        sid='guardian-world-f0f6ff70';v=sources[sid]
+        good=[['Story',v['site']+'ok-'+str(i),NOW-i,''] for i in range(24)]
+        dup=[['Repeat',v['site']+'repeat',NOW+5,'']]*24
+        future=[['Ahead',v['site']+'ahead-'+str(i),NOW+3600,''] for i in range(24)]
+        rows=eligible_source_rows(future+dup+good,v,NOW,7*DAY)
+        self.assertEqual(len(rows),24)
+        self.assertEqual(len({r[1] for r in rows}),24)
+        self.assertEqual(len(make({sid:future+dup+good},NOW,desk_id='world')['stories']),24)
+    def test_partial_and_retained_news_are_distinct(self):
+        allgood=assemble(self.r,NOW)
+        sid='guardian-world-f0f6ff70';self.r[sid]=None
+        initial=allgood['editions']
+        # Other source rows are newly fetched on each simulated run.
+        def observed_at(t):
+            return {k:None if rows is None else [[title,url,t-i,photo] for i,(title,url,_,photo) in enumerate(rows)]
+                    for k,rows in self.r.items()}
+        n=NOW+DAY-1
+        within=assemble(observed_at(n),n,initial);validate_package(within,n)
+        get=lambda p,id:next(i for i in p['manifest']['desks'] if i['id']==id)
+        e=get(within,'world');self.assertEqual(e['freshness'],'mixed')
+        self.assertEqual(e['carriedSourceCount'],1);self.assertNotIn(sid,e['missingSources'])
+        self.assertEqual(within['editions']['world']['sources'][sid],NOW)
+        n=NOW+DAY+1
+        after=assemble(observed_at(n),n,within['editions']);validate_package(after,n)
+        e=get(after,'world');self.assertEqual(e['freshness'],'mixed')
+        self.assertEqual(e['checked'],n);self.assertIn(sid,e['missingSources'])
+        self.assertNotIn(sid,after['editions']['world']['sources'])
+        self.assertTrue(e['contentChanged']);self.assertEqual(e['contentChangeObservedAt'],n)
+        # All-source outage retains last-good full data, not an invented new check.
+        down=assemble({},n+DAY,after['editions']);validate_package(down,n+DAY)
+        e=get(down,'world');self.assertEqual(e['freshness'],'retained')
+        self.assertEqual(e['checked'],n);self.assertFalse(e['contentChanged'])
+        self.assertEqual(e['freshSourceCount'],0);self.assertEqual(down['editions']['world'],after['editions']['world'])
+    def test_content_clock_check_not_content_change(self):
+        first=assemble(self.r,NOW)
+        with self.assertRaisesRegex(ValueError,'previous desk check'):
+            assemble({},NOW,first['editions'])
+        with self.assertRaisesRegex(ValueError,'previous desk check'):
+            assemble(self.r,NOW-1,first['editions'])
+        n=NOW+120
+        unchanged=assemble(self.r,n,first['editions']);validate_package(unchanged,n)
+        get=lambda p,sid:next(i for i in p['manifest']['desks'] if i['id']==sid)
+        e=get(unchanged,'world');self.assertEqual(e['checked'],n);self.assertFalse(e['contentChanged'])
+        self.assertIsNone(e['contentChangeObservedAt'])
+        self.assertEqual(e['contentId'],get(first,'world')['contentId'])
+        self.assertNotEqual(e['sha256'],get(first,'world')['sha256'])
+        sid='guardian-world-f0f6ff70'
+        self.r[sid][0][0]='Updated title'
+        changed=assemble(self.r,n+60,unchanged['editions']);validate_package(changed,n+60)
+        e=get(changed,'world');self.assertTrue(e['contentChanged']);self.assertEqual(e['contentChangeObservedAt'],n+60)
+        self.assertNotEqual(e['contentId'],get(unchanged,'world')['contentId'])
+        p=PriorEditions();p.update(changed['editions']);p.entries={e['id']:e for e in changed['manifest']['desks']}
+        held=assemble(self.r,n+120,p);validate_package(held,n+120)
+        e=get(held,'world');self.assertFalse(e['contentChanged']);self.assertEqual(e['contentChangeObservedAt'],n+60)
+        e['freshSourceCount']+=1
+        with self.assertRaises(ValueError):validate_package(held,n+120)
+    def test_cold_world_gate_and_old_fallback(self):
+        p=assemble(self.r,NOW)
+        for sid in __import__('collect').desk_sources(desks['world']):self.r[sid]=None
+        cold=assemble(self.r,NOW)
+        self.assertIn(MAIN,cold['editions']);self.assertNotIn('world',cold['editions'])
+        with self.assertRaisesRegex(ValueError,'World landing'):validate_package(cold,NOW)
+        restored=assemble(self.r,NOW+DAY+1,p['editions'])
+        validate_package(restored,NOW+DAY+1)
+        self.assertEqual(restored['editions']['world'],p['editions']['world'])
+    def test_prior_matches_manifest_even_during_rollout(self):
+        p=assemble(self.r,NOW);world=p['editions']['world']
+        newer=assemble(self.r,NOW+120,p['editions']);world2=newer['editions']['world']
+        entry=lambda p:next(i for i in p['manifest']['desks'] if i['id']=='world')
+        manifest=lambda p:json_bytes({'version':1,'checked':p['manifest']['checked'],'desks':[entry(p)]})
+        m1,m2=manifest(p),manifest(newer);d1,d2=json_bytes(world),json_bytes(world2)
+        from unittest.mock import call
+        # Old directory, new file: never admit it under old digest. A
+        # second directory and body that agree yield the new prior.
+        replies=[m1,d2,m2,m2,d2,m2]
+        with patch('collect.fetch',side_effect=replies) as fetcher,patch('collect.time.time',return_value=NOW+120):
+            prior=previous_editions(BASE_ALLOWED)
+        self.assertEqual(prior['world'],world2);self.assertEqual(fetcher.call_count,6)
+        self.assertEqual(prior.entries['world']['sha256'],entry(newer)['sha256'])
+        # Two inconsistent attempts cannot become a mixed or unverified snapshot.
+        with patch('collect.fetch',side_effect=[m1,d2,m1,m1,d2,m1]),patch('collect.time.time',return_value=NOW+120):
+            self.assertEqual(previous_editions(BASE_ALLOWED),{})
+        # Exact original one-desk directory remains a supported migration.
+        old=world if world['desk']==MAIN else p['editions'][MAIN]
+        payload=json_bytes(old);legacy=json_bytes({'checked':NOW,'sha256':hashlib.sha256(payload).hexdigest()})
+        with patch('collect.fetch',side_effect=[legacy,payload,legacy]),patch('collect.time.time',return_value=NOW):
+            self.assertEqual(previous_editions(BASE_ALLOWED)[MAIN],old)
     def test_article_metadata_blocked_policy(self):
         sid='dw-6ba6f022';v=sources[sid]
         rows=[['Title',v['site']+'test-'+str(i),NOW-i,''] for i in range(3)]
