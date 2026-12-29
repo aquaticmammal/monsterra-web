@@ -1,0 +1,71 @@
+name: Publish independent Motherhood and Marxism workshop
+on:
+  push:
+    branches: ['workshop-publish/motherhoodandmarxism']
+permissions: {contents: read}
+concurrency:
+  group: independent-motherhoodandmarxism-once
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Verify exact nine approved static files
+        run: |
+          test "$(find workshop-site -type f | wc -l)" -eq 9
+          test -z "$(find workshop-site -type l -print)"
+          sha256sum -c - <<'SUMS'
+          5433132a730203d49cb6a720823ccde585d37c7548150539a58d87d0fbcbd0f7  workshop-site/404.html
+          c2e108c5c4e1466e2d0b40ea0f83aa3fa5a80db0f85592f88d552614f04b5a55  workshop-site/_headers
+          44f8fa5a163eec418a2880d80426b8538d56dc238c7b5d5a236f5388ff96ec35  workshop-site/chamber-wordmark.woff
+          32feca449a6e27060f9787b34ec575313b20418052c049e716b26ae824eb3420  workshop-site/common-thread.svg
+          f11675e57d09e7d0585f0126735ce5fdbb1c465ff3df27996a4d0c51d9db17b0  workshop-site/index.html
+          331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1  workshop-site/robots.txt
+          5586ad8976c6e384536b39564d6057a239ca34f2f6911f0b64b5b488f32c24ef  workshop-site/room.css
+          30d184653dee81ef0e48a9e9b1a751bd143f710312ffc34290c50a7285a5ba45  workshop-site/room.js
+          154a76c6a63cc14e19765c034b26158041051de45e3d7e56c6b5b18232855822  workshop-site/stitch.svg
+          SUMS
+          node --check workshop-site/room.js
+      - run: npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund wrangler@4.177.0
+      - name: Confirm exact independent project is reserved and empty
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 -B - <<'PY'
+          import os,json,urllib.request
+          base='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CLOUDFLARE_ACCOUNT_ID']+'/pages/projects/motherhoodandmarxism'
+          req=urllib.request.Request(base,headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN']})
+          with urllib.request.urlopen(req,timeout=25) as res: p=json.load(res)['result']
+          assert p.get('name')=='motherhoodandmarxism' and p.get('subdomain')=='motherhoodandmarxism.pages.dev' and p.get('production_branch')=='main' and not p.get('source'), 'Unexpected project; no upload'
+          assert not p.get('canonical_deployment') and not p.get('latest_deployment'), 'Existing deployment; no overwrite'
+          print('Reserved exact empty independent project confirmed')
+          PY
+      - name: Deploy nine static files to independent project ONLY
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          "$RUNNER_TEMP/tools/node_modules/.bin/wrangler" pages deploy workshop-site --project-name motherhoodandmarxism --branch main --commit-dirty=true
+      - name: Confirm production deployment from Cloudflare API
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 -B - <<'PY'
+          import os,json,urllib.request,time
+          base='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CLOUDFLARE_ACCOUNT_ID']+'/pages/projects/motherhoodandmarxism'
+          req=urllib.request.Request(base,headers={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN']})
+          for i in range(8):
+              with urllib.request.urlopen(req,timeout=20) as res: p=json.load(res)['result']
+              d=p.get('canonical_deployment') or {}
+              if d.get('id') and d.get('environment')=='production':
+                  print('Verified exact production deployment:',d['id'],d.get('url'))
+                  break
+              time.sleep(3)
+          else: raise RuntimeError('Production deployment metadata not confirmed')
+          PY
