@@ -52,7 +52,9 @@ EXTRA_PHOTOS={
     'The Cradle':['thecradle-main.oss-eu-central-1.aliyuncs.com'],
 }
 SUPPORTED_FORMATS={'','reddit-rss','wordpress-json'}
-BASE_ALLOWED='https://monsterra-news.pages.dev'
+BASE_ALLOWED='https://monsterra.pages.dev'
+# The former 1.1 origin is only used to seed the new production project.
+SEED_ALLOWED='https://monsterra-news.pages.dev'
 
 def require(ok,msg='invalid edition'):
     if not ok:raise ValueError(msg)
@@ -714,7 +716,7 @@ def checked_detail(info,s,d,checked):
     return detail
 
 def previous_editions(base):
-    require(base==BASE_ALLOWED,'unexpected production base URL')
+    require(base in (BASE_ALLOWED,SEED_ALLOWED),'unexpected production base URL')
     # Keep the first web export migration path, but it too has a real check
     # time and SHA-256. A failed directory fetch is not approval to use an
     # unrelated or unverified document.
@@ -884,7 +886,7 @@ def main():
     started=time.monotonic()
     validate_catalog()
     parser=argparse.ArgumentParser()
-    parser.add_argument('--previous',choices=[BASE_ALLOWED])
+    parser.add_argument('--previous',choices=[BASE_ALLOWED,SEED_ALLOWED])
     parser.add_argument('--fixture',type=Path)
     args=parser.parse_args()
     if args.fixture:package=fixture_package(args.fixture)

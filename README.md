@@ -1,14 +1,14 @@
 # Monsterra
 
-[A living newspaper in three columns](https://monsterra-news.pages.dev/). Swipe between lanes on a narrow screen, hover to slow a column, or use Space to pause. Open any headline to read the original reporting. The checked time belongs to the edition. Each story has its own publication date.
+[A living newspaper in three columns](https://monsterra.pages.dev/). Swipe between lanes on a narrow screen, hover to slow a column, or use Space to pause. Open any headline to read the original reporting. The checked time belongs to the edition. Each story has its own publication date.
 
 The reader opens on World; the Screen menu contains 25 news desks and eight tools and games. Publishers supply the headlines and photos. The reader loads photos directly from selected publisher image hosts with no referrer. Use Images to switch to the botanical backgrounds. No publisher photos or article bodies are stored in this repository. Opening a publisher link takes you to their site.
 
 ## Software version
 
-The second public reader is **1.1**. A news refresh does not increment it.
+The current software release is **1.2**. A news refresh does not increment it. The previous 1.1 remains at [its earlier address](https://monsterra-news.pages.dev/).
 See [software releases and local rollback](RELEASES.md) for the current
-preview, or open `about.html` in a versioned build for its release and its
+release, or open `about.html` in a versioned build for its release and its
 separate news collection time.
 
 ## Run locally
