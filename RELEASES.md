@@ -13,10 +13,11 @@ uploads **never increment** it. A rollback does not consume a version number.
 
 ## What changed, and when?
 
-Open **about.html** next to the reader. It shows software version, Git source
+Choose **Screen → Source Health → About this reader** (or open **about.html** directly). It shows software version, Git source
 revision, and the UTC time the desk directory was checked. A dated fixture is
 marked as an archive. The machine equivalent is **release.json**. On the reader
-itself, the release is also exposed as a `monsterra-version` meta tag. The old
+itself, the software label is also available in expanded diagnostics and as a
+`monsterra-version` meta tag. The old
 `version: 1` in edition JSON is a wire-format version, not the reader release.
 
 Git provenance is obtained locally with no credentials. A clean checkout
