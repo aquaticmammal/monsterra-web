@@ -247,6 +247,24 @@ function sameEditionContents(a, b) {
   return a.lanes.every((list,i) => equalList(list,b.lanes[i])) &&
     Object.entries(a.stories).every(([key,row]) => equalList(row,b.stories[key]));
 }
+function captureStoryFocus() {
+  const active = document.activeElement;
+  const selector = [".story", ".copy-original", ".copy-archive", ".copy-translate"].find(s => active?.matches(s));
+  const card = selector && active.closest(".story-card");
+  const lane = card?.closest(".feed-lane");
+  const original = card?.querySelector(".story")?.dataset.originalUrl;
+  if (!lane || !original || !active.href) return null;
+  const candidates = [...lane.querySelectorAll(selector)].filter(a => !a.hidden &&
+    a.href === active.href && a.closest(".story-card")?.querySelector(".story")?.dataset.originalUrl === original);
+  if (candidates.length !== 1) return null; // Repeated ambiguous rows are not substitutes.
+  return {index:Number(lane.dataset.feedIndex),selector,original,href:active.href};
+}
+function restoreStoryFocus(saved) {
+  if (!saved || (document.activeElement && document.activeElement !== document.body)) return;
+  const matches = [...(lanes[saved.index]?.querySelectorAll(saved.selector) || [])].filter(a => !a.hidden &&
+    a.href === saved.href && a.closest(".story-card")?.querySelector(".story")?.dataset.originalUrl === saved.original);
+  if (matches.length === 1) matches[0].focus({preventScroll:true});
+}
 function displayEdition(d, entry, { manual = false, offline = false, redraw = false } = {}) {
   if (d.desk !== state.selectedSetId || entry.id !== d.desk) return;
   const old = currentEdition?.desk === d.desk ? currentEdition : null;
@@ -272,6 +290,9 @@ function displayEdition(d, entry, { manual = false, offline = false, redraw = fa
   if (!set) return;
   const same = !redraw && unchanged;
   if (!same) {
+    // Explicit keyboard refresh may replace a focused story. Restore only an
+    // exact action on the same surviving article and lane, without scrolling.
+    const savedFocus = manual && sameLayout ? captureStoryFocus() : null;
     // Catalog layout changes also wait for the reading guard above.
     if (old && !sameLayout) renderLanes(set);
     const items = presentationLanes(d).map(list => list.map(key => {
@@ -305,6 +326,7 @@ function displayEdition(d, entry, { manual = false, offline = false, redraw = fa
       }
     });
     updateTicker();
+    restoreStoryFocus(savedFocus);
   }
   currentEdition = d; currentEntry = entry; shownDesk = d.desk; lastGoodDesk = d.desk;
   badgeBody("news");
