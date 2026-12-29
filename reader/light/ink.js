@@ -31,3 +31,20 @@ for (const trigger of document.querySelectorAll('[data-photo]')) {
     };
   };
 }
+for(const b of document.querySelectorAll('[data-plate]')){
+  const source=new URL(b.dataset.plate,location.href);
+  if(source.origin!==location.origin)continue;
+  const label=b.textContent;
+  let img;
+  b.hidden=false;
+  b.onclick=()=>{
+    if(img){
+      img.remove();img=null;b.textContent=label;
+      b.setAttribute('aria-expanded','false');return;
+    }
+    img=new Image();img.alt=b.closest('li').querySelector('b').textContent;
+    img.onerror=()=>{b.textContent='Photo unavailable - close'};
+    b.setAttribute('aria-expanded','true');b.textContent='Close photo';
+    b.closest('li').append(img);img.src=source.href;
+  };
+}

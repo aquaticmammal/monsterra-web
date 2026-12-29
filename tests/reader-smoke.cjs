@@ -33,7 +33,7 @@ async function wait(fn,label){let last;for(let i=0;i<100;i++){try{if(await fn())
 async function chrome(){
  const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright"), b=await chromium.launch({headless:true,channel:process.env.CHROME_CHANNEL||"chrome",chromiumSandbox:true,args:["--disable-gpu"]});
  const ctx=await b.newContext({viewport:{width:1440,height:900}}),p=await ctx.newPage();p.on("pageerror",e=>javascriptErrors.push(e.message));
- await ctx.route("https://**",r=>r.abort()); return {goto:u=>p.goto(u),ev:s=>p.evaluate(s),size:(w,h)=>p.setViewportSize({width:w,height:h}),gesture:async(x,y,drag)=>{await p.mouse.move(x,y);await p.mouse.down();if(drag)await p.mouse.move(x,y-62,{steps:7});await p.mouse.up();},close:()=>b.close()};
+ await ctx.route(/^https:/,r=>r.abort()); return {shot:file=>p.screenshot({path:file}),goto:u=>p.goto(u),ev:s=>p.evaluate(s),size:(w,h)=>p.setViewportSize({width:w,height:h}),gesture:async(x,y,drag)=>{await p.mouse.move(x,y);await p.mouse.down();if(drag)await p.mouse.move(x,y-62,{steps:7});await p.mouse.up();},close:()=>b.close()};
 }
 async function firefox(){
  const portServer=net.createServer();await new Promise(r=>portServer.listen(0,"127.0.0.1",r));const port=portServer.address().port;await new Promise(r=>portServer.close(r));
@@ -46,9 +46,10 @@ async function firefox(){
  const tree=await call("browsingContext.getTree",{});context=tree.contexts[0].context;}catch(e){socket.close();ff.kill();throw e;}
  const ev=async expr=>{const reply=await call("script.evaluate",{expression:expr,target:{context},awaitPromise:true});if(reply.type==="exception")throw Error(reply.exceptionDetails.text);return reply.result.value;};
  const gesture=(x,y,drag)=>call("input.performActions",{context,actions:[{type:"pointer",id:"mouse",parameters:{pointerType:"mouse"},actions:[{type:"pointerMove",x,y,duration:40},{type:"pointerDown",button:0},...(drag?[{type:"pointerMove",x,y:y-62,duration:110}]:[]),{type:"pointerUp",button:0}]}]});
- return {gesture,goto:u=>call("browsingContext.navigate",{context,url:u,wait:"complete"}),ev,size:(w,h)=>call("browsingContext.setViewport",{context,viewport:{width:w,height:h}}),close:async()=>{try{await call("browser.close",{})}catch{}socket.close();ff.kill(); /* The browser removes its temporary files on exit; never touch an existing profile. */}};
+ return {shot:async file=>fs.writeFileSync(file,Buffer.from((await call("browsingContext.captureScreenshot",{context})).data,"base64")),gesture,goto:u=>call("browsingContext.navigate",{context,url:u,wait:"complete"}),ev,size:(w,h)=>call("browsingContext.setViewport",{context,viewport:{width:w,height:h}}),close:async()=>{try{await call("browser.close",{})}catch{}socket.close();ff.kill(); /* The browser removes its temporary files on exit; never touch an existing profile. */}};
 }
-(async()=>{
+module.exports={chrome,firefox,wait,sleep,javascriptErrors};
+if(require.main===module)(async()=>{
  await new Promise(r=>server.listen(0,"127.0.0.1",r));const base="http://127.0.0.1:"+server.address().port;
  try{launched=await(testFirefox?firefox():chrome());const {ev,size}=launched;
  const pick=async id=>ev('(()=>{const s=document.querySelector("#feedSetSelect");s.value='+JSON.stringify(id)+';s.dispatchEvent(new Event("change",{bubbles:true}));return true;})()');

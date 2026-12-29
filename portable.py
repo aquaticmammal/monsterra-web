@@ -72,7 +72,7 @@ def light(package):
                 if not selected:continue
                 rows = ''.join(headline(doc['stories'][k],hosts) for k in selected)
                 body.append(f'<section><h2>{h(lane["lane"])}</h2><ol start="{start+1}">{rows}</ol></section>')
-            policy="img-src 'self' "+' '.join('https://'+host for host in sorted(hosts))
+            policy="img-src 'self' data: "+' '.join('https://'+host for host in sorted(hosts))
             pages[path] = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="{policy}">
@@ -84,6 +84,7 @@ def light(package):
 <h1>{label}</h1><small>{stamp}</small>
 {turns}<div class="lanes">{''.join(body) or '<p>No published headlines on this desk.</p>'}</div>
 {turns if count>1 else ''}<p><a href="#top">Top ↑</a> · Times in UTC · No automatic photos or counting. Story and translation links leave Monsterra.</p>
+<p><a href="{root}album/">Image River · choose a small archive photo by size</a></p>
 </main></body></html>"""
     require(pages.keys()<=allowed(),'unknown light path')
     return pages
@@ -130,5 +131,34 @@ def offline(package, module, thumbnails):
         name=photo['file']
         require(urlsplit(photo['url']).scheme=='https','agency record URL')
         catalog['plates'].append({**photo,**record('../assets/river-archive/'+name,thumbnails[name])})
+    files['light/album/index.html']=album(catalog['plates'])
     store('catalog.json',catalog)
     return files
+
+
+def album(plates):
+    parts=["""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="img-src 'self' data:">
+<title>Image River | Monsterra Light</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../ink.css">
+<script defer src="../ink.js"></script></head><body>
+<header><a class="brand" href="../">Monsterra <i>Light</i></a>
+<a href="../../#image-river">River</a><a href="../../offline/">Offline</a></header>
+<main><h1>Image River</h1><p>Fourteen archive photographs from NASA and NOAA, separate from the news.
+Tap a size to load just that local image. Sizes are exact file bytes before caching.
+Credits link to the original records.</p><div class="lanes">"""]
+    for channel in dict.fromkeys(p['channel'] for p in plates):
+        parts.append('<section><h2>'+h(channel)+'</h2><ul>')
+        for p in plates:
+            if p['channel']!=channel:continue
+            path='../'+p['path']
+            parts.append(f"""<li><b>{h(p['title'])}</b> &middot; {h(p['date'])}
+            <footer><a href="{h(p['url'])}">{h(p['credit'])}</a>
+            <button hidden aria-expanded="false" data-plate="{h(path)}">Photo &middot; {p['bytes']:,} B</button>
+            <noscript><a href="{h(path)}">Photo &middot; {p['bytes']:,} B</a></noscript></footer></li>""")
+        parts.append('</ul></section>')
+    parts.append("""</div><p>No endorsement is implied.
+    <a href="https://www.nasa.gov/nasa-brand-center/images-and-media/">NASA usage</a> &middot;
+    <a href="https://oceanexplorer.noaa.gov/faqs/">NOAA usage</a></p></main></body></html>""")
+    return ''.join(parts)

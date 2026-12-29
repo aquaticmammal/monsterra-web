@@ -38,12 +38,12 @@ export default function registerLuckyLaneModule(global) {
     { id: "col-right", label: "Right Vine", cells: [[2, 0], [2, 1], [2, 2]] }
   ];
   const GALLERY_IMAGES = [
-    "assets/placeholders/real-clover-dew-autumn-leaves.jpg",
-    "assets/placeholders/real-forest-stream-mossy-rocks.jpg",
-    "assets/placeholders/real-wildflower-meadow-glasgow.jpg",
-    "assets/placeholders/real-lichen-rock-texture.jpg",
-    "assets/placeholders/real-fern-forest-floor-baikal.jpg",
-    "assets/placeholders/real-lake-alpine-markleeville.jpg"
+    "assets/backdrops/botanical-canopy-02.svg",
+    "assets/backdrops/landscape-ridge-02.svg",
+    "assets/backdrops/botanical-garden-12.svg",
+    "assets/backdrops/texture-moss-05.svg",
+    "assets/backdrops/botanical-fern-07.svg",
+    "assets/backdrops/landscape-lake-04.svg"
   ];
   const CHARM_EMOJIS = ["\u{1F331}", "\u{1F33F}", "\u{1F340}", "\u{1F33B}", "\u{1F319}", "\u2728", "\u{1FA99}", "\u{1F4F0}", "\u{1F40C}", "\u{1FAB2}"];
   const IDLE_MESSAGES = [

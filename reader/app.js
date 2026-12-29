@@ -572,7 +572,7 @@ function setSpeed(value, { persist = true, announce = false } = {}) {
 function applyVisualQuality() {
   document.body.dataset.visualQuality = state.visualQuality;
   if (!qualityToggle) return;
-  qualityToggle.textContent = "Rich";
+  qualityToggle.textContent = state.visualQuality === "rich" ? "Rich" : "Rich off";
   qualityToggle.classList.toggle("is-active", state.visualQuality === "rich");
   qualityToggle.setAttribute("aria-pressed", String(state.visualQuality === "rich"));
   qualityToggle.title = state.visualQuality === "smooth"

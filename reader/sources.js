@@ -19,6 +19,7 @@ function openLaneSources(index){
  if(!wasPaused)setPaused(true,{announce:false});
  function build(){
     const groups=new Map(), wide=scope.checked;
+    get('sourcesLabel').textContent=wide?'Entire desk':lane.lane;
     // Changing the sort on an aggregate may stripe stories across arbitrary lanes.
     const keys=wide?Object.keys(doc.stories):visible;
     for(const key of keys){
@@ -31,7 +32,7 @@ function openLaneSources(index){
     const fragment=document.createDocumentFragment(),cards=[];
     for(const [id,rows] of groups){
       const pub=PUBLISHERS[id], checked=doc.sources[id];
-      const carried=checked && (checked<doc.checked || entry.freshness==='retained');
+      const carried=checked && (checked<doc.checked || (entry.checked===doc.checked && entry.freshness==='retained'));
       const item=document.createElement('details'),summary=document.createElement('summary');
       summary.append(make('strong',pub.name),make('span',String(rows.length)));
       const desc=checked?(carried?'Carried · ':'Source checked · ')+instant(checked):

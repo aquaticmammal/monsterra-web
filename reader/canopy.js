@@ -18,7 +18,8 @@
  layout();compact.addEventListener('change',layout);
  get('options').onclick=()=>{
    more.open=false;
-   get('provenance').textContent=get('edition').title||get('edition').textContent;
+   const badge=get('edition');
+   get('provenance').textContent=(badge.title||badge.textContent)+(validPending()?' · A newer edition is waiting.':'');
    settings.showModal();
  };
  settings.addEventListener('close',()=>{more.open=false});
