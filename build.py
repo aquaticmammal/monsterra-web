@@ -7,6 +7,7 @@ import sys
 import time
 from pathlib import Path
 from release_meta import metadata as release_metadata, source_identity, check_deploy, release_head, about
+from text_edition import known_text_paths, text_pages
 from collect import ROOT,sources,desks,publisher_hosts,photo_hosts,validate_catalog,validate_package,json_bytes,require
 
 FIXTURE='--fixture' in sys.argv
@@ -64,6 +65,8 @@ def main():
     release=release_metadata(json.loads(secure_path(ROOT/'releases.json').read_bytes()),package['manifest'],source_identity(ROOT))
     check_deploy(release)
     publication_info={'release.json':json_bytes(release).decode('utf8'),'about.html':about(release)}
+    known_text=known_text_paths()
+    publication_info.update(text_pages(package))
     dest=secure_path(ROOT/('preview' if FIXTURE else 'dist'))
     reader=secure_path(ROOT/'reader')
     files={name:secure_path(reader/name) for name in STATIC}
@@ -76,7 +79,7 @@ def main():
         secure_path(path)
         if path.is_file():
             rel=path.relative_to(dest).as_posix()
-            require(rel in STATIC or rel in known_editions or rel=='editions/index.json' or rel in publication_info,'unexpected output file: '+rel)
+            require(rel in STATIC or rel in known_editions or rel=='editions/index.json' or rel in publication_info or rel in known_text,'unexpected output file: '+rel)
 
     header,meta=header_and_meta(files['_headers'].read_text('utf8'))
     texts={}
@@ -126,6 +129,11 @@ def main():
     # Only remove previously generated catalogued edition files that aren't
     # in the checked manifest. No other files can be touched.
     for name in sorted(known_editions-set(extra)):
+        path=secure_path(dest/name)
+        if path.is_file():path.unlink()
+    # A shorter edition may have fewer paginated text pages. Remove only
+    # catalogued, generated paths that are no longer part of this edition.
+    for name in sorted(known_text-publication_info.keys()):
         path=secure_path(dest/name)
         if path.is_file():path.unlink()
     meta_path=secure_path(dest/'editions/index.json')

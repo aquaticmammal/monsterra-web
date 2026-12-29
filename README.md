@@ -4,6 +4,14 @@
 
 The reader opens on World; the Screen menu contains 25 news desks and eight tools and games. Publishers supply the headlines and photos. The reader loads photos directly from selected publisher image hosts with no referrer. Use Images to switch to the botanical backgrounds. No publisher photos or article bodies are stored in this repository; Image River’s separate dated visual archive includes credited public-domain NASA/NOAA photographs. Opening a publisher link takes you to their site.
 
+## Plain HTML text edition
+
+Each build also creates a text-only reader at `/text/`, with every published news desk,
+original headlines in their lane order (30 per lane per page), publisher links and
+publication times in UTC. It needs no JavaScript, CSS, images, cookies or analytics.
+It is generated from the same validated data as the visual reader on each publication;
+reload to see the current published edition. Archive and Translate links go to external sites.
+
 ## Software version
 
 The reader software release is **1.3**. A news refresh does not increment it.

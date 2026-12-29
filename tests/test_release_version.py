@@ -2,7 +2,9 @@
 import contextlib
 import copy
 import io
+from html.parser import HTMLParser
 import json
+from urllib.parse import urlsplit
 from pathlib import Path
 import shutil
 import subprocess
@@ -14,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import build
 import collect
+from text_edition import PAGE_SIZE, desk_file, known_text_paths, text_pages
 from release_meta import about, check_deploy, metadata, source_identity, version_key
 
 
@@ -83,7 +86,7 @@ class ReleaseVersion(unittest.TestCase):
             package=collect.assemble(rows,then,archive=True)
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
-            for name in ('build.py','release_meta.py','releases.json','collect.py','sources.json'):
+            for name in ('build.py','release_meta.py','releases.json','collect.py','sources.json','text_edition.py'):
                 shutil.copyfile(ROOT/name,root/name)
             shutil.copytree(ROOT/'reader',root/'reader')
             def make(packet):
@@ -125,8 +128,11 @@ class ReleaseVersion(unittest.TestCase):
             self.assertEqual(fresh['source'],release['source'])
             self.assertEqual(fresh['edition']['checked'],then+7200)
             self.assertEqual(set(first),set(second))
-            self.assertEqual({k for k in first if first[k]!=second[k] and not k.startswith('editions/')},
+            self.assertEqual({k for k in first if first[k]!=second[k] and not k.startswith(('editions/','text/'))},
                              {'about.html','release.json'})
+            self.assertTrue(all(first[k]!=second[k] for k in first if k.startswith('text/')))
+            self.assertEqual({k:v for k,v in second.items() if k.startswith('text/')},
+                             {k:v.encode('utf8') for k,v in text_pages(later).items()})
             self.assertEqual(fresh['confirmedReleases'],release['confirmedReleases'])
             # Conversely, new software can serve the very same news snapshot.
             ledger=copy.deepcopy(self.ledger)
@@ -135,10 +141,104 @@ class ReleaseVersion(unittest.TestCase):
             (root/'releases.json').write_text(json.dumps(ledger),encoding='utf-8')
             changed=make(later)
             self.assertEqual(json.loads(changed['release.json'])['softwareVersion'],ver)
-            self.assertEqual({k:v for k,v in second.items() if k.startswith('editions/')},
-                             {k:v for k,v in changed.items() if k.startswith('editions/')})
+            self.assertEqual({k:v for k,v in second.items() if k.startswith(('editions/','text/'))},
+                             {k:v for k,v in changed.items() if k.startswith(('editions/','text/'))})
+            # A shorter verified packet must remove obsolete catalogued text
+            # pages, not accidentally retain old headlines or delete extras.
+            old_files = {k for k in second if k.startswith('text/') and '/page-' in k}
+            self.assertTrue(old_files)
+            with contextlib.redirect_stdout(io.StringIO()):
+                short = collect.assemble({sid:items[:1] for sid,items in rows.items()},
+                                         then+10800, archive=True)
+            short_files = set(make(short))
+            self.assertFalse((old_files - text_pages(short).keys()) & short_files)
+            self.assertTrue(set(text_pages(short)) <= short_files)
             (root/'preview'/'outside-allowlist.txt').write_text('guard')
             with self.assertRaises(subprocess.CalledProcessError):make(package)
+
+
+class TextEdition(unittest.TestCase):
+    def test_plain_html_complete_safe_paginated_output(self):
+        then = 1800000000
+        title = '<script>alert("x")</script> & text'
+        rows = {sid:[[title if i==0 else 'Local headline '+str(i),
+                     v['site'].rstrip('/')+'/text-fixture-'+sid+'-'+str(i)+'?a=1&b=2',
+                     then-i,''] for i in range(12)]
+                for sid,v in collect.sources.items() if v['enabled']}
+        with contextlib.redirect_stdout(io.StringIO()):
+            package=collect.assemble(rows,then,archive=True)
+        collect.validate_package(package,then,fixture=True)
+        files=text_pages(package)
+        self.assertLessEqual(files.keys(),known_text_paths())
+        self.assertIn('Dated archive (not live)',files['text/index.html'])
+        self.assertIn('&lt;script&gt;', ''.join(files.values()))
+        self.assertIn('href="latest.txt"', files['text/index.html'])
+
+        class Parser(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True)
+                self.links=[];self.headlines=[];self.in_list=False;self.first=False
+            def handle_starttag(self, tag, attrs):
+                attrs=dict(attrs)
+                if tag in {'script','style','img','link','iframe','object','embed','form','video','audio','svg'}:
+                    raise AssertionError('non-text element '+tag)
+                if any(a.startswith('on') or a in ('src','style','srcset') for a in attrs):
+                    raise AssertionError('runtime/resource attribute')
+                if tag=='ol': self.in_list=True;self.headlines.append([])
+                if tag=='li' and self.in_list: self.first=True
+                if tag=='a':
+                    self.links.append(attrs['href'])
+                    if self.first:
+                        self.headlines[-1].append(attrs['href']);self.first=False
+            def handle_endtag(self,tag):
+                if tag=='ol':self.in_list=False;self.first=False
+        parsed={}
+        from posixpath import normpath, dirname, join
+        for file,html in files.items():
+            if not file.endswith('.html'): continue
+            p=Parser();p.feed(html);parsed[file]=p
+            for link in p.links:
+                if urlsplit(link).scheme:
+                    self.assertEqual(urlsplit(link).scheme,'https')
+                else:
+                    path=normpath(join(dirname(file),link))
+                    if link.endswith('/'):path=normpath(join(path,'index.html'))
+                    self.assertTrue(path in files or path=='index.html',(file,link,path))
+            self.assertLessEqual(sum(map(len,p.headlines)),3*PAGE_SIZE)
+        self.assertEqual(len([x for x in parsed if x.count('/')==2]),25)
+        seen=set()
+        for info in package['manifest']['desks']:
+            data=package['editions'].get(info['id'])
+            if not data:continue
+            nth=max((len(lane)+PAGE_SIZE-1)//PAGE_SIZE for lane in data['lanes'])
+            for i in range(nth):
+                expected=[[data['stories'][key][2] for key in lane[i*PAGE_SIZE:(i+1)*PAGE_SIZE]]
+                          for lane in data['lanes'] if lane[i*PAGE_SIZE:(i+1)*PAGE_SIZE]]
+                self.assertEqual(parsed[desk_file(info['id'],i+1)].headlines,expected)
+                seen.update(u for lane in expected for u in lane)
+        dump=files['text/latest.txt']
+        urls=[line for line in dump.splitlines() if line.startswith('https://')]
+        self.assertEqual(set(urls),seen)
+        self.assertEqual(len(urls),len(seen))
+
+    def test_unavailable_and_retained_status(self):
+        then=1800000000
+        rows={sid:[['Headline '+str(i),v['site'].rstrip('/')+'/row-'+sid+'-'+str(i),then-i,'']
+                   for i in range(8)] for sid,v in collect.sources.items() if v['enabled']}
+        with contextlib.redirect_stdout(io.StringIO()):
+            before=collect.assemble(rows,then)
+            after=collect.assemble({},then+7200,before['editions'])
+        collect.validate_package(after,then+7200)
+        files=text_pages(after)
+        self.assertIn('Retained from an earlier check',files[desk_file('world')])
+        self.assertIn('desk checked ',files[desk_file('world')])
+        with contextlib.redirect_stdout(io.StringIO()):
+            empty=collect.assemble({},then,archive=True)
+        collect.validate_package(empty,then,fixture=True)
+        out=text_pages(empty)
+        self.assertEqual(len(out),27)
+        self.assertIn('Unavailable: no verified edition',out[desk_file('world')])
+        self.assertIn('No headlines available.',out[desk_file('world')])
 
 
 if __name__=='__main__':

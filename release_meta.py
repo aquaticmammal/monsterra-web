@@ -106,5 +106,6 @@ a{{color:#b6e9ce;text-underline-offset:.18em}}a:focus-visible{{outline:2px solid
 Each desk has its own check time. Refreshing the news does not change the software version.</p>
 <h2>Release notes</h2><ul>{notes}</ul>
 <p>Recorded stable baseline: {escape(base['version'])} at <code>{escape(base['sourceCommit'][:12])}</code>.</p>
+<p><a href="text/">Text-only reader (no JavaScript)</a></p>
 <p><a href="release.json">Machine-readable release details</a></p></main></body></html>
 '''
