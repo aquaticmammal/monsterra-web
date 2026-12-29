@@ -1158,6 +1158,11 @@ function relayoutVirtualItems(virtual) {
   virtual.items.forEach((item) => {
     item.height = itemHeightFor(item);
     item.offset = offset;
+    const shell = virtual.mounted?.get(item);
+    if (shell) {
+      shell.style.height = `${item.height}px`;
+      shell.style.transform = `translate3d(0, ${item.offset}px, 0)`;
+    }
     offset += item.height;
   });
 
@@ -2212,11 +2217,24 @@ window.addEventListener("pagehide", () => {
 
 window.addEventListener("resize", () => {
   state.laneMotion.forEach((motion, index) => {
-    if (motion.virtual) {
-      relayoutVirtualItems(motion.virtual);
-      renderVirtualLane(index, { force: true });
+    const virtual = motion.virtual;
+    if (!virtual || !motion.track) {
+      updateLaneMetrics(index);
+      return;
     }
+    // Preserve the same slot and its fractional position instead of retaining
+    // absolute pixels when the card height changes. Item identity also handles
+    // dividers and intentionally repeated articles.
+    const pos = motion.track.scrollTop;
+    const anchor = virtual.items[firstVirtualIndexAt(virtual.items, pos)];
+    const ratio = anchor ? Math.max(0, Math.min(1, (pos - anchor.offset) / anchor.height)) : 0;
+    relayoutVirtualItems(virtual);
     updateLaneMetrics(index);
+    if (anchor) {
+      motion.position = anchor.offset + ratio * anchor.height;
+      applyAutonomousLanePosition(index);
+    }
+    renderVirtualLane(index);
   });
 });
 
