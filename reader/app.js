@@ -788,6 +788,7 @@ function clearLaneInteractionTimers(motion) {
   window.clearTimeout(motion.hoverLeaveTimer);
   motion.hoverEnterTimer = 0;
   motion.hoverLeaveTimer = 0;
+  clearLaneTouches(motion);
 }
 
 function renderLanes(feedSet) {
@@ -813,6 +814,7 @@ function renderLanes(feedSet) {
     nativeTouch: false,
     touchPointers: new Set(),
     nativeTouches: new Set(),
+    nativeTouchTargets: new Map(),
     dragging: false,
     dragged: false,
     lastY: 0,
@@ -2009,15 +2011,35 @@ function setupLaneInteraction() {
 
     // Pointercancel arrives at the start of a native pan on some browsers,
     // not the end of the finger contact. TouchEvents keep that contact alive.
-    track.addEventListener("touchstart", (event) => {
-      for (const touch of event.changedTouches) motion.nativeTouches.add(touch.identifier);
-      beginNativeTouch(motion, index);
-    }, { passive: true });
-
     const releaseTouch = (event) => {
-      for (const touch of event.changedTouches) motion.nativeTouches.delete(touch.identifier);
+      for (const touch of event.changedTouches) {
+        motion.nativeTouches.delete(touch.identifier);
+        const target = motion.nativeTouchTargets.get(touch.identifier);
+        if (target) {
+          motion.nativeTouchTargets.delete(touch.identifier);
+          if (![...motion.nativeTouchTargets.values()].includes(target)) {
+            target.removeEventListener("touchend", releaseTouch);
+            target.removeEventListener("touchcancel", releaseTouch);
+          }
+        }
+      }
+      if (!motion.nativeTouches.size) motion.touchPointers.clear();
       motion.lastNativeScrollAt = performance.now();
     };
+    track.addEventListener("touchstart", (event) => {
+      for (const touch of event.changedTouches) {
+        motion.nativeTouches.add(touch.identifier);
+        // A fast native pan may virtualize the original target out of the
+        // DOM. Keep release handling on that exact target until touch end.
+        // TouchEvents still target the element where the finger went down.
+        const target = touch.target;
+        motion.nativeTouchTargets.set(touch.identifier, target);
+        target.addEventListener("touchend", releaseTouch, { passive: true });
+        target.addEventListener("touchcancel", releaseTouch, { passive: true });
+        motion.releaseNativeTouch = releaseTouch;
+      }
+      beginNativeTouch(motion, index);
+    }, { passive: true });
     track.addEventListener("touchend", releaseTouch, { passive: true });
     track.addEventListener("touchcancel", releaseTouch, { passive: true });
 
@@ -2212,13 +2234,19 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("blur", clearNativeTouches);
 
-function clearNativeTouches() {
-  for (const motion of state.laneMotion) {
-    if (!motion.nativeTouch) continue;
-    motion.touchPointers.clear();
-    motion.nativeTouches.clear();
-    motion.lastNativeScrollAt = performance.now();
+function clearLaneTouches(motion) {
+  if (!motion.nativeTouch) return;
+  for (const target of new Set(motion.nativeTouchTargets.values())) {
+    target.removeEventListener("touchend", motion.releaseNativeTouch);
+    target.removeEventListener("touchcancel", motion.releaseNativeTouch);
   }
+  motion.nativeTouchTargets.clear();
+  motion.touchPointers.clear();
+  motion.nativeTouches.clear();
+  motion.lastNativeScrollAt = performance.now();
+}
+function clearNativeTouches() {
+  for (const motion of state.laneMotion) clearLaneTouches(motion);
 }
 
 window.addEventListener("pagehide", () => {
