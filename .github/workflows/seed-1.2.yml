@@ -1,0 +1,78 @@
+name: Monsterra 1.2 original address release
+on:
+  push:
+    branches: ['release-seed/1.2-original']
+permissions:
+  contents: read
+concurrency:
+  group: monsterra-edition-refs/heads/main
+  cancel-in-progress: false
+jobs:
+  seed:
+    if: github.ref == 'refs/heads/release-seed/1.2-original'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          ref: 3815a1972a50e571c1cf10903d0abd25b113f616
+      - name: Verify exact release tree
+        run: |
+          test "$(git rev-parse HEAD)" = 3815a1972a50e571c1cf10903d0abd25b113f616
+          test "$(git rev-parse HEAD^{tree})" = a994776bf017e4a20b80cccce0390d51bcfd23c0
+          python3 -B tests.py
+          python3 -B -m unittest discover -s tests -p test_release_version.py
+          node --check reader/app.js
+          node --check reader/edition.js
+          node --check reader/hosted-modules/hosted-modules.js
+          node --check reader/hosted-modules/lucky-lane.js
+          node --check reader/hosted-modules/epiphyte-arcade.js
+          node --check reader/hosted-modules/little-greenhouse/greenhouse.js
+      - name: Collect fresh edition from validated 1.1 prior
+        run: |
+          python3 -B collect.py --previous https://monsterra-news.pages.dev
+          python3 -B build.py
+          python3 -B -c "import json; r=json.load(open('dist/release.json')); assert r['softwareVersion']=='1.2' and r['channel']=='stable' and not r['edition']['archive'] and r['source']['commit']=='3815a1972a50e571c1cf10903d0abd25b113f616' and r['source']['workingTree']=='clean'; print('Release verified:',r['softwareVersion'],r['source']['commit'],r['edition']['checked'])"
+      - run: npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund wrangler@4.177.0
+      - name: Verify exact original project and record rollback deployment
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 -B - <<'PY'
+          import json,os,urllib.request
+          account=os.environ['CLOUDFLARE_ACCOUNT_ID']
+          token=os.environ['CLOUDFLARE_API_TOKEN']
+          api='https://api.cloudflare.com/client/v4/accounts/'+account+'/pages/projects/monsterra-news'
+          req=urllib.request.Request(api,headers={'Authorization':'Bearer '+token})
+          with urllib.request.urlopen(req,timeout=25) as r: p=json.load(r)['result']
+          assert p.get('name')=='monsterra-news' and p.get('subdomain')=='monsterra-news.pages.dev' and p.get('production_branch')=='main' and not p.get('source'), 'Unexpected original project; no upload'
+          prior=p.get('canonical_deployment')
+          assert prior and prior.get('id'), 'No confirmed previous production deployment; no upload'
+          print('Original project verified; rollback deployment:',prior['id'])
+          PY
+      - name: Publish checked 1.2 only to original project
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          "$RUNNER_TEMP/tools/node_modules/.bin/wrangler" pages deploy dist --project-name monsterra-news --branch main --commit-dirty=true
+      - name: Verify public production release and exact edition packet
+        run: |
+          python3 -B - <<'PY'
+          import json,hashlib,time,urllib.request
+          from pathlib import Path
+          expected=json.loads(Path('dist/release.json').read_text())
+          for attempt in range(18):
+              try:
+                  for file in ('release.json','editions/index.json','editions/world.json','editions/iran-palestine.json'):
+                      with urllib.request.urlopen('https://monsterra-news.pages.dev/'+file+'?release_check='+str(int(time.time())),timeout=8) as r: data=r.read(8*1024*1024)
+                      assert data==Path('dist',file).read_bytes(), 'public '+file+' differs from seed'
+                  print('Public exact release verified:',expected['softwareVersion'],expected['source']['commit'],expected['edition']['checked'])
+                  break
+              except Exception as e:
+                  if attempt==17: raise
+                  print('Waiting for public propagation:',type(e).__name__)
+                  time.sleep(5)
+          PY
