@@ -1540,6 +1540,16 @@ function statsSnapshot(fps) {
   const byteTotal = state.stats.bytes.feed + state.stats.bytes.json + state.stats.bytes.article + imageBytes;
   const imageTotal = state.stats.images.realRss + state.stats.images.hydrated + state.stats.images.placeholders;
   const placeholderPercent = imageTotal ? Math.round((state.stats.images.placeholders / imageTotal) * 100) : 0;
+  // Diagnostics are sampled only when requested. No layout read is needed;
+  // mounted cards include overscan and are not a count of all visible photos.
+  const mountedPhotos = { loaded: 0, waiting: 0, fallback: 0, imagesOff: 0 };
+  for (const card of feedGrid.querySelectorAll(".story-card")) {
+    const image = card.querySelector("img");
+    if (!state.imageAssist) mountedPhotos.imagesOff += 1;
+    else if (!card.classList.contains("has-real-image")) mountedPhotos.fallback += 1;
+    else if (image?.complete && image.naturalWidth > 0) mountedPhotos.loaded += 1;
+    else mountedPhotos.waiting += 1;
+  }
   const feedSet = getSelectedFeedSet();
   const customPaces = state.laneMotion
     .map((motion, index) => Math.abs(motion?.speedBias || 0) >= LANE_SPEED_RESET_EPSILON ? `${index + 1}:${formatSigned(motion.speedBias)}` : "")
@@ -1562,6 +1572,7 @@ function statsSnapshot(fps) {
     renderP95: percentile(state.virtualRenderSamples, 0.95),
     byteTotal,
     placeholderPercent,
+    mountedPhotos,
     feedSet,
     customPaces: customPaces || "none"
   };
@@ -1579,7 +1590,8 @@ function statsTooltip(snapshot) {
     `Edition requests ${stats.feedRequests.success}/${stats.feedRequests.total} ok, ${stats.feedRequests.failed} failed, ${stats.feedRequests.pending} pending`,
     `Cache ${stats.cache.hits} hits, ${stats.cache.misses} misses, ${stats.cache.stale} stale`,
     `Bytes total ${formatBytes(snapshot.byteTotal)} feed ${formatBytes(stats.bytes.feed)} json ${formatBytes(stats.bytes.json)} article ${formatBytes(stats.bytes.article)} img ${formatBytes(stats.bytes.images)}`,
-    `Images RSS ${stats.images.realRss} hydrated ${stats.images.hydrated} placeholders ${stats.images.placeholders} broken ${stats.images.brokenFallbacks}`,
+    `Publisher photo addresses: ${stats.images.realRss + stats.images.hydrated} supplied, ${stats.images.placeholders} missing (unique desk stories)`,
+    `Mounted cards, including overscan: ${snapshot.mountedPhotos.loaded} loaded, ${snapshot.mountedPhotos.waiting} waiting/lazy, ${snapshot.mountedPhotos.fallback} art, ${snapshot.mountedPhotos.imagesOff} image-off; ${stats.images.brokenFallbacks} image error events this session`,
     `Reddit items ${stats.reddit.items}, outbound ${stats.reddit.outbound}, retained ${stats.reddit.retained}`,
     `Toggles ${state.visualQuality}, images ${state.imageAssist ? "on" : "off"}, ${state.paused ? "paused" : "moving"}, topbar ${state.toolbarCollapsed ? "hidden" : "shown"}`,
     `Custom pace ${snapshot.customPaces}`
@@ -1597,8 +1609,8 @@ function updatePerfReadout(fps) {
     formatBytes(snapshot.byteTotal),
     `src ${stats.feedRequests.success}/${Math.max(stats.feedRequests.total, 1)}`,
     `fail ${stats.feedRequests.failed}`,
-    `img ${state.activeImageLookups}`,
-    `ph ${snapshot.placeholderPercent}%`
+    `img loaded ${snapshot.mountedPhotos.loaded}`,
+    `no URL ${snapshot.placeholderPercent}%`
   ].join(" · ");
   perfDetails.innerHTML = `
     <span>fps <b>${snapshot.fps.toFixed(1)}</b> avg ${snapshot.fpsAvg.toFixed(1)} low ${snapshot.fpsLow.toFixed(1)}</span>
@@ -1608,7 +1620,8 @@ function updatePerfReadout(fps) {
     <span>requests <b>${stats.feedRequests.success}/${stats.feedRequests.total}</b> fail ${stats.feedRequests.failed} pending ${stats.feedRequests.pending}</span>
     <span>cache <b>${stats.cache.hits}</b> hit ${stats.cache.misses} miss ${stats.cache.stale} stale</span>
     <span>bytes <b>${formatBytes(snapshot.byteTotal)}</b> feed ${formatBytes(stats.bytes.feed)} article ${formatBytes(stats.bytes.article)} img ${formatBytes(stats.bytes.images)}</span>
-    <span>images <b>${stats.images.realRss}</b> rss ${stats.images.hydrated} page ${stats.images.placeholders} ph ${stats.images.brokenFallbacks} broken</span>
+    <span>photo URLs <b>${stats.images.realRss + stats.images.hydrated}</b> supplied ${stats.images.placeholders} missing</span>
+    <span>mounted photos <b>${snapshot.mountedPhotos.loaded}</b> loaded ${snapshot.mountedPhotos.waiting} waiting/lazy ${snapshot.mountedPhotos.fallback} art ${snapshot.mountedPhotos.imagesOff} off · ${stats.images.brokenFallbacks} image errors</span>
     <span>reddit <b>${stats.reddit.items}</b> items ${stats.reddit.outbound} out ${stats.reddit.retained} kept</span>
     <span>${state.visualQuality} · images ${state.imageAssist ? "on" : "off"} · ${state.paused ? "paused" : "moving"} · pace ${snapshot.customPaces}</span>
   `;
