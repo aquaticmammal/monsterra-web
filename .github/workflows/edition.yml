@@ -25,6 +25,8 @@ jobs:
           persist-credentials: false
       - run: |
           python3 -B tests.py
+          python3 -B -m unittest discover -s tests -p test_release_version.py
+          node --check reader/readership.js
           node --check reader/app.js
           node --check reader/edition.js
           node --check reader/hosted-modules/hosted-modules.js
@@ -43,7 +45,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && (inputs.publish || (github.event_name == 'schedule' && vars.AUTOPUBLISH == 'yes'))
     needs: check
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -52,11 +54,24 @@ jobs:
         with:
           name: verified-edition
       - run: python3 -B build.py
+        env:
+          MONSTERRA_READERSHIP_ENABLE_BUILD: ${{ vars.MONSTERRA_READERSHIP_ENABLE_BUILD }}
       - run: npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund wrangler@4.177.0
-      - name: Publish static files only
+      - name: Publish checked edition to Cloudflare
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MONSTERRA_READERSHIP_ENABLE_BUILD: ${{ vars.MONSTERRA_READERSHIP_ENABLE_BUILD }}
         run: |
           test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || exit 1
-          "$RUNNER_TEMP/tools/node_modules/.bin/wrangler" pages deploy dist --project-name monsterra-news --branch main --commit-dirty=true
+          if [ "$MONSTERRA_READERSHIP_ENABLE_BUILD" = "1" ]; then
+            mkdir "$RUNNER_TEMP/monsterra-approved-publish"
+            cp -a dist "$RUNNER_TEMP/monsterra-approved-publish/dist"
+            cp -a analytics/deployment/functions "$RUNNER_TEMP/monsterra-approved-publish/functions"
+            cp analytics/deployment/logic.mjs analytics/deployment/catalog.mjs "$RUNNER_TEMP/monsterra-approved-publish/"
+            cp analytics/deployment/_routes.json "$RUNNER_TEMP/monsterra-approved-publish/dist/_routes.json"
+            cd "$RUNNER_TEMP/monsterra-approved-publish"
+            "$RUNNER_TEMP/tools/node_modules/.bin/wrangler" pages deploy dist --project-name monsterra-news --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=true
+          else
+            "$RUNNER_TEMP/tools/node_modules/.bin/wrangler" pages deploy dist --project-name monsterra-news --branch main --commit-dirty=true
+          fi

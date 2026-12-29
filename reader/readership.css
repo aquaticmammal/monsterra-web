@@ -1,0 +1,36 @@
+/* The only public statistic: a compact, fixed-footprint mechanical counter. */
+.readership-slot {display:flex;align-items:center;justify-content:flex-end;min-width:0;grid-column:1/-1;min-height:23px}
+.readership-counter {font:inherit;display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--ink,#e6ead9);padding:2px 3px;cursor:pointer}
+.readership-counter:focus-visible {outline:2px solid #d1e6af;outline-offset:2px}
+.readership-label {font-size:10px;letter-spacing:.09em;white-space:nowrap;font-weight:700}
+.readership-digits {display:inline-flex;justify-content:flex-end;align-items:center;min-width:6.4em;min-height:18px;font:700 13px/1 ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums;color:#dff6b9;background:#111a15;border:1px solid #526047;padding:1px 2px;gap:1px}
+.readership-digit {display:inline-block;min-width:1ch;text-align:center;background:linear-gradient(#344334,#14221a 49%,#08140d 50%,#263d28);animation:readership-roll .22s ease-out}
+@keyframes readership-roll {from {transform:translateY(-2px);opacity:.35}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.readership-digit{animation:none}}
+.readership-privacy {color:#e8f3df;background:#152820;border:1px solid #839473;max-width:min(34rem,calc(100vw - 32px));max-height:80vh;overflow:auto;padding:1rem}
+.readership-privacy::backdrop {background:#05120ec7}
+.readership-privacy h2 {font-size:1.2rem;margin:0 0 .5em}
+.readership-privacy p {margin:.6em 0;font-size:.95rem;line-height:1.45}
+.readership-privacy label {display:flex;gap:.6em;align-items:center}
+.readership-privacy button {margin-top:.8em;padding:.5em .9em;font:inherit}
+.readership-privacy-link {font-size:10px;color:#b9c7ad;text-decoration:underline;text-underline-offset:2px}
+
+/* Keep the new counter in the existing header grid, not on a separate
+   full-width row that pushes the main controls below the clocks. This
+   applies only to layouts that include the readership slot. */
+@media(min-width:1381px){
+  .toolbar-main:has(.readership-slot){grid-template-rows:auto minmax(0,auto) minmax(0,auto);row-gap:8px}
+  .toolbar-main:has(.readership-slot) .world-clocks{grid-column:1;grid-row:2;justify-content:flex-start;flex-wrap:wrap;gap:6px 14px}
+  .toolbar-main:has(.readership-slot) .readership-slot{grid-column:1;grid-row:3;justify-content:flex-start}
+  .toolbar-main:has(.readership-slot) .controls{grid-column:2;grid-row:2 / span 2}
+}
+@media(min-width:380px) and (max-width:1380px){
+  .toolbar-main:has(.readership-slot){grid-template-columns:minmax(0,1fr) auto;column-gap:4px}
+  .toolbar-main:has(.readership-slot) .world-clocks{grid-column:1;grid-row:2;justify-content:flex-start;flex-wrap:wrap;gap:2px 7px}
+  .toolbar-main:has(.readership-slot) .readership-slot{grid-column:2;grid-row:2;min-height:20px}
+  .toolbar-main:has(.readership-slot) .controls{grid-column:1/-1;grid-row:3}
+}
+@media(min-width:721px) and (max-width:1380px){
+  .toolbar-main:has(.readership-slot){row-gap:8px}
+  .toolbar-main:has(.readership-slot) .world-clocks{gap:4px 14px}
+}

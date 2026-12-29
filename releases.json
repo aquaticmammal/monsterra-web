@@ -1,8 +1,9 @@
 {
-  "softwareVersion": "1.2",
-  "lastConfirmed": "1.1",
+  "softwareVersion": "1.3",
+  "lastConfirmed": "1.2",
   "confirmedReleases": {
-    "1.1": "4d63f2f6064b01b97cdcd317518f180b8573e66a"
+    "1.1": "4d63f2f6064b01b97cdcd317518f180b8573e66a",
+    "1.2": "3815a1972a50e571c1cf10903d0abd25b113f616"
   },
   "notes": {
     "1.1": [
@@ -13,6 +14,14 @@
     ],
     "1.2": [
       "Software release identity and history separated from news collection time. Correct action targets, reusable cards, stable reading position, touch and motion handling, and refresh diagnostics. Improved source retention and bounded photo metadata retrieval and retry."
+    ],
+    "1.3-preview.1": [
+      "Private feature preview: compact Stealth Mode, Image River and anonymous readership counters (disabled until separately provisioned). Arcade staging remains separate from release until verified. No live deployment implied."
+    ],
+    "1.3": [
+      "Image River restores the dated, attributed local visual archive, with optional live publisher photos and classic grid. Stealth suppresses remote photos, read marks, and readership requests.",
+      "The Arcade shelf adds six featured games, public itch.io links, and three explicitly labeled experimental games. Hosted game payloads load only when chosen.",
+      "An anonymous aggregate readership counter is provisioned separately and stays inactive unless the approved production activation is enabled. The existing 25 news editions and 33 screen choices remain unchanged."
     ]
   }
 }

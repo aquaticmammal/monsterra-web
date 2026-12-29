@@ -117,6 +117,7 @@ const pauseToggle = document.querySelector("#pauseToggle");
 const refreshFeeds = document.querySelector("#refreshFeeds");
 const qualityToggle = document.querySelector("#qualityToggle");
 const imageAssistToggle = document.querySelector("#imageAssistToggle");
+const clearReadMarksButton = document.querySelector("#clearReadMarks");
 const toolbarToggle = document.querySelector("#toolbarToggle");
 const speedRange = document.querySelector("#speedRange");
 const feedSetSelect = document.querySelector("#feedSetSelect");
@@ -143,6 +144,7 @@ const state = {
   openedStoryUrls: initialOpenedStoryUrls(),
   visualQuality: initialVisualQuality(),
   imageAssist: initialImageAssist(),
+  photoGeneration: 0,
   perfReadoutMode: initialPerfReadoutMode(),
   toolbarCollapsed: initialToolbarCollapsed(),
   aggregateMode: initialAggregateMode(),
@@ -169,6 +171,10 @@ const state = {
   activeLaneIndex: 0,
   isFastScrolling: false
 };
+
+// The existing Images Off setting is Stealth. No new identity or tracking
+// storage is introduced. Clients must not transmit anything while absent/on.
+window.MonsterraPrivacy = Object.freeze({ isStealth: () => !state.imageAssist });
 
 commandWhisper.className = "command-whisper";
 commandWhisper.setAttribute("role", "status");
@@ -367,7 +373,10 @@ function initialVisualQuality() {
 }
 
 function initialImageAssist() {
-  return readStoredValue(STORAGE_KEYS.imageAssist) !== "off";
+  // A browser that prevents reading the mode preference must not unexpectedly
+  // send publisher photo requests. Images can still be explicitly restored.
+  try { return window.localStorage.getItem(STORAGE_KEYS.imageAssist) !== "off"; }
+  catch { return false; }
 }
 
 function initialPerfReadoutMode() {
@@ -582,23 +591,79 @@ function setVisualQuality(value = state.visualQuality === "rich" ? "smooth" : "r
 
 function applyImageAssistState() {
   document.body.dataset.imageAssist = state.imageAssist ? "on" : "off";
+  document.body.dataset.stealth = state.imageAssist ? "off" : "on";
+  document.body.classList.toggle("quiet", !state.imageAssist);
+  if (clearReadMarksButton) clearReadMarksButton.hidden = state.imageAssist;
   if (!imageAssistToggle) return;
-  imageAssistToggle.textContent = state.imageAssist ? "Images" : "Images off";
+  imageAssistToggle.textContent = state.imageAssist ? "Images" : "Stealth";
   imageAssistToggle.classList.toggle("is-active", state.imageAssist);
   imageAssistToggle.setAttribute("aria-pressed", String(state.imageAssist));
+  imageAssistToggle.setAttribute("aria-label", "Publisher images (off means Stealth)");
   imageAssistToggle.title = state.imageAssist
-    ? "Display publisher photos when available"
-    : "Pictures are hidden";
+    ? "Switch to Stealth: no publisher photo requests or new local read marks"
+    : "Stealth on: restore publisher photos and local read marking. Already sent requests cannot be undone.";
 }
 
 function setImageAssist(enabled = !state.imageAssist, { announce = true, reload = true } = {}) {
+  const savedFocus = typeof captureStoryFocus === "function" ? captureStoryFocus() : null;
+  // Capture the current virtual slots BEFORE changing the card geometry.
+  // The keyboard-focused exact story takes priority if it is in this lane.
+  const modeAnchors = state.laneMotion.map((motion,index) => {
+    const {virtual,track} = motion;
+    if (!virtual || !track) return null;
+    const pos = track.scrollTop;
+    const focused = savedFocus?.index === index && [...(virtual.mounted || [])]
+      .find(([,shell]) => shell.contains(document.activeElement))?.[0];
+    if (focused) return {item:focused,relative:Math.max(0,Math.min(track.clientHeight-64,focused.offset-pos))};
+    const item = virtual.items[firstVirtualIndexAt(virtual.items,pos)];
+    return item ? {item,ratio:Math.max(0,Math.min(1,(pos-item.offset)/item.height))} : null;
+  });
+  const changed = state.imageAssist !== Boolean(enabled);
   state.imageAssist = Boolean(enabled);
+  if (changed) state.photoGeneration += 1;
   if (state.imageAssist) state.imageFailureUntil = new Map(); // Explicit retry after Images off/on.
+  else {
+    // Detach already assigned photos before any further layout work. In-flight
+    // network requests may already have left the browser and cannot be undone.
+    feedGrid.querySelectorAll(".story img").forEach(img => {
+      img.removeAttribute("srcset");
+      img.removeAttribute("src");
+      img.remove();
+    });
+  }
   writeStoredValue(STORAGE_KEYS.imageAssist, state.imageAssist ? "on" : "off");
   applyImageAssistState();
-  if (announce) showWhisper(state.imageAssist ? "Images on" : "Images off");
-  document.body.classList.toggle("quiet", !state.imageAssist);
-  state.laneMotion.forEach((m,i)=>{if(m.virtual){m.virtual.start=-1;renderVirtualLane(i,{force:true});}});
+  if (changed) window.dispatchEvent(new CustomEvent("monsterra:stealth", {detail:{enabled:!state.imageAssist}}));
+  if (announce) showWhisper(state.imageAssist ? "Images on" : "Stealth on");
+  startEmojiGarden();
+  state.laneMotion.forEach((motion,index) => {
+    if (!motion.virtual || !motion.track) return;
+    relayoutVirtualItems(motion.virtual,motion.track);
+    updateLaneMetrics(index);
+    const saved = modeAnchors[index];
+    if (saved) {
+      motion.position = saved.item.offset + (saved.relative !== undefined ? -saved.relative : saved.ratio * saved.item.height);
+      applyAutonomousLanePosition(index);
+    }
+    renderVirtualLane(index,{force:true});
+  });
+  if (savedFocus) {
+    const motion = state.laneMotion[savedFocus.index];
+    const matches = [...(lanes[savedFocus.index]?.querySelectorAll(savedFocus.selector) || [])].filter(a =>
+      !a.hidden && a.href === savedFocus.href && a.closest(".story-card")?.querySelector(".story")?.dataset.originalUrl === savedFocus.original);
+    // Keep the exact surviving focused action visible, without jumping to
+    // another story or changing the native motion algorithm.
+    if (motion?.track && matches.length === 1) {
+      const clip = motion.track.getBoundingClientRect(), box = matches[0].getBoundingClientRect();
+      const delta = box.top < clip.top ? box.top-clip.top : box.bottom > clip.bottom ? box.bottom-clip.bottom : 0;
+      if (delta) {
+        motion.position = motion.track.scrollTop + delta;
+        applyAutonomousLanePosition(savedFocus.index);
+        renderVirtualLane(savedFocus.index);
+      }
+    }
+    restoreStoryFocus(savedFocus);
+  }
 }
 
 function applyPerfReadoutMode() {
@@ -754,7 +819,7 @@ function applyAutonomousLanePosition(index, now = performance.now()) {
 }
 
 function isStoryOpened(url) {
-  return Boolean(url && state.openedStoryUrls.includes(url));
+  return Boolean(state.imageAssist && url && state.openedStoryUrls.includes(url));
 }
 
 function persistOpenedStoryUrls() {
@@ -762,7 +827,7 @@ function persistOpenedStoryUrls() {
 }
 
 function markStoryOpened(url) {
-  if (!url) return;
+  if (!state.imageAssist || !url) return;
 
   state.openedStoryUrls = state.openedStoryUrls.filter((item) => item !== url);
   state.openedStoryUrls.push(url);
@@ -776,6 +841,18 @@ function markStoryOpened(url) {
   });
 }
 
+function clearLocalReadMarks() {
+  try {
+    window.localStorage.removeItem(STORAGE_KEYS.openedStoryUrls);
+  } catch {
+    showWhisper("Could not clear stored read marks");
+    return;
+  }
+  state.openedStoryUrls = [];
+  feedGrid.querySelectorAll(".is-opened-story").forEach(card => card.classList.remove("is-opened-story"));
+  showWhisper("Local read marks cleared");
+}
+
 function selectFeedSet(id, { persist = true } = {}) {
   id = normalizeFeedSetId(id);
   if (!FEED_SETS.some(set => set.id === id)) return;
@@ -783,6 +860,9 @@ function selectFeedSet(id, { persist = true } = {}) {
     window.history[persist ? "pushState" : "replaceState"](null, "", "#" + id);
   }
   if (persist) writeStoredValue(STORAGE_KEYS.selectedSetId, id);
+  if (state.imageAssist && persist && id !== state.selectedSetId) {
+    try { window.MonsterraReadership?.deskSelected(id); } catch { /* Reader navigation is independent of readership. */ }
+  }
   void openHostedDesk(id);
 }
 
@@ -999,11 +1079,70 @@ function estimatedStoryItemHeight() {
 }
 
 function estimatedDividerItemHeight() {
-  return 46;
+  return state.imageAssist ? 46 : 30;
 }
 
-function itemHeightFor(item) {
-  return item.type === "divider" ? estimatedDividerItemHeight() : estimatedStoryItemHeight();
+const stealthLayoutCache = new WeakMap();
+let stealthMeasureContext = null;
+const STEALTH_FONT = '"Trebuchet MS", "Arial Narrow", Arial, sans-serif';
+
+function reservedTextLines(text, width, font, cap) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return 0;
+  const context = stealthMeasureContext || (stealthMeasureContext = document.createElement("canvas").getContext("2d"));
+  if (!context) return Math.max(1,Math.min(cap,Math.ceil(String(text).length*10/width)));
+  context.font = font;
+  const fits = str => context.measureText(str).width <= width;
+  let lines = 1, row = "";
+  for (const word of words) {
+    const joined = row ? row + " " + word : word;
+    if (fits(joined)) { row = joined; continue; }
+    if (row) { lines += 1; row = ""; }
+    if (fits(word)) { row = word; continue; }
+    // Long URLs, CJK and other unspaced headlines wrap safely too.
+    for (const ch of Array.from(word)) {
+      if (row && !fits(row+ch)) { lines += 1; row = ""; }
+      row += ch;
+    }
+    if (lines >= cap) return cap;
+  }
+  return Math.min(cap,lines);
+}
+
+function stealthLayoutFor(story,track) {
+  const phone = window.innerWidth <= 720;
+  const columns = phone ? 1 : window.innerWidth <= 1380 ? 2 : 3;
+  const width = Math.max(85,(track?.clientWidth || window.innerWidth/columns)-22);
+  const known = stealthLayoutCache.get(story);
+  if (known?.width === width && known.phone === phone && known.title === story.title && known.summary === story.summary) return known;
+  const titleSize = phone ? 19 : 18, titleLine = phone ? 24 : 23;
+  const headline = Math.max(1,reservedTextLines(story.title,width,`700 ${titleSize}px ${STEALTH_FONT}`,18));
+  const summary = reservedTextLines(story.summary,width,`400 14px ${STEALTH_FONT}`,2);
+  const actionHeight = phone ? 42 : 32;
+  const copyHeight = 14 + headline*titleLine + (summary ? 2+summary*18 : 0);
+  const footerHeight = 20+3+actionHeight+5;
+  const result = {width,phone,title:story.title,summary:story.summary,headline,summaryLines:summary,actionHeight,copyHeight,footerHeight,height:copyHeight+footerHeight+1};
+  stealthLayoutCache.set(story,result);
+  return result;
+}
+
+function itemHeightFor(item,track) {
+  if (item.type === "divider") return estimatedDividerItemHeight();
+  if (state.imageAssist) {
+    delete item.stealthLayout;
+    return estimatedStoryItemHeight();
+  }
+  item.stealthLayout = stealthLayoutFor(item.story,track);
+  return item.stealthLayout.height;
+}
+
+function applyVirtualItemGeometry(shell,item) {
+  shell.style.height = `${item.height}px`;
+  shell.style.transform = `translate3d(0, ${item.offset}px, 0)`;
+  const names = ["--stealth-copy-h","--stealth-footer-h","--stealth-title-lines","--stealth-summary-lines","--stealth-action-h"];
+  const l = item.stealthLayout;
+  if (l) [`${l.copyHeight}px`,`${l.footerHeight}px`,String(l.headline),String(l.summaryLines),`${l.actionHeight}px`].forEach((v,i)=>shell.style.setProperty(names[i],v));
+  else names.forEach(name=>shell.style.removeProperty(name));
 }
 
 const PHOTO_RETRY_DELAY_MS = 30 * 60 * 1000;
@@ -1029,16 +1168,17 @@ function createStoryItem(story, now) {
   const preferredUrl = preferredUrlFor(story);
   const translateUrl = translateUrlFor(story.originalUrl, story.language);
   const storySeed = `${story.sourceName} ${story.title} ${story.originalUrl}`;
-  const fallbackImage = placeholderImageFor(storySeed);
-  const placeholderFocus = placeholderFocusFor(storySeed);
+  const generation = state.photoGeneration;
+  const fallbackImage = state.imageAssist ? placeholderImageFor(storySeed) : "";
+  const placeholderFocus = state.imageAssist ? placeholderFocusFor(storySeed) : "";
   const failures = state.imageFailureUntil;
-  const approvedPhotoUrl = story.hasRealImage && story.image ? story.image : "";
+  const approvedPhotoUrl = state.imageAssist && story.hasRealImage && story.image ? story.image : "";
   const failedUntil = failures.get(approvedPhotoUrl) || 0;
   if (failedUntil && failedUntil <= Date.now()) failures.delete(approvedPhotoUrl);
   const presentRealImage = Boolean(approvedPhotoUrl && failedUntil <= Date.now());
 
-  node.classList.toggle("has-real-image", presentRealImage);
-  node.classList.toggle("has-placeholder-image", !presentRealImage);
+  node.classList.toggle("has-real-image", state.imageAssist && presentRealImage);
+  node.classList.toggle("has-placeholder-image", state.imageAssist && !presentRealImage);
   node.classList.toggle("is-fresh-story", story.date && now - story.date.getTime() <= RECENT_STORY_MS);
   node.classList.toggle("is-opened-story", isStoryOpened(story.originalUrl));
   storyLink.href = preferredUrl;
@@ -1047,30 +1187,41 @@ function createStoryItem(story, now) {
   storyLink.setAttribute("aria-label", `Open ${story.linkMode === "archive" ? "archive copy" : "original story"} of ${story.title}`);
   storyLink.dataset.originalUrl = story.originalUrl;
   storyLink.dataset.archiveUrl = archiveUrl;
-  storyLink.dataset.imageStatus = presentRealImage ? story.imageStatus : "placeholder";
+  storyLink.dataset.imageStatus = !state.imageAssist ? "stealth" : presentRealImage ? story.imageStatus : "placeholder";
   storyLink.dataset.language = story.language || "en";
   storyLink.dataset.sourceFamily = story.sourceVisual?.family || "";
-  image.referrerPolicy="no-referrer";
-  image.loading="lazy";
-  if (state.imageAssist) image.src = presentRealImage ? approvedPhotoUrl : fallbackImage;
-  image.style.objectPosition = presentRealImage ? "center center" : placeholderFocus;
-  image.alt = "";
-  image.decoding = "async";
-  image.loading = "lazy";
-  image.draggable = false;
-  image.addEventListener("error", () => {
-    state.stats.images.brokenFallbacks += 1;
-    if (!presentRealImage) return; // The local fallback failed; don't request it in a loop.
-    rememberPhotoFailure(failures, approvedPhotoUrl);
-    node.classList.remove("has-real-image");
-    node.classList.add("has-placeholder-image");
-    storyLink.dataset.imageStatus = "placeholder";
-    image.src = fallbackImage;
-    image.style.objectPosition = placeholderFocus;
-  }, { once: true });
+  if (state.imageAssist) {
+    image.referrerPolicy="no-referrer";
+    image.loading="lazy";
+    image.src = presentRealImage ? approvedPhotoUrl : fallbackImage;
+    image.style.objectPosition = presentRealImage ? "center center" : placeholderFocus;
+    image.alt = "";
+    image.decoding = "async";
+    image.loading = "lazy";
+    image.draggable = false;
+    image.addEventListener("error", () => {
+      if (!state.imageAssist || generation !== state.photoGeneration) return;
+      state.stats.images.brokenFallbacks += 1;
+      if (!presentRealImage) return; // The local fallback failed; don't request it in a loop.
+      rememberPhotoFailure(failures, approvedPhotoUrl);
+      node.classList.remove("has-real-image");
+      node.classList.add("has-placeholder-image");
+      storyLink.dataset.imageStatus = "placeholder";
+      image.src = fallbackImage;
+      image.style.objectPosition = placeholderFocus;
+    }, { once: true });
+  } else {
+    // No image node or decorative URL gets into a Stealth card, even inert.
+    image.remove();
+  }
   node.querySelector(".source").textContent = story.source;
   node.querySelector("h3").textContent = story.title;
-  node.querySelector(".summary").textContent = story.summary || "";
+  node.querySelector(".summary").textContent = state.imageAssist ? story.summary || "" : String(story.summary || "").trim();
+  if (!state.imageAssist) {
+    node.querySelector(".source").title = story.source;
+    node.querySelector("h3").title = story.title;
+    if (story.summary) node.querySelector(".summary").title = story.summary;
+  }
 
   originalAction.href = story.originalUrl;
   originalAction.title = "Open original story link";
@@ -1108,7 +1259,7 @@ function createStoryItem(story, now) {
 }
 
 function refreshRenderedStoryImage(story) {
-  if (!story?.originalUrl || !story.image || !story.hasRealImage) return;
+  if (!state.imageAssist || !story?.originalUrl || !story.image || !story.hasRealImage) return;
 
   document.querySelectorAll(".story[data-original-url]").forEach((storyLink) => {
     if (storyLink.dataset.originalUrl !== story.originalUrl) return;
@@ -1137,7 +1288,7 @@ function createVirtualItemNode(item, now) {
   return createStoryItem(item.story, now);
 }
 
-function buildVirtualItems(stories, feed) {
+function buildVirtualItems(stories, feed, track) {
   const items = [];
   let currentSourceName = "";
   let offset = 0;
@@ -1160,9 +1311,10 @@ function buildVirtualItems(stories, feed) {
     const storyItem = {
       type: "story",
       story,
-      height: estimatedStoryItemHeight(),
+      height: 0,
       offset
     };
+    storyItem.height = itemHeightFor(storyItem,track);
     items.push(storyItem);
     offset += storyItem.height;
   });
@@ -1173,17 +1325,14 @@ function buildVirtualItems(stories, feed) {
   };
 }
 
-function relayoutVirtualItems(virtual) {
+function relayoutVirtualItems(virtual,track) {
   let offset = 0;
 
   virtual.items.forEach((item) => {
-    item.height = itemHeightFor(item);
+    item.height = itemHeightFor(item,track);
     item.offset = offset;
     const shell = virtual.mounted?.get(item);
-    if (shell) {
-      shell.style.height = `${item.height}px`;
-      shell.style.transform = `translate3d(0, ${item.offset}px, 0)`;
-    }
+    if (shell) applyVirtualItemGeometry(shell,item);
     offset += item.height;
   });
 
@@ -1273,8 +1422,7 @@ function renderVirtualLane(index, { force = false } = {}) {
     }
     const shell = document.createElement("div");
     shell.className = `virtual-item virtual-${item.type}`;
-    shell.style.height = `${item.height}px`;
-    shell.style.transform = `translate3d(0, ${item.offset}px, 0)`;
+    applyVirtualItemGeometry(shell,item);
     shell.appendChild(createVirtualItemNode(item, virtual.now));
     virtual.layer.insertBefore(shell, cursor);
     mounted.set(item, shell);
@@ -1359,7 +1507,7 @@ function renderLane(laneElement, feed, feedResult, options = {}) {
     return;
   }
 
-  const virtualLayout = buildVirtualItems(feedResult.stories, feed);
+  const virtualLayout = buildVirtualItems(feedResult.stories, feed, track);
   const layer = document.createElement("div");
   layer.className = "virtual-lane";
   layer.style.height = `${virtualLayout.totalHeight}px`;
@@ -1406,7 +1554,7 @@ function updateVirtualLaneStories(laneElement, feed, feedResult) {
   }
   applyLaneWarningState(laneElement, feedResult.diagnostics);
 
-  const virtualLayout = buildVirtualItems(feedResult.stories, feed);
+  const virtualLayout = buildVirtualItems(feedResult.stories, feed, track);
   virtual.feed = feed;
   virtual.now = Date.now();
   virtual.items = virtualLayout.items;
@@ -2123,7 +2271,7 @@ function generatePlantEmojis(seed = "") {
 }
 
 function growEmoji() {
-  if (!emojiGarden || reduceMotionQuery.matches || state.visualQuality === "smooth") return;
+  if (!emojiGarden || !state.imageAssist || reduceMotionQuery.matches || state.visualQuality === "smooth") return;
 
   const emoji = document.createElement("span");
   emoji.className = "emoji";
@@ -2146,7 +2294,7 @@ function startEmojiGarden() {
   window.clearInterval(state.emojiTimer);
   emojiGarden.replaceChildren();
 
-  if (state.visualQuality === "smooth") {
+  if (!state.imageAssist || state.visualQuality === "smooth") {
     return;
   }
 
@@ -2212,6 +2360,7 @@ qualityToggle?.addEventListener("click", () => {
 imageAssistToggle?.addEventListener("click", () => {
   setImageAssist();
 });
+clearReadMarksButton?.addEventListener("click", clearLocalReadMarks);
 
 toolbarToggle?.addEventListener("click", () => {
   setToolbarCollapsed(true);
@@ -2297,7 +2446,7 @@ window.addEventListener("resize", () => {
     const pos = motion.track.scrollTop;
     const anchor = virtual.items[firstVirtualIndexAt(virtual.items, pos)];
     const ratio = anchor ? Math.max(0, Math.min(1, (pos - anchor.offset) / anchor.height)) : 0;
-    relayoutVirtualItems(virtual);
+    relayoutVirtualItems(virtual,motion.track);
     updateLaneMetrics(index);
     if (anchor) {
       motion.position = anchor.offset + ratio * anchor.height;

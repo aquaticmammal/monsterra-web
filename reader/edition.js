@@ -464,3 +464,10 @@ function startEdition() {
   document.body.classList.toggle("quiet",!state.imageAssist);
   void loadFeeds();
 }
+
+/* No fetch, timer, frame/touch/scroll handler, tracking, or game preloading. Native details works without JS. */
+(()=>{const m=document.getElementById('gw-arcade-more');if(!m)return;
+m.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){e.stopPropagation();m.open=false;m.querySelector('summary').focus();}});
+m.addEventListener('toggle',()=>{if(m.open)document.addEventListener('pointerdown',away);else document.removeEventListener('pointerdown',away)});
+function away(e){if(!m.contains(e.target))m.open=false}
+})();

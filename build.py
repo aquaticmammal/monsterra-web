@@ -1,6 +1,7 @@
 """Build a static, allowlisted reader and checked edition manifest."""
 import hashlib
 import json
+import os
 import re
 import sys
 import time
@@ -24,7 +25,16 @@ MODULES=[
 'hosted-modules/little-greenhouse/index.html','hosted-modules/little-greenhouse/greenhouse.css',
 'hosted-modules/little-greenhouse/greenhouse.js',
 ]
-STATIC=['index.html','app.js','web.css','styles.css','edition.js','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
+STATIC=['index.html','app.js','web.css','styles.css','edition.js','readership.js','readership.css','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
+RIVER_ARCHIVE=['warty-octopus.webp', 'aurora-lake-michigan.webp', 'iss-green-chile.webp', 'kelantan-river.webp', 'deep-coral.webp', 'apollo8-lunar-surface.webp', 'glass-sponge.webp', 'mono-lake.webp', 'apollo17-lunar-rock.webp', 'artemis-earthrise.webp', 'coral-and-jelly.webp', 'amazon-rio-negro.webp', 'iss-radishes.webp', 'tambora-caldera.webp']
+BINARY_STATIC=['assets/river-archive/'+name for name in RIVER_ARCHIVE]
+STATIC+=BINARY_STATIC
+GAME_MANIFEST=ROOT/'reader'/'arcade'/'published-manifest.json'
+GAME_FILES=json.loads(GAME_MANIFEST.read_bytes())
+GAME_PATH=re.compile(r'arcade/play/(?:plant-shop|zaytouna|bahr-ghazza|rats-out-of-jaffa|dezionizer-five)/(?:index\.html|s[1-9][0-9]*\.js|habitat\.js|font-[0-9a-f]{14}\.woff2?|Amiri-OFL\.txt|Fraunces-OFL\.txt|Bahr-Ghazza-Credits\.md)')
+require(isinstance(GAME_FILES,dict) and len(GAME_FILES)==63 and all(GAME_PATH.fullmatch(k) and isinstance(v,dict) and set(v)=={'sha256','bytes'} and re.fullmatch(r'[a-f0-9]{64}',v['sha256']) and 0<v['bytes']<24*1024*1024 for k,v in GAME_FILES.items()),'invalid hosted game allowlist')
+require(sum(v['bytes'] for v in GAME_FILES.values())==12170340,'unexpected hosted game bytes')
+STATIC+=list(GAME_FILES)
 
 def secure_path(path):
     require(path.resolve()==path.absolute() and not path.is_symlink(),'unsafe path: '+str(path))
@@ -57,6 +67,8 @@ def main():
     dest=secure_path(ROOT/('preview' if FIXTURE else 'dist'))
     reader=secure_path(ROOT/'reader')
     files={name:secure_path(reader/name) for name in STATIC}
+    secure_path(GAME_MANIFEST)
+    require({p.relative_to(reader).as_posix() for p in (reader/'arcade'/'play').rglob('*') if p.is_file()}==set(GAME_FILES),'unapproved hosted game source file')
     require(all(p.is_file() for p in files.values()),'missing allowlisted reader file: '+str([n for n,p in files.items() if not p.is_file()]))
     extra=['editions/index.json']+['editions/'+sid+'.json' for sid in package['editions']]
     known_editions={'editions/'+sid+'.json' for sid,s in desks.items() if s['kind']!='module'}
@@ -68,7 +80,18 @@ def main():
 
     header,meta=header_and_meta(files['_headers'].read_text('utf8'))
     texts={}
+    binary={}
     for name,path in files.items():
+        if name in GAME_FILES:
+            content=path.read_bytes();approved=GAME_FILES[name]
+            require(len(content)==approved['bytes'] and hashlib.sha256(content).hexdigest()==approved['sha256'],'hosted game digest mismatch: '+name)
+            binary[name]=content
+            continue
+        if name in BINARY_STATIC:
+            content=path.read_bytes()
+            require(12<=len(content)<=150000 and content[:4]==b'RIFF' and content[8:12]==b'WEBP' and int.from_bytes(content[4:8],'little')+8==len(content),'invalid archive WebP: '+name)
+            binary[name]=content
+            continue
         text=path.read_text('utf8')
         # Runtime modules are local only. Don't publish old proxy code, paths,
         # keys, or a local-server URL in the static reader.
@@ -77,18 +100,25 @@ def main():
         if name=='edition.js':text='const PUBLISHERS='+json.dumps(registry(),ensure_ascii=True,separators=(',',':'))+';\n'+text
         if name=='index.html':
             require('<head>' in text,'missing head')
-            text=text.replace('<head>','<head>\n  '+meta+'\n  '+release_head(release),1)
+            readership_enabled=not FIXTURE and os.environ.get('MONSTERRA_READERSHIP_ENABLE_BUILD')=='1'
+            readership_flag='enabled' if readership_enabled else 'disabled'
+            text=text.replace('<head>','<head>\n  '+meta+'\n  '+release_head(release)+'\n  <meta name="monsterra-readership" content="'+readership_flag+'">',1)
             if FIXTURE:
                 text=text.replace('>Monsterra</p>','>Monsterra · Dated archive</p>')
                 text=text.replace('<title>Monsterra</title>','<title>Monsterra · Dated archive</title>')
         texts[name]=text
 
+    require(sum(len(binary[k]) for k in BINARY_STATIC)<=1000000,'archive thumbnail budget exceeded')
     texts.update(publication_info)
     dest.mkdir(exist_ok=True)
     for name,text in texts.items():
         out=secure_path(dest/name)
         out.parent.mkdir(exist_ok=True,parents=True)
         out.write_text(text,'utf8')
+    for name,content in binary.items():
+        out=secure_path(dest/name)
+        out.parent.mkdir(exist_ok=True,parents=True)
+        out.write_bytes(content)
     for sid,d in package['editions'].items():
         out=secure_path(dest/'editions'/f'{sid}.json')
         out.parent.mkdir(exist_ok=True,parents=True)
@@ -101,6 +131,6 @@ def main():
     meta_path=secure_path(dest/'editions/index.json')
     meta_path.parent.mkdir(exist_ok=True,parents=True)
     meta_path.write_bytes(json_bytes(package['manifest']))
-    print(dest,len(texts)+len(extra),'allowlisted files',len(package['editions']),'checked editions')
+    print(dest,len(texts)+len(binary)+len(extra),'allowlisted files',len(package['editions']),'checked editions')
 
 if __name__=='__main__':main()

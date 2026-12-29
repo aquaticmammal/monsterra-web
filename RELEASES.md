@@ -80,3 +80,6 @@ edition. If this isolated version patch has been adopted as its own commit,
 `git revert <version-commit>` reverses the release feature locally without
 rewriting history. Rebuild in a clean output directory. Do not push or roll
 back production as part of either operation.
+
+## 1.3 release
+1.3 keeps the recorded 1.2 rollback source at 3815a1972a50e571c1cf10903d0abd25b113f616. Only the exact approved exported playable game files, not original private input files, are included; Image River adds 14 credited archival photographs. The optional readership activation uses a separate gate and does not change edition timing. Confirmation of 1.3 follows verified production publication, never just a Git push.

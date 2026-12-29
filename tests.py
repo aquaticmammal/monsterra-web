@@ -370,7 +370,11 @@ class Desk(unittest.TestCase):
             self.assertEqual(get.call_count,1)
             self.assertEqual(out['alias-a'],out['alias-b'])
     def test_build_allowlist(self):
-        self.assertEqual(len(STATIC),44)
+        self.assertEqual(len(STATIC),123)
+        self.assertEqual(len([p for p in STATIC if p.startswith("arcade/play/")]),63)
+        self.assertNotIn("arcade/published-manifest.json",STATIC)
+        self.assertEqual(len([p for p in STATIC if p.startswith("assets/river-archive/") and p.endswith(".webp")]),14)
+        self.assertTrue({"readership.js","readership.css"}.issubset(set(STATIC)))
         self.assertTrue(any('little-greenhouse' in s for s in STATIC))
         self.assertNotIn('data/cache',STATIC)
         with self.assertRaises(ValueError):secure_path(ROOT/'reader'/'..')

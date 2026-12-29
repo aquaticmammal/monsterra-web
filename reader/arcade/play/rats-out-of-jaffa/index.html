@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; font-src &#x27;self&#x27; data:; media-src &#x27;self&#x27; data: blob:; frame-src &#x27;self&#x27;; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;"><meta name="referrer" content="no-referrer"><meta http-equiv="x-dns-prefetch-control" content="off">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Rats Out of Jaffa v1.2 — Audio Settings</title>
+<style>
+:root{
+  --ink:#120e0a;--paper:#ead9b4;--gold:#d4a23c;--red:#a72f25;--green:#446936;
+  --panel:#1a1510;--line:#5a4325;--blue:#43b2ff;
+  --tatreez:
+    linear-gradient(45deg,transparent 39%,#7e241d 39% 47%,transparent 47% 53%,#7e241d 53% 61%,transparent 61%) 0 0/18px 18px,
+    linear-gradient(-45deg,transparent 39%,#4d6d38 39% 47%,transparent 47% 53%,#4d6d38 53% 61%,transparent 61%) 9px 9px/18px 18px,
+    #17130f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0907;color:#fff;font-family:Impact,Haettenschweiler,"Arial Narrow Bold",system-ui,sans-serif}
+button{font:inherit;color:inherit}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,63fr) minmax(176px,37fr);background:#0c0a08}
+.window{position:relative;overflow:hidden}
+#combatWindow{border-bottom:4px solid #0a0806}
+#townWindow{border-top:4px solid #684f2d;background:#1a1510}
+#app.cityFocus{grid-template-rows:minmax(105px,28fr) minmax(280px,72fr)}
+#app.cityFocus #combatWindow{filter:saturate(.75) brightness(.72)}
+#cityViewToggle{pointer-events:auto;min-width:84px;padding:3px 7px;border:3px solid #4e6e67;background:linear-gradient(#386961,#203e3b);box-shadow:0 3px 0 #0008;font-size:9px}
+#cityViewToggle.active{background:linear-gradient(#8b6840,#513b28);border-color:#b88a4c}#cityViewToggle,#cityBuyCheapest,#cityAutoBuild,#audioToggle,#audioSettingsBtn{height:26px}
+#cityBuyCheapest,#cityAutoBuild{pointer-events:auto;min-width:76px;padding:3px 6px;border:3px solid #5d4b2d;background:linear-gradient(#675438,#3b2d20);box-shadow:0 3px 0 #0008;font-size:8px}
+#audioToggle,#audioSettingsBtn{pointer-events:auto;min-width:66px;padding:3px 6px;border:3px solid #4f6046;background:linear-gradient(#526a48,#2d3c2a);box-shadow:0 3px 0 #0008;font-size:8px}
+#audioToggle.sfxOnly{background:linear-gradient(#725b38,#43331f);border-color:#8c7447}
+#audioToggle.off{background:linear-gradient(#4a312d,#281b19);border-color:#74473e}
+#audioSettingsBtn{background:linear-gradient(#5b536f,#332d43);border-color:#7d7393}
+#audioSettingsOverlay{position:fixed;inset:0;z-index:92;display:none;place-items:center;padding:12px;background:#080604df}
+#audioSettingsOverlay.show{display:grid}
+.audioSettingsCard{width:min(480px,94vw);max-height:92vh;overflow:auto;padding:15px;background:linear-gradient(#1b1712f5,#15110df5),var(--tatreez);border:5px solid #74603e;box-shadow:0 18px 58px #000;text-align:left}
+.audioSettingsCard h2{margin:0 0 3px;color:#ffd66e;font-size:27px;text-align:center}
+.audioSettingsCard .audioSub{text-align:center;color:#d9c9a7;font:800 11px system-ui,sans-serif;margin-bottom:10px}
+.audioSetting{display:grid;grid-template-columns:120px 1fr 42px;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #7b654042}
+.audioSetting label{font:900 11px system-ui,sans-serif;color:#f1dfba}
+.audioSetting output{font:900 11px system-ui,sans-serif;color:#ffdc79;text-align:right}
+.audioSetting input[type=range]{width:100%;accent-color:#d6aa45}
+.audioSetting select{height:34px;width:100%;border:3px solid #5d492d;background:#2b2118;color:#f3dfbb;font:900 11px system-ui,sans-serif;padding:0 6px}
+.audioToggleRow{display:flex;gap:6px}
+.audioToggleRow button{flex:1;min-height:35px;border:3px solid #57452c;background:#3b2d20;color:#e9d7b2;font-size:10px}
+.audioToggleRow button.on{background:#48683d;border-color:#729661;color:#efffdc}
+.audioSettingsButtons{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:12px}
+.audioSettingsButtons button{min-height:40px;border:3px solid #25190f;background:#4b3925;box-shadow:0 3px 0 #0008;font-size:10px}
+#audioTestBtn{background:#49643e}
+#audioDefaultsBtn{background:#6a4b2f}
+#audioSettingsClose{background:#71352c}
+#cityAutoBuild.on{background:linear-gradient(#4f7650,#2d482f);border-color:#7da76a}
+.townBtn.affordable{border-color:#7fa55d;box-shadow:0 0 0 2px #26391f,0 3px 0 #0008}
+.townBtn.unaffordable{filter:saturate(.62) brightness(.74)}
+#cityPageDots{position:absolute;left:50%;bottom:75px;transform:translateX(-50%);padding:2px 7px;background:#16120ed9;border:2px solid #5e4a2d;color:#d2bd82;font-size:10px;letter-spacing:3px;pointer-events:none}
+#cityProjects{position:absolute;right:8px;top:77px;padding:3px 7px;background:#1b1712d9;border:3px solid #6b5636;color:#efd699;font-size:8px;pointer-events:none;max-width:172px;text-align:right}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#combatCanvas{touch-action:none}
+#hud{position:absolute;inset:0;pointer-events:none}
+.topbar{display:flex;gap:6px;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 6px) 7px 0}
+.stat,.toolbar,.actionPanel,.townLabel,.townBtn,#phase,#laneHint{
+  background:var(--tatreez);border:3px solid var(--line);box-shadow:0 3px 0 #0008
+}
+.stat{min-width:79px;padding:4px 7px;display:flex;gap:5px;align-items:center;font-size:12px;line-height:1}
+.stat .ico{width:26px;height:26px;border:2px solid #2a1d10;background:#60452c;display:grid;place-items:center;font-size:16px}
+.stat b{display:block;color:#ffd86e;font-size:18px}
+#waveStat{margin-left:auto;min-width:142px;text-align:right;display:block}
+#waveStat strong{font-size:20px;color:#ffd86e}
+#phase{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 46px);transform:translateX(-50%);width:min(330px,38vw);height:20px}
+#phaseFill{height:100%;width:0;background:#d4a23c}
+#phaseText{position:absolute;inset:-1px;text-align:center;font-size:11px;line-height:14px}
+#laneHint{position:absolute;left:calc(13.5% + 54px);top:calc(env(safe-area-inset-top) + 78px);padding:4px 7px;color:#e9d7b1;font-family:system-ui,sans-serif;font-size:10px;font-weight:900}
+#planBadge{position:absolute;left:calc(13.5% + 54px);top:calc(env(safe-area-inset-top) + 124px);padding:4px 7px;background:#17120dcc;border:2px solid #5a4325;color:#ffd86e;font-size:11px}
+#targetBadge{position:absolute;left:calc(13.5% + 54px);top:calc(env(safe-area-inset-top) + 152px);padding:4px 7px;background:#250f0fd9;border:2px solid #8a2e24;color:#ffb4a8;font-size:11px}
+#arsenalBadge{position:absolute;left:calc(13.5% + 54px);top:calc(env(safe-area-inset-top) + 180px);padding:4px 7px;background:#111b18d9;border:2px solid #496b3b;color:#cce6b9;font-size:10px}
+#objectiveBadge{position:absolute;left:calc(13.5% + 54px);top:calc(env(safe-area-inset-top) + 207px);padding:4px 7px;background:#28200fd9;border:2px solid #a07932;color:#ffe08b;font-size:10px;max-width:245px}
+#weatherBadge{position:absolute;left:calc(13.5% + 54px);top:calc(env(safe-area-inset-top) + 234px);padding:4px 7px;background:#17232bd9;border:2px solid #56717c;color:#d3ecf2;font-size:9px}
+.trapPage2{display:none}
+#trapPageToggle{background:linear-gradient(#5b4c38,#30261d);border-color:#8a6a3d}
+#bells{background:linear-gradient(#755c34,#414827)}
+#bells .big{color:#f1cd56}
+#combo{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translateX(-50%);padding:5px 10px;background:#17120dcc;border:3px solid #7a5728;color:#ffd86e;font-size:18px;opacity:0;transition:.15s}
+#combo.show{opacity:1}
+#waveBanner{position:absolute;left:50%;top:29%;transform:translate(-50%,-50%) scale(.96);width:min(310px,58vw);padding:7px 11px;background:var(--tatreez);border:4px solid #765427;box-shadow:0 8px 22px #000a;text-align:center;opacity:0;transition:.16s;pointer-events:none;z-index:4}
+#waveBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#waveBanner strong{display:block;color:#ffd86e;font-size:21px;letter-spacing:.7px;line-height:1.05}
+#waveBanner span{font-family:system-ui,sans-serif;font-size:9px;font-weight:900;color:#e5d2ae;line-height:1.1}
+.toolbar{position:absolute;right:7px;top:calc(env(safe-area-inset-top) + 78px);display:grid;grid-template-columns:repeat(2,68px);gap:5px;padding:5px;pointer-events:auto}
+.tool{width:68px;height:46px;border:3px solid #22160d;background:linear-gradient(#d1a156,#a46d2a);box-shadow:0 3px 0 #0008;position:relative;font-size:11px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tool .big{font-size:19px;line-height:1}
+.tool small{position:absolute;top:2px;right:3px;background:#17120d;padding:1px 4px;color:#ffe07d;border:1px solid #3b2c18;font-size:10px}
+.tool.sel{outline:3px solid #fff2a0;transform:translateX(-3px)}
+.actionPanel{position:absolute;right:154px;top:calc(env(safe-area-inset-top) + 78px);padding:5px;display:grid;grid-template-columns:repeat(2,54px);gap:5px;pointer-events:auto}
+.action{width:54px;height:48px;border:3px solid #24180e;box-shadow:0 3px 0 #0008;background:linear-gradient(#6f4f2f,#3a2819);font-size:10px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.action .big{font-size:21px;line-height:1}
+#persians{background:linear-gradient(#77522f,#264d35);border-color:#b89345}
+#persians .big{color:#f2d371;text-shadow:0 2px #1d281d}
+#cannon{background:linear-gradient(#68462a,#493222)}
+#supply{background:linear-gradient(#67532f,#49613b)}
+#resetGame{background:linear-gradient(#522721,#2b1714);border-color:#8f493a}
+#confirmReset{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:18px;background:#090705d9}
+#confirmReset.show{display:grid}
+.confirmCard{width:min(430px,92vw);padding:18px;text-align:center;background:linear-gradient(#18130ff2,#18130ff2),var(--tatreez);border:5px solid #7a4e2b;box-shadow:0 18px 55px #000}
+.confirmCard h2{margin:0 0 8px;color:#ffbe75;font-size:31px}
+.confirmCard p{margin:8px 0 16px;font-family:system-ui,sans-serif;font-weight:800;color:#e5d4b2;line-height:1.35}
+.confirmButtons{display:flex;justify-content:center;gap:10px}
+.confirmButtons button{min-width:130px;padding:10px;border:4px solid #25180f;box-shadow:0 4px 0 #0008}
+#cancelReset{background:#526b3d}
+#confirmResetBtn{background:#9a352a}
+#orderModal{position:fixed;inset:0;z-index:76;display:none;place-items:center;padding:14px;background:#090705df}
+#orderModal.show{display:grid}
+.orderCard{width:min(650px,95vw);padding:14px;background:#18130f;border:5px solid #73502d;box-shadow:0 16px 48px #000;text-align:center}
+.orderCard h2{margin:0;color:#e3ad47;font-size:28px}
+.orderCard p{margin:5px 0 12px;color:#d8c39e;font-family:system-ui,sans-serif;font-weight:800}
+#orderChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.orderChoice{min-height:88px;padding:7px;border:4px solid #291b10;background:linear-gradient(#60482d,#332418);box-shadow:0 4px 0 #0008;text-align:left}
+.orderChoice strong{display:block;color:#ffd56a;font-size:14px;margin-bottom:4px}
+.orderChoice span{display:block;color:#eadcc0;font-family:system-ui,sans-serif;font-size:11px;font-weight:800;line-height:1.2}
+@media(max-width:620px){#orderChoices{grid-template-columns:1fr}.orderChoice{min-height:55px}.orderCard h2{font-size:22px}.audioSettingsCard{padding:11px}.audioSetting{grid-template-columns:91px 1fr 34px;gap:5px;padding:6px 0}.audioSettingsButtons{gap:4px}.audioSettingsButtons button{font-size:8px;padding:2px}}
+button:active{transform:translateY(3px)!important;box-shadow:none!important}
+#notice{position:absolute;left:50%;top:24%;transform:translateX(-50%);padding:7px 14px;background:var(--tatreez);border:4px solid #694c26;box-shadow:0 6px 16px #0008;font-size:18px;opacity:0;transition:.15s;text-align:center}
+#notice.show{opacity:1}
+#arrow{position:absolute;right:96px;top:47%;font-size:40px;color:var(--blue);text-shadow:0 3px #083e66;animation:pulse .7s infinite alternate}
+@keyframes pulse{to{transform:translateX(-14px)}}
+
+#townCanvas{bottom:72px;height:calc(100% - 72px)}
+#townHeader{position:absolute;left:7px;right:7px;top:7px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;grid-template-areas:"title district controls" "hint hint controls";align-items:start;gap:4px 7px;pointer-events:none}
+.townLabel{padding:4px 8px;color:#ffd86e;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#townHint{font-family:system-ui,sans-serif;font-size:10px;font-weight:800;color:#dccaa7}
+#townTitleLabel{grid-area:title}#townDistrictLabel{grid-area:district;color:#aee5e2;text-align:center}#townHint{grid-area:hint}#cityHeaderControls{grid-area:controls;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;pointer-events:auto;max-width:232px}
+#cityMeter{position:absolute;left:8px;right:8px;top:58px;height:13px;border:3px solid #4d3823;background:#15110d;box-shadow:0 3px 0 #0008;pointer-events:none}
+#cityMeterFill{height:100%;width:0;background:linear-gradient(90deg,#3f7f78,#66b8ad,#d6b85c);transition:width .35s}
+#cityMeterText{position:absolute;inset:-1px;text-align:center;font-size:8px;line-height:9px;color:#fff3bd;text-shadow:1px 1px #000}
+.townPage1,.townPage2,.townPage3,.townPage4{display:none}
+.townBtn.pageVisible{display:inline-flex}
+#townPageToggle{background:linear-gradient(#6c5435,#342519);border-color:#9a7740}
+#townPageToggle b{color:#9fe1db}
+.townBtn.citySelected{outline:3px solid #a8fff0;box-shadow:0 0 0 3px #2f7167,0 4px 0 #0008}
+#townCanvas{touch-action:manipulation}
+#cityTapHint{position:absolute;left:8px;bottom:78px;padding:3px 7px;background:#12221fe0;border:2px solid #467b72;color:#c8f6eb;font-family:system-ui,sans-serif;font-size:8px;font-weight:900;pointer-events:none}
+#festivalBadge{position:absolute;right:8px;bottom:78px;padding:3px 7px;background:#5a3024e8;border:2px solid #c08a45;color:#ffe1a0;font-size:9px;opacity:0;transition:.2s;pointer-events:none}
+#festivalBadge.show{opacity:1}
+#cityServiceBadge{position:absolute;left:8px;top:77px;transform:none;padding:3px 7px;background:#18251ce8;border:2px solid #58784b;color:#d8efc4;font-size:8px;pointer-events:none;white-space:nowrap;max-width:182px;overflow:hidden;text-overflow:ellipsis}
+@keyframes townUpgradePulse{0%{filter:brightness(1)}40%{filter:brightness(1.8)}100%{filter:brightness(1)}}
+#townWindow.upgrading{animation:townUpgradePulse .55s ease-out}
+#townGrowthNotice{position:absolute;left:50%;top:77px;transform:translateX(-50%);padding:3px 8px;background:#16302ae8;border:3px solid #58988d;color:#d8fff5;font-size:11px;opacity:0;transition:.18s;pointer-events:none;white-space:nowrap;z-index:2}
+#townGrowthNotice.show{opacity:1}
+#townRail{position:absolute;left:0;right:0;bottom:0;height:72px;border-top:4px solid #6d522d;background:var(--tatreez);display:flex;justify-content:center;gap:5px;padding:5px;pointer-events:auto}
+.townBtn{min-width:86px;height:54px;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid #22170d;background:linear-gradient(#5a422a,#362618);font-size:10px;line-height:1.05;padding:2px 6px;text-align:center}
+.townBtn b{color:#ffd86e}.townBtn.locked{opacity:.45}
+#intro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:linear-gradient(#1b2c2ae8,#3e291be8);padding:18px}
+#intro.off{display:none}
+.card{max-width:680px;padding:20px;text-align:center;background:linear-gradient(#18130fee,#18130fee),var(--tatreez);border:5px solid #6c4d27;box-shadow:0 18px 54px #000d}
+.card h1{margin:0;color:#e2ab3e;font-size:clamp(36px,9vw,70px);line-height:.85;text-shadow:4px 4px #6d2118}
+.card h3{margin:10px 0;color:#ead8b1;font-family:Georgia,serif;font-style:italic}
+.card p{font-family:system-ui,sans-serif;font-weight:700;line-height:1.34;color:#e3d1af}
+#start{font-size:24px;background:#617d43;border:4px solid #2a3a19;box-shadow:0 5px 0 #0008;padding:12px 20px}
+#pacePanel{position:absolute;left:7px;bottom:7px;display:flex;gap:4px;padding:4px;background:var(--tatreez);border:3px solid var(--line);box-shadow:0 3px 0 #0008;pointer-events:auto;z-index:3}
+.paceBtn{height:34px;min-width:68px;padding:2px 7px;border:3px solid #26190f;background:linear-gradient(#665035,#38291c);box-shadow:0 3px 0 #0008;font-size:9px;line-height:1.05}
+#startNow{background:linear-gradient(#667f45,#3e512c)}
+#focusLane{background:linear-gradient(#70432f,#40271d)}
+#fortify{background:linear-gradient(#6b6040,#3d432c)}
+#campaignBadge{display:grid;place-items:center;min-width:68px;height:34px;padding:2px 7px;border:3px solid #26190f;background:#18130f;color:#ffd86e;font-size:10px;text-align:center}
+#perfectBadge{position:absolute;right:8px;left:auto;bottom:48px;transform:none;padding:4px 8px;background:#17120dcc;border:2px solid #6f5630;color:#e6d2a9;font-size:10px;max-width:112px;text-align:center;line-height:1.1;z-index:2}
+@media(max-width:720px){
+  #app{grid-template-rows:minmax(0,62fr) minmax(176px,38fr)}#app.cityFocus{grid-template-rows:minmax(94px,25fr) minmax(276px,75fr)}
+  .stat{min-width:62px;padding:3px 4px;font-size:10px}.stat .ico{width:22px;height:22px;font-size:14px}.stat b{font-size:15px}
+  .stat:nth-child(3){display:none}#waveStat{min-width:112px}#phase{width:42vw}
+  #laneHint{left:8px;top:calc(env(safe-area-inset-top) + 72px);max-width:108px}
+  #planBadge{left:8px;top:calc(env(safe-area-inset-top) + 117px);max-width:108px;font-size:9px}
+  #targetBadge{left:8px;top:calc(env(safe-area-inset-top) + 143px);max-width:108px;font-size:9px}
+  #arsenalBadge{left:8px;top:calc(env(safe-area-inset-top) + 169px);max-width:108px;font-size:8px}
+  #objectiveBadge{left:8px;top:calc(env(safe-area-inset-top) + 193px);max-width:114px;font-size:8px}
+  #weatherBadge{left:8px;top:calc(env(safe-area-inset-top) + 217px);max-width:108px;font-size:7px}
+  #combo{top:calc(env(safe-area-inset-top) + 68px);font-size:14px}
+  #waveBanner{width:min(250px,58vw);padding:6px 9px;border-width:3px}#waveBanner strong{font-size:17px}#waveBanner span{font-size:8px}
+  .toolbar{right:4px;top:calc(env(safe-area-inset-top) + 67px);grid-template-columns:repeat(2,58px);padding:3px;gap:3px}.tool{width:58px;height:40px;font-size:8px}.tool .big{font-size:17px}
+  .actionPanel{right:136px;top:calc(env(safe-area-inset-top) + 67px);grid-template-columns:repeat(2,44px);gap:3px;padding:3px}
+  .action{width:44px;height:41px;font-size:7px}.action .big{font-size:17px}
+  #townCanvas{bottom:66px;height:calc(100% - 66px)}#townRail{height:66px;gap:3px;padding:4px}
+  .townBtn{min-width:72px;height:50px;font-size:7px;padding:2px}#townHeader{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title controls" "district controls";gap:3px 4px}#townTitleLabel{font-size:9px}#townDistrictLabel{font-size:8px;text-align:left}#townHint{display:none}#cityHeaderControls{max-width:146px;gap:3px}#cityViewToggle,#cityBuyCheapest,#cityAutoBuild,#audioToggle,#audioSettingsBtn{min-width:42px;height:22px;padding:2px 4px;font-size:6px}#cityMeter{top:64px;height:12px}#cityProjects{top:81px;max-width:46vw;font-size:6px}#cityServiceBadge{top:81px;max-width:46vw;font-size:6px}#townGrowthNotice{top:81px;font-size:8px}#cityTapHint,#festivalBadge{bottom:70px;font-size:7px}#cityPageDots{bottom:68px;font-size:8px}#pacePanel{left:4px;bottom:4px;padding:3px;gap:3px}.paceBtn,#campaignBadge{min-width:54px;height:30px;font-size:8px;padding:1px 4px}#perfectBadge{right:4px;left:auto;bottom:60px;transform:none;font-size:7px;max-width:96px;padding:3px 5px}
+}
+#runtimeError{position:fixed;left:8px;right:8px;bottom:8px;z-index:100;display:none;padding:8px;background:#541d18;border:4px solid #cf6a50;color:#fff1df;font:700 11px system-ui;white-space:pre-wrap}
+#runtimeError.show{display:block}
+
+@media (orientation:landscape) and (max-height:520px){
+  #app{grid-template-rows:minmax(0,68fr) minmax(126px,32fr)}
+  #app.cityFocus{grid-template-rows:minmax(118px,42fr) minmax(0,58fr)}
+  #phase{top:40px;width:min(250px,31vw);height:16px}
+  #phaseText{font-size:8px}
+  #waveBanner{top:31%;width:min(245px,31vw);padding:5px 8px}
+  #waveBanner strong{font-size:16px}
+  #waveBanner span{font-size:7px}
+  #laneHint{top:48px;left:5px;max-width:98px;padding:4px 5px;font-size:7px;line-height:1.1}
+  #planBadge{top:84px;left:5px;max-width:98px;font-size:7px;padding:3px 5px}
+  #targetBadge{top:103px;left:5px;max-width:98px;font-size:7px;padding:3px 5px}
+  #arsenalBadge{top:122px;left:5px;max-width:98px;font-size:6px;padding:3px 5px}
+  #objectiveBadge{top:141px;left:5px;max-width:103px;font-size:6px;padding:3px 5px}
+  #weatherBadge{top:160px;left:5px;max-width:98px;font-size:6px;padding:3px 5px}
+  .toolbar{right:3px;top:43px;grid-template-columns:repeat(2,49px);gap:2px;padding:2px;border-width:3px}
+  .tool{width:49px;height:33px;font-size:6px;border-width:2px}
+  .tool small{font-size:6px}
+  .tool .big{font-size:14px}
+  .actionPanel{right:116px;top:43px;grid-template-columns:repeat(2,37px);gap:2px;padding:2px;border-width:3px}
+  .action{width:37px;height:34px;font-size:5px;border-width:2px}
+  .action .big{font-size:13px}
+  #pacePanel{left:3px;bottom:3px;padding:2px;gap:2px;border-width:2px}
+  .paceBtn,#campaignBadge{min-width:48px;height:27px;font-size:6px;padding:1px 3px;border-width:2px}
+  #perfectBadge{right:3px;bottom:34px;max-width:88px;font-size:6px;padding:2px 4px}
+  #townCanvas{bottom:47px;height:calc(100% - 47px)}
+  #townRail{height:47px;padding:3px;gap:2px;border-top-width:3px;overflow-x:auto;justify-content:flex-start}
+  .townBtn{min-width:84px;height:39px;font-size:6px;padding:2px;border-width:2px}
+  #townHeader{left:3px;right:3px;top:2px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;grid-template-areas:"title district controls";gap:2px 4px}
+  #townTitleLabel,#townDistrictLabel{font-size:7px;padding:2px 4px}
+  #townHint,#cityBuyCheapest,#cityAutoBuild,#cityServiceBadge,#cityProjects,#cityTapHint,#festivalBadge,#cityPageDots{display:none!important}
+  #cityHeaderControls{max-width:none;flex-wrap:nowrap}
+  #cityViewToggle,#audioToggle,#audioSettingsBtn{min-width:48px;height:19px;font-size:5px;padding:1px 3px;border-width:2px}
+  #cityMeter{left:4px;right:4px;top:23px;height:9px;border-width:2px}
+  #cityMeterText{font-size:6px;line-height:6px}
+  #townGrowthNotice{top:35px;font-size:6px;padding:2px 5px;border-width:2px}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+<section id="combatWindow" class="window">
+  <canvas id="combatCanvas"></canvas>
+  <div id="hud">
+    <div class="topbar">
+      <div class="stat"><div class="ico">🪙</div><div>SALVAGE<b id="scrap">300</b></div></div>
+      <div class="stat"><div class="ico">🧱</div><div>WALL<b id="wall">100%</b></div></div>
+      <div class="stat"><div class="ico">🏠</div><div>BLOCKS<b id="blocks">5</b></div></div>
+      <div class="stat" id="waveStat">PALESTINIAN JAFFA · 1947<br><strong id="wave">PREP 1</strong></div>
+    </div>
+    <div id="phase"><div id="phaseFill"></div><div id="phaseText">PREPARATION</div></div>
+    <div id="laneHint">THREE-LANE YARD<br>Tap high, middle, or low road.</div>
+    <div id="planBadge">NEXT: SCAB FLOOD</div>
+    <div id="targetBadge">TARGET: NONE</div>
+    <div id="arsenalBadge">ARSENAL: SHELL · RIFLES · MORTAR · REPEATER</div>
+    <div id="objectiveBadge">OBJECTIVE: BUILD 3 DEFENSES</div>
+    <div id="weatherBadge">WEATHER: CLEAR</div>
+    <div id="combo">COMBO ×2</div>
+    <div class="actionPanel">
+      <button class="action" id="rocket"><div class="big">🚀</div>ROCKET</button>
+      <button class="action" id="persians"><div class="big">✈</div>CALL THE<br>PERSIANS</button>
+      <button class="action" id="repair"><div class="big">🔧</div>REPAIR</button>
+      <button class="action" id="cannon"><div class="big">●</div>STREET<br>CANNON</button>
+      <button class="action" id="volley"><div class="big">💥</div>VOLLEY</button>
+      <button class="action" id="supply"><div class="big">📦</div>SUPPLY<br>DROP</button>
+      <button class="action" id="rally"><div class="big">🔔</div>RALLY</button>
+      <button class="action" id="bells"><div class="big">◉</div>RING<br>BELLS</button>
+      <button class="action" id="pause"><div class="big">Ⅱ</div>PAUSE</button>
+      <button class="action" id="resetGame" aria-label="Reset game"><div class="big">↻</div>RESET<br>GAME</button>
+    </div>
+    <div class="toolbar">
+      <button class="tool sel trapPage1" data-tool="mark"><small>FREE</small><div class="big">🎯</div>MARK</button>
+      <button class="tool trapPage1" data-tool="wire"><small>12</small><div class="big">〰️</div>WIRE FENCE</button>
+      <button class="tool trapPage1" data-tool="mine"><small>20</small><div class="big">💣</div>BLAST MINE</button>
+      <button class="tool trapPage2" data-tool="oil"><small>28</small><div class="big">🛢️</div>DROP POT</button>
+      <button class="tool trapPage1" data-tool="spikes"><small>16</small><div class="big">🔻</div>SPIKE BED</button>
+      <button class="tool trapPage1" data-tool="caltrops"><small>10</small><div class="big">✦</div>CALTROPS</button>
+      <button class="tool trapPage2" data-tool="snare"><small>18</small><div class="big">◉</div>SNARE</button>
+      <button class="tool trapPage2" data-tool="decoy"><small>22</small><div class="big">🧺</div>BAIT DECOY</button>
+      <button class="tool trapPage2" data-tool="boltpost"><small>34</small><div class="big">↯</div>BOLT POST</button>
+      <button class="tool trapPage1" data-tool="sandbags"><small>30</small><div class="big">▦</div>SANDBAGS</button>
+      <button class="tool trapPage2" data-tool="flamebarrel"><small>26</small><div class="big">●</div>FIRE BARREL</button>
+      <button class="tool trapPage2" data-tool="pitfall"><small>24</small><div class="big">▾</div>PITFALL</button>
+      <button class="tool trapPage2" data-tool="tripbell"><small>18</small><div class="big">⌁</div>ALARM WIRE</button>
+      <button class="tool trapPage3" data-tool="mint"><small>14</small><div class="big">🌿</div>MINT PATCH</button>
+      <button class="tool trapPage3" data-tool="olive"><small>20</small><div class="big">🫒</div>OLIVE JAR</button>
+      <button class="tool trapPage3" data-tool="citrus"><small>22</small><div class="big">🍊</div>CITRUS CRATE</button>
+      <button class="tool trapPage3" data-tool="fruitcart"><small>28</small><div class="big">🍓</div>FRUIT CART</button>
+      <button class="tool" id="trapPageToggle"><small>PAGE</small><div class="big">↔</div>TRAPS 1 / 3</button>
+    </div>
+    <div id="notice"></div><div id="arrow">⬅</div>
+    <div id="pacePanel">
+      <button class="paceBtn" id="startNow" aria-label="Start wave now">START<br>WAVE</button>
+      <button class="paceBtn" id="speedToggle">SPEED<br>×1</button>
+      <button class="paceBtn" id="focusLane">FOCUS<br>AUTO</button>
+      <button class="paceBtn" id="fortify">QUICK<br>FORTIFY</button>
+      <div id="campaignBadge">RUN<br>1 / 30</div>
+    </div>
+    <div id="perfectBadge">WALL BONUS READY</div>
+    <div id="waveBanner"><strong>SCAB FLOOD</strong><span>COMMON RATS PRESS EVERY LANE</span></div>
+  </div>
+</section>
+
+<section id="townWindow" class="window">
+  <canvas id="townCanvas"></canvas>
+  <div id="townHeader">
+    <div class="townLabel" id="townTitleLabel">PALESTINIAN JAFFA — CITY WINDOW</div>
+    <div class="townLabel" id="townDistrictLabel">DEFENSE DISTRICT · PAGE 1 / 4</div>
+    <div id="cityHeaderControls">
+      <button id="cityViewToggle" aria-label="Expand or return from city view">EXPAND CITY</button>
+      <button id="cityBuyCheapest">BUILD CHEAPEST</button>
+      <button id="cityAutoBuild">AUTO BUILD OFF</button>
+      <button id="audioToggle" aria-label="Cycle music and sound">AUDIO FULL</button>
+      <button id="audioSettingsBtn" aria-label="Open music and sound settings">SOUND SET</button>
+    </div>
+    <div class="townLabel" id="townHint">Workshops keep moving while the three approach lanes are defended.</div>
+  </div>
+  <div id="cityMeter"><div id="cityMeterFill"></div><div id="cityMeterText">CITY TIER 0 · COURTYARD QUARTER</div></div>
+  <div id="townGrowthNotice">THE CITY GROWS</div>
+  <div id="cityProjects">NEXT LANDMARK: WORKSHOP STREET</div>
+  <div id="cityTapHint">TAP A BUILDING TO FIND ITS UPGRADE</div>
+  <div id="festivalBadge">CITY FESTIVAL</div>
+  <div id="cityServiceBadge">CITY SERVICES ACTIVE</div>
+  <div id="cityPageDots">● ○ ○ ○</div>
+  <div id="townRail">
+    <button class="townBtn townPage1" id="townDamage">FOUNDRY<br><b>+ DAMAGE · 65</b></button>
+    <button class="townBtn townPage1" id="townWall">CARPENTER<br><b>+ WALL · 70</b></button>
+    <button class="townBtn townPage1" id="townCrew">VOLUNTEERS<br><b>+ CREW · 90</b></button>
+    <button class="townBtn townPage2" id="townMarket">MARKET<br><b>+ SALVAGE · 80</b></button>
+    <button class="townBtn townPage2" id="townArmory">ARMORY<br><b>+ CRITICALS · 95</b></button>
+    <button class="townBtn townPage2" id="townQuarter">QUARTERMASTER<br><b>+ COOLDOWNS · 100</b></button>
+    <button class="townBtn townPage3" id="townClinic">CLINIC<br><b>+ REPAIR · 85</b></button>
+    <button class="townBtn townPage3" id="townBakery">BAKERY<br><b>+ WAVE SALVAGE · 90</b></button>
+    <button class="townBtn townPage3" id="townLookout">LOOKOUT<br><b>+ FIRING RANGE · 95</b></button>
+    <button class="townBtn townPage4" id="townGardens">GARDENS<br><b>+ PREP · 100</b></button>
+    <button class="townBtn townPage4" id="townWater">WATERWORKS<br><b>+ FIRE CONTROL · 110</b></button>
+    <button class="townBtn townPage4" id="townArchive">ARCHIVE<br><b>+ OBJECTIVES · 120</b></button>
+    <button class="townBtn" id="townPageToggle">MORE<br><b>WORKSHOPS ▶</b></button>
+  </div>
+</section>
+</div>
+
+<div id="intro">
+  <div class="card">
+    <h1>RATS OUT<br>OF JAFFA</h1>
+    <h3>Music and sound build</h3>
+    <p>A procedural piano score, bells, weapons, traps, rats, city upgrades, festivals, and battlefield effects now have sound.</p>
+    <p>Residents carry umbrellas, windows glow, water channels brighten, and the city remains readable in expanded view.</p>
+    <button id="start">DEFEND JAFFA</button>
+  </div>
+</div>
+
+<div id="runtimeError"></div>
+
+<div id="audioSettingsOverlay" aria-hidden="true">
+  <div class="audioSettingsCard" role="dialog" aria-modal="true" aria-labelledby="audioSettingsTitle">
+    <h2 id="audioSettingsTitle">MUSIC & SOUND</h2>
+    <div class="audioSub">The score now starts loud. Adjust it here.</div>
+
+    <div class="audioSetting">
+      <label for="musicVolumeSlider">MUSIC VOLUME</label>
+      <input id="musicVolumeSlider" type="range" min="0" max="100" value="94">
+      <output id="musicVolumeValue">94</output>
+    </div>
+    <div class="audioSetting">
+      <label for="sfxVolumeSlider">SFX VOLUME</label>
+      <input id="sfxVolumeSlider" type="range" min="0" max="100" value="72">
+      <output id="sfxVolumeValue">72</output>
+    </div>
+    <div class="audioSetting">
+      <label for="reverbSlider">ROOM / REVERB</label>
+      <input id="reverbSlider" type="range" min="0" max="100" value="28">
+      <output id="reverbValue">28</output>
+    </div>
+    <div class="audioSetting">
+      <label for="scoreEnergySlider">SCORE ENERGY</label>
+      <input id="scoreEnergySlider" type="range" min="35" max="130" value="92">
+      <output id="scoreEnergyValue">92</output>
+    </div>
+    <div class="audioSetting">
+      <label for="scoreVoiceSelect">PIANO VOICE</label>
+      <select id="scoreVoiceSelect">
+        <option value="adaptive">Adaptive</option>
+        <option value="warm">Warm Piano</option>
+        <option value="glass">Glass Piano</option>
+        <option value="felt">Felt Piano</option>
+      </select>
+      <output>♫</output>
+    </div>
+    <div class="audioSetting">
+      <label>DYNAMIC SCORE</label>
+      <div class="audioToggleRow">
+        <button id="dynamicScoreOn" class="on">ON</button>
+        <button id="dynamicScoreOff">STEADY</button>
+      </div>
+      <output>MODE</output>
+    </div>
+
+    <div class="audioSettingsButtons">
+      <button id="audioTestBtn">TEST MUSIC</button>
+      <button id="audioDefaultsBtn">LOUD DEFAULTS</button>
+      <button id="audioSettingsClose">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<div id="orderModal" aria-hidden="true">
+  <div class="orderCard">
+    <h2>CHOOSE A BATTLE ORDER</h2>
+    <p>One permanent improvement for the rest of this defense.</p>
+    <div id="orderChoices"></div>
+  </div>
+</div>
+
+<div id="confirmReset" aria-hidden="true">
+  <div class="confirmCard">
+    <h2>RESET THE WHOLE DEFENSE?</h2>
+    <p>This removes the saved wave, upgrades, salvage, barricades, and traps. It cannot be undone.</p>
+    <div class="confirmButtons">
+      <button id="cancelReset">KEEP PLAYING</button>
+      <button id="confirmResetBtn">RESET EVERYTHING</button>
+    </div>
+  </div>
+</div>
+
+<script src="s1.js"></script>
+</body>
+</html>

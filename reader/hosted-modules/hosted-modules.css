@@ -1,2 +1,30 @@
 .hm-desk{color:var(--text,#f3f1e3);background:var(--panel,#182520);padding:clamp(12px,2vw,28px);line-height:1.45;min-width:0;overflow:auto;max-height:100%;box-sizing:border-box;overscroll-behavior:contain}.hm-desk h2{margin:0 0 .35rem;font-size:clamp(1.5rem,3vw,2.4rem)}.hm-intro,.hm-desk>p{max-width:70ch}.hm-desk a{color:#a4eac1;text-underline-offset:.18em}.hm-desk small{display:block;color:#c3cab8;margin-top:.25rem}.hm-desk form,.hm-pager{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}.hm-desk input,.hm-desk button,.hm-link{font:inherit}.hm-desk input{background:#12221b;color:#f4f4e8;border:1px solid #799688;padding:.4rem .6rem;max-width:100%;border-radius:.3rem}.hm-desk input:focus-visible,.hm-desk a:focus-visible,.hm-desk button:focus-visible{outline:3px solid #f2cf79;outline-offset:2px}.hm-status{font-size:.93rem;color:#d4ceaf}.hm-results,.hm-health,.hm-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.75rem;margin:1rem 0}.hm-story,.hm-health>div{min-width:0;border-left:3px solid #5c9173;background:#182920;padding:.6rem .85rem;overflow-wrap:anywhere}.hm-story img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;margin-bottom:.5rem}.hm-pager{padding-bottom:.5rem}.hm-game.feed-lane{display:block;overflow:visible;background:#14241b;border:0}.hm-game .feed-track{height:auto;overflow:visible;max-height:none;touch-action:auto}.hm-games:has(.slot-machine){max-width:700px}.hm-game .slot-cabinet{height:auto}.hm-game .epiphyte-card{--text:#f0f1df;--muted:#b9c2b1;min-height:0}.hm-desk[data-module=lucky-lane] .slot-machine:not([data-slot-state=spinning]):not(.is-winning):not(.is-jackpot) .slot-bulb-frame span{animation:none}@media(prefers-reduced-motion:reduce){.hm-game *{animation-iteration-count:1!important;scroll-behavior:auto!important}}
 .hm-games:has(.hm-side){max-width:none;grid-template-columns:minmax(0,1fr) minmax(320px,1.7fr) minmax(0,1fr)}.hm-side .hm-story{margin-bottom:.6rem}@media(max-width:850px){.hm-games:has(.hm-side){grid-template-columns:1fr}.hm-games:has(.hm-side) .hm-game{order:-1}}
+/* Image River: photo-first, framed by captions rather than card ornament. */
+.hm-river-controls{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin:1rem 0}
+.hm-river-controls label{display:flex;align-items:center;gap:.3rem}
+.hm-river-controls label[hidden]{display:none}
+.hm-river-controls select{background:#14251d;color:#f1f1e3;max-width:100%;border:1px solid #799688;padding:.4rem .55rem;font:inherit}
+.hm-river-controls button:disabled{opacity:.55}
+.hm-river-counts{font-size:.87rem;color:#b7cebd;max-width:90ch}
+.hm-river-stage{min-width:0;min-height:8rem;background:#101c18;border:1px solid #385848;display:grid;place-items:center;padding:clamp(6px,1.4vw,18px)}
+.hm-river-photo{width:100%;max-width:1050px;min-width:0;margin:0}
+.hm-river-photo img{display:block;max-width:100%;max-height:min(61dvh,720px);width:auto;height:auto;margin:auto;object-fit:contain}
+.hm-river-photo a{overflow-wrap:anywhere}
+.hm-river-caption{padding:.65rem .25rem;color:#eae8d9}
+.hm-river-caption small{color:#bacdbb;margin:0 0 .3rem;font-size:.88rem}
+.hm-river-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));align-items:start;gap:1rem}
+.hm-river-grid .hm-river-photo img{display:block;width:100%;height:170px;object-fit:contain}
+@media(max-width:540px){.hm-river-controls{gap:.4rem}.hm-river-controls label{max-width:100%;flex-wrap:wrap}.hm-river-controls select{max-width:100%}.hm-river-photo img{max-height:48dvh}.hm-river-grid{grid-template-columns:1fr}}
+.hm-river-notice{max-width:90ch;padding:.45rem .6rem;border-inline-start:3px solid #d8b85b;background:#24352a;color:#e9dbad}.hm-river-caption small{font-size:.92rem}
+
+/* Keep the photograph itself above the fold, even beneath Monsterra's toolbar. */
+.hm-desk[data-module=image-river]{padding:clamp(8px,1.3vw,18px)}
+.hm-desk[data-module=image-river] h2{margin:0 0 .2rem;font-size:clamp(1.4rem,2.2vw,2rem)}
+.hm-desk[data-module=image-river] .hm-intro{max-width:none;margin:.2rem 0 .6rem}
+.hm-desk[data-module=image-river] .hm-river-controls{margin:.5rem 0;gap:.4rem}
+.hm-river-controls button{padding:.3rem .55rem}
+.hm-desk[data-module=image-river] .hm-status,.hm-desk[data-module=image-river] .hm-river-counts{margin:.35rem 0;max-width:none}
+.hm-desk[data-module=image-river] .hm-river-photo img{max-height:min(48dvh,700px)}
+.hm-desk[data-module=image-river] .hm-river-caption{padding:.46rem .2rem}
+@media(max-width:540px){.hm-desk[data-module=image-river] .hm-river-photo img{max-height:41dvh}.hm-desk[data-module=image-river] .hm-river-controls button{padding:.28rem .45rem}}
