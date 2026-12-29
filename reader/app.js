@@ -1716,7 +1716,7 @@ function autoScroll(now = performance.now()) {
   const frameScale = Math.min(250, elapsed) / FRAME_TARGET_MS;
   state.smoothedFrameMs += (elapsed - state.smoothedFrameMs) * FRAME_SMOOTHING_ALPHA;
   state.lastFrameTime = now;
-  if (hasPreviousFrame && !document.hidden) recordFrameSample(now, elapsed);
+  if (hasPreviousFrame && elapsed > 0 && !document.hidden) recordFrameSample(now, elapsed);
 
   if (document.hidden) {
     requestAnimationFrame(autoScroll);
