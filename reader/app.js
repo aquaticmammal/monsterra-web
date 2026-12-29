@@ -1223,18 +1223,33 @@ function renderVirtualLane(index, { force = false } = {}) {
   }
 
   const renderStart = performance.now();
-  const fragment = document.createDocumentFragment();
+  // Preserve overlapping cards (and their decoded images and focused links).
+  // Forced redraws still recreate everything for image/quality/size changes.
+  const mounted = virtual.mounted || (virtual.mounted = new Map());
+  if (force) {
+    virtual.layer.replaceChildren();
+    mounted.clear();
+  }
+  const wanted = new Set(virtual.items.slice(start, end));
+  for (const [item, shell] of mounted) {
+    if (!wanted.has(item)) { shell.remove(); mounted.delete(item); }
+  }
+  let cursor = virtual.layer.firstElementChild;
   for (let itemIndex = start; itemIndex < end; itemIndex++) {
     const item = virtual.items[itemIndex];
+    if (mounted.has(item)) {
+      // The retained items use the same document order as the old window.
+      cursor = mounted.get(item).nextElementSibling;
+      continue;
+    }
     const shell = document.createElement("div");
     shell.className = `virtual-item virtual-${item.type}`;
     shell.style.height = `${item.height}px`;
     shell.style.transform = `translate3d(0, ${item.offset}px, 0)`;
     shell.appendChild(createVirtualItemNode(item, virtual.now));
-    fragment.appendChild(shell);
+    virtual.layer.insertBefore(shell, cursor);
+    mounted.set(item, shell);
   }
-
-  virtual.layer.replaceChildren(fragment);
   virtual.start = start;
   virtual.end = end;
   virtual.lastRenderPosition = track.scrollTop;
@@ -1254,7 +1269,7 @@ function scheduleVirtualLaneRender(index) {
   virtual.renderScheduled = true;
   const run = () => {
     virtual.renderScheduled = false;
-    renderVirtualLane(index);
+    if (state.laneMotion[index]?.virtual === virtual) renderVirtualLane(index);
   };
 
   if (window.requestIdleCallback) {
@@ -1384,7 +1399,7 @@ function primeLaneMotion(laneElement) {
 
     motion.position = Math.min(bottom, Math.max(track.scrollTop, 0) + paceFromSlider(state.speed) * motion.laneDrift);
     applyAutonomousLanePosition(index, performance.now());
-    maybeRenderVirtualLane(index, performance.now(), { force: true });
+    renderVirtualLane(index); // Already rendered above; fill only newly entered slots.
   });
 }
 
