@@ -160,6 +160,9 @@ const state = {
   virtualRenderMs: [],
   virtualRenderSamples: [],
   activeImageLookups: 0,
+  // Approved photo URLs live in the edition, not in mutable render state.
+  // Bounded per-reader cooldown also covers repeated URLs in multiple lanes.
+  imageFailureUntil: new Map(),
   sourceFeedCache: new Map(),
   sourceHealth: new Map(),
   stats: initialStats(),
@@ -590,6 +593,7 @@ function applyImageAssistState() {
 
 function setImageAssist(enabled = !state.imageAssist, { announce = true, reload = true } = {}) {
   state.imageAssist = Boolean(enabled);
+  if (state.imageAssist) state.imageFailureUntil = new Map(); // Explicit retry after Images off/on.
   writeStoredValue(STORAGE_KEYS.imageAssist, state.imageAssist ? "on" : "off");
   applyImageAssistState();
   if (announce) showWhisper(state.imageAssist ? "Images on" : "Images off");
@@ -1002,6 +1006,16 @@ function itemHeightFor(item) {
   return item.type === "divider" ? estimatedDividerItemHeight() : estimatedStoryItemHeight();
 }
 
+const PHOTO_RETRY_DELAY_MS = 30 * 60 * 1000;
+const PHOTO_FAILURE_LIMIT = 512;
+
+function rememberPhotoFailure(failures, url) {
+  if (!url) return;
+  failures.delete(url);
+  failures.set(url, Date.now() + PHOTO_RETRY_DELAY_MS);
+  while (failures.size > PHOTO_FAILURE_LIMIT) failures.delete(failures.keys().next().value);
+}
+
 function createStoryItem(story, now) {
   const node = storyTemplate.content.firstElementChild.cloneNode(true);
   const storyLink = node.querySelector(".story");
@@ -1017,33 +1031,37 @@ function createStoryItem(story, now) {
   const storySeed = `${story.sourceName} ${story.title} ${story.originalUrl}`;
   const fallbackImage = placeholderImageFor(storySeed);
   const placeholderFocus = placeholderFocusFor(storySeed);
+  const failures = state.imageFailureUntil;
+  const approvedPhotoUrl = story.hasRealImage && story.image ? story.image : "";
+  const failedUntil = failures.get(approvedPhotoUrl) || 0;
+  if (failedUntil && failedUntil <= Date.now()) failures.delete(approvedPhotoUrl);
+  const presentRealImage = Boolean(approvedPhotoUrl && failedUntil <= Date.now());
 
-  node.classList.toggle("has-real-image", story.hasRealImage);
-  node.classList.toggle("has-placeholder-image", !story.hasRealImage);
+  node.classList.toggle("has-real-image", presentRealImage);
+  node.classList.toggle("has-placeholder-image", !presentRealImage);
   node.classList.toggle("is-fresh-story", story.date && now - story.date.getTime() <= RECENT_STORY_MS);
   node.classList.toggle("is-opened-story", isStoryOpened(story.originalUrl));
   storyLink.href = preferredUrl;
   storyLink.draggable = false;
-  if (state.imageAssist && !story.hasRealImage) storyLink.style.setProperty("--story-backdrop", `url("${fallbackImage}")`);
+  if (state.imageAssist && !presentRealImage) storyLink.style.setProperty("--story-backdrop", `url("${fallbackImage}")`);
   storyLink.setAttribute("aria-label", `Open ${story.linkMode === "archive" ? "archive copy" : "original story"} of ${story.title}`);
   storyLink.dataset.originalUrl = story.originalUrl;
   storyLink.dataset.archiveUrl = archiveUrl;
-  storyLink.dataset.imageStatus = story.imageStatus;
+  storyLink.dataset.imageStatus = presentRealImage ? story.imageStatus : "placeholder";
   storyLink.dataset.language = story.language || "en";
   storyLink.dataset.sourceFamily = story.sourceVisual?.family || "";
   image.referrerPolicy="no-referrer";
   image.loading="lazy";
-  if (state.imageAssist) image.src = story.image || fallbackImage;
-  image.style.objectPosition = story.hasRealImage ? "center center" : placeholderFocus;
+  if (state.imageAssist) image.src = presentRealImage ? approvedPhotoUrl : fallbackImage;
+  image.style.objectPosition = presentRealImage ? "center center" : placeholderFocus;
   image.alt = "";
   image.decoding = "async";
   image.loading = "lazy";
   image.draggable = false;
   image.addEventListener("error", () => {
     state.stats.images.brokenFallbacks += 1;
-    story.image = fallbackImage;
-    story.hasRealImage = false;
-    story.imageStatus = "placeholder";
+    if (!presentRealImage) return; // The local fallback failed; don't request it in a loop.
+    rememberPhotoFailure(failures, approvedPhotoUrl);
     node.classList.remove("has-real-image");
     node.classList.add("has-placeholder-image");
     storyLink.dataset.imageStatus = "placeholder";
