@@ -51,6 +51,19 @@ let browser;
   }
  }
  await p.setViewportSize({width:390,height:844});
+ await p.locator('.lane-source-peek').first().focus();
+ await p.keyboard.press('Enter');
+ await p.waitForSelector('#sourcesDialog[open]');
+ assert(await p.evaluate(()=>state.paused));
+ await p.check('#sourceScope');
+ const name=await p.locator('#sourcesList summary strong').first().textContent();
+ await p.fill('#sourceFilter',name);
+ assert(await p.locator('#sourcesList details:visible').count()>0);
+ await jpeg(p,'publishers');
+ await p.fill('#sourceFilter','no-result-test-0000000000000000000000');
+ assert.equal(await p.locator('#sourcesList details:visible').count(),0);
+ await p.click('#sourcesDialog form button');
+ await p.waitForFunction(()=>!state.paused);
  await p.click('#toolbarToggle');assert(await p.locator('#tucked').isVisible());
  await p.selectOption('#tucked select','science-health');await p.waitForFunction(()=>location.hash==='#science-health'&&currentEdition?.desk==='science-health');
  await p.click('#tucked button:last-child');assert(await p.evaluate(()=>state.paused));

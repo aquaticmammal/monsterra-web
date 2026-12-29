@@ -932,7 +932,9 @@ function renderLanes(feedSet) {
     sourcePeek.textContent = feed.moduleId ? "local" : "sources";
     sourcePeek.title = feedSourceSummary(feed);
     sourcePeek.setAttribute("aria-label", feedSourceSummary(feed));
+    if (!feed.moduleId) sourcePeek.setAttribute("aria-haspopup", "dialog");
     sourcePeek.addEventListener("click", () => {
+      if (!feed.moduleId && openLaneSources(index)) return;
       showWhisper(whisperFriendlySummary(sourcePeek.title || sourcePeek.getAttribute("aria-label") || ""));
     });
     sourcePeek.addEventListener("keydown", (event) => {
@@ -1483,7 +1485,7 @@ function renderLane(laneElement, feed, feedResult, options = {}) {
   if (sourcePeek) {
     const summary = feedSourceSummary(feed, feedResult.diagnostics);
     sourcePeek.title = summary;
-    sourcePeek.setAttribute("aria-label", summary);
+    sourcePeek.setAttribute("aria-label", "Browse sources and headlines for "+feed.lane);
   }
   applyLaneWarningState(laneElement, feedResult.diagnostics);
 
@@ -1550,7 +1552,7 @@ function updateVirtualLaneStories(laneElement, feed, feedResult) {
   if (sourcePeek) {
     const summary = feedSourceSummary(feed, feedResult.diagnostics);
     sourcePeek.title = summary;
-    sourcePeek.setAttribute("aria-label", summary);
+    sourcePeek.setAttribute("aria-label", "Browse sources and headlines for "+feed.lane);
   }
   applyLaneWarningState(laneElement, feedResult.diagnostics);
 

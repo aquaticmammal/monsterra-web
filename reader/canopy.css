@@ -77,3 +77,33 @@ body[data-toolbar-collapsed=yes] #tucked{display:flex;align-items:center;gap:6px
  #toolbarControls .controls button:not(#statsToggle){min-width:36px}
  #toolbarControls .controls #pauseToggle{width:64px}
 }
+
+#toolbarControls .gw-data,#smallGames .gw-data{background:#26453e;color:#d9f6bd}
+#toolbarControls .controls #statsToggle{background:#12201ede}
+#sourcesDialog{max-width:min(94vw,38rem);width:100%;height:min(82vh,44rem);max-height:95vh;
+ color:#f4f1d9;background:#10221e;border:1px solid #74947a;border-radius:14px;padding:15px;
+ font:15px/1.4 system-ui;box-sizing:border-box}
+#sourcesDialog[open]{display:flex;flex-direction:column;gap:7px}
+#sourcesDialog::backdrop{background:#020b0cbb}
+#sourcesDialog form{position:absolute;right:13px;top:11px}
+#sourcesDialog h2{margin:0 72px 0 0;font:700 1.3rem/1.25 Georgia,serif}
+#sourcesDialog small,#sourcesTime,#sourceCount{font-size:.8rem;color:#c0d8ce;margin:0;display:block}
+#sourcesDialog button,#sourceFilter{font:inherit;color:#fff4cf;background:#274337;border:1px solid #94af90;border-radius:6px;padding:6px 10px;min-height:37px}
+#sourceFilter{width:100%;background:#091714;font-size:16px;color-scheme:dark}
+#sourceFilter::placeholder{color:#bdcbbb}
+#sourcesDialog summary,#sourcesDialog button{cursor:pointer}
+#sourcesDialog :focus-visible{outline:2px solid #ffda88;outline-offset:-2px}
+.sourceScope{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:space-between}
+#sourcesList{min-height:80px;flex:1;overflow:auto;overscroll-behavior:contain;border-block:1px solid #48635a}
+#sourcesList details{border-bottom:1px solid #334841}
+#sourcesList details[open]{background:#172e29}
+#sourcesList summary{padding:10px 8px}
+#sourcesList summary span{float:right;border-radius:10px;padding:0 7px;color:#caefa5;background:#35553a}
+#sourcesList summary small{margin-left:17px}
+#sourcesList small.carried{color:#ffce8a}
+#sourcesList a{color:#def2be;text-underline-offset:.22em;overflow-wrap:anywhere}
+#sourcesList details>a{display:inline-block;margin:2px 12px 6px;font-size:.88rem}
+#sourcesList ul{margin:0;list-style:none;padding:0 12px}
+#sourcesList li{border-top:1px solid #38584d;padding:10px 0}
+#sourcesList li small{margin-top:5px}
+@media(max-height:450px){#sourcesDialog>small,#sourcesTime{display:none}}

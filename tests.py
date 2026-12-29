@@ -370,9 +370,9 @@ class Desk(unittest.TestCase):
             self.assertEqual(get.call_count,1)
             self.assertEqual(out['alias-a'],out['alias-b'])
     def test_build_allowlist(self):
-        self.assertEqual(len(STATIC),131)
+        self.assertEqual(len(STATIC),132)
         self.assertTrue({'offline/index.html','offline/pack.css','offline/book.js','offline/pack.js',
-                         'light/ink.js','light/ink.css','canopy.css','canopy.js'}<=set(STATIC))
+                         'sources.js','light/ink.js','light/ink.css','canopy.css','canopy.js'}<=set(STATIC))
         self.assertEqual(len([p for p in STATIC if p.startswith("arcade/play/")]),63)
         self.assertNotIn("arcade/published-manifest.json",STATIC)
         self.assertEqual(len([p for p in STATIC if p.startswith("assets/river-archive/") and p.endswith(".webp")]),14)

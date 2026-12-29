@@ -34,6 +34,7 @@ jobs:
           python3 -B -m unittest discover -s tests -p test_release_version.py
           node --check reader/readership.js
           node --check reader/app.js
+          node --check reader/sources.js
           node --check reader/canopy.js
           node --check reader/light/ink.js
           node --check reader/offline/book.js

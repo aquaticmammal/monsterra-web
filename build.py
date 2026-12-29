@@ -27,7 +27,7 @@ MODULES=[
 'hosted-modules/little-greenhouse/index.html','hosted-modules/little-greenhouse/greenhouse.css',
 'hosted-modules/little-greenhouse/greenhouse.js',
 ]
-STATIC=['offline/index.html','offline/pack.css','offline/book.js','offline/pack.js','light/ink.css','light/ink.js','canopy.js','canopy.css','index.html','app.js','web.css','styles.css','edition.js','readership.js','readership.css','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
+STATIC=['sources.js','offline/index.html','offline/pack.css','offline/book.js','offline/pack.js','light/ink.css','light/ink.js','canopy.js','canopy.css','index.html','app.js','web.css','styles.css','edition.js','readership.js','readership.css','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
 RIVER_ARCHIVE=['warty-octopus.webp', 'aurora-lake-michigan.webp', 'iss-green-chile.webp', 'kelantan-river.webp', 'deep-coral.webp', 'apollo8-lunar-surface.webp', 'glass-sponge.webp', 'mono-lake.webp', 'apollo17-lunar-rock.webp', 'artemis-earthrise.webp', 'coral-and-jelly.webp', 'amazon-rio-negro.webp', 'iss-radishes.webp', 'tambora-caldera.webp']
 BINARY_STATIC=['assets/river-archive/'+name for name in RIVER_ARCHIVE]
 STATIC+=BINARY_STATIC
