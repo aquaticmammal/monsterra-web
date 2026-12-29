@@ -9,7 +9,7 @@ on:
   push:
     branches: [main, 'preview/**']
   schedule:
-    - cron: '17 */2 * * *'
+    - cron: '17 * * * *'
 permissions:
   contents: read
 concurrency:
@@ -17,14 +17,20 @@ concurrency:
   cancel-in-progress: false
 jobs:
   check:
+    outputs:
+      publish: ${{ steps.publish.outputs.go }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - run: |
+      - id: cadence
+        run: python3 -B cadence.py collect
+      - if: steps.cadence.outputs.go == 'true'
+        run: |
           python3 -B tests.py
+          python3 -B tests_night.py
           python3 -B -m unittest discover -s tests -p test_release_version.py
           node --check reader/readership.js
           node --check reader/app.js
@@ -33,16 +39,22 @@ jobs:
           node --check reader/hosted-modules/lucky-lane.js
           node --check reader/hosted-modules/epiphyte-arcade.js
           node --check reader/hosted-modules/little-greenhouse/greenhouse.js
-      - run: python3 -B collect.py --previous https://monsterra-news.pages.dev
-      - run: python3 -B build.py
+      - if: steps.cadence.outputs.go == 'true'
+        run: |
+          python3 -B collect.py --previous https://monsterra-news.pages.dev
+          python3 -B build.py
+      - id: publish
+        if: steps.cadence.outputs.go == 'true'
+        run: python3 -B cadence.py publish
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.publish.outputs.go == 'true'
         with:
           name: verified-edition
           path: editions-data.json
           retention-days: 1
           if-no-files-found: error
   deploy:
-    if: github.ref == 'refs/heads/main' && (inputs.publish || (github.event_name == 'schedule' && vars.AUTOPUBLISH == 'yes'))
+    if: needs.check.outputs.publish == 'true' && github.ref == 'refs/heads/main' && (inputs.publish || (github.event_name == 'schedule' && vars.AUTOPUBLISH == 'yes'))
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 10
