@@ -58,6 +58,17 @@ def require(ok,msg='invalid edition'):
     if not ok:raise ValueError(msg)
 
 def stamp(t):return datetime.fromtimestamp(t,timezone.utc).isoformat(timespec='seconds')
+MONTHS_ES=dict(zip('ene feb mar abr may jun jul ago sep oct nov dic'.split(),
+                   'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()))
+
+def source_date(value,v):
+    if v.get('dateLocale')=='es':
+        value=re.sub(r'(?<=\d )([A-Za-z]{3})(?= \d{4} )',
+                     lambda m:MONTHS_ES.get(m[1].lower(),m[1]),value)
+    # Match older local Python to the Actions runner for +0000 ISO offsets.
+    if 'T' in value:value=re.sub(r'([+-]\d\d)(\d\d)$',r'\1:\2',value)
+    return date(value)
+
 def date(s):
     try:
         try:d=datetime.fromisoformat(s.replace('Z','+00:00'))
@@ -79,7 +90,7 @@ def https_host(url,limit=1800):
     except ValueError:return None
 
 def publisher_hosts(v):
-    return sorted({h for h in (https_host(v['site']),https_host(v['url'])) if h})
+    return sorted({h for h in (https_host(v['site']),https_host(v['url'])) if h} | set(v.get('articleHosts',[])))
 
 def safe(link,v):
     return https_host(link) in publisher_hosts(v)
@@ -152,6 +163,9 @@ def validate_catalog():
         require(isinstance(v['enabled'],bool),'source enabled')
         require(re.fullmatch(r'[a-z]{2}(?:-[a-zA-Z]{2})?',v.get('language','en')),'source language')
 
+        extra=v.get('articleHosts',[])
+        require(isinstance(extra,list) and len(extra)<=2 and all(public_host(h) for h in extra),'invalid publisher hosts')
+        require(type(v.get('upgradeArticleHttps',False)) is bool and v.get('dateLocale','') in ('','es'),'invalid adapter')
         ph=v.get('photoHosts',[])
         pp=v.get('photoPaths',{})
         require(isinstance(ph,list) and len(ph)<=24 and len(ph)==len(set(ph)) and all(public_host(h) for h in ph),'invalid source photo hosts')
@@ -185,6 +199,8 @@ def fetch(url,timeout=16,allowed_endpoints=None):
           '-A','Monsterra/1.0 (RSS reader)','-w','\n%{http_code}',url]
     raw=subprocess.run(args,capture_output=True,check=True,timeout=timeout+3).stdout
     data,code=raw.rsplit(b'\n',1)
+    if code!=b'200' and re.fullmatch(rb'[1-5][0-9]{2}',code):
+        raise ValueError('HTTP '+code.decode('ascii'))
     require(code==b'200' and 0<len(data)<=MAX_RAW,'not a bounded 200 response')
     return data
 
@@ -317,10 +333,26 @@ def extract(raw,v,metadata=None):
         link=next((x.get('href') or x.text for x in i.findall('link') if x.get('rel','alternate')=='alternate'),None)
         if not link:continue
         url=urljoin(v['site'],link.strip()).split('#')[0]
-        when=date(next((i.findtext(k) for k in ['pubDate','published','date','updated'] if i.findtext(k)),''))
+        # Only these catalogued publishers still emit http article links.
+        # No cleartext request is made. safe() checks the resulting exact host.
+        if v.get('upgradeArticleHttps') and url.startswith('http://'):url='https://'+url[7:]
+        when=source_date(next((i.findtext(k) for k in ['pubDate','published','date','updated'] if i.findtext(k)),''),v)
         title=title_text(i.findtext('title') or '')
         if safe(url,v) and title and when:
             field.put(metadata,url,field.xml(i,title));yield [title,url,when,picture(i,v,attachment_refs.get(i,()))]
+
+def failure_label(error):
+    # Never publish arbitrary exception text, response fragments or URLs.
+    if isinstance(error,subprocess.CalledProcessError):
+        tail=(error.stdout or b'')[-4:]
+        if re.fullmatch(rb'\n[1-5][0-9]{2}',tail):return 'HTTP '+tail[1:].decode('ascii')
+        return 'curl '+str(error.returncode)
+    if isinstance(error,ValueError):
+        msg=str(error)
+        if re.fullmatch(r'HTTP [1-5][0-9]{2}',msg) or msg in (
+                'no usable links','not RSS or Atom','unsupported XML','nonpublic DNS response',
+                'not a bounded 200 response'):return msg
+    return type(error).__name__
 
 def collect_feeds(metadata=None):
     started=time.monotonic()
@@ -342,7 +374,7 @@ def collect_feeds(metadata=None):
             try:raw=fetch(url,allowed_endpoints=allow)
             except Exception as e:
                 metrics['http_failure']+=1
-                for sid in sids:print(sid,type(e).__name__,getattr(e,'returncode',''),flush=True)
+                for sid in sids:print(sid,'failed:',failure_label(e),flush=True)
                 result.update(dict.fromkeys(sids,None))
             else:
                 metrics['http_success']+=1
@@ -355,7 +387,7 @@ def collect_feeds(metadata=None):
                         result[sid]=rows
                         print(sid,len(rows),stamp(max(i[2] for i in rows))[:10],flush=True)
                     except Exception as e:
-                        print(sid,type(e).__name__,flush=True)
+                        print(sid,'failed:',failure_label(e),flush=True)
                         result[sid]=None
                 if any(result.get(sid) for sid in sids):metrics['parsed_endpoints']+=1
             time.sleep(.5)
@@ -603,6 +635,8 @@ def shared_source_prior(prior,now):
                 rows[sid].setdefault(key,row[1:])
     return {sid:(latest[sid],list(stories.values())) for sid,stories in rows.items()}
 
+ACCOUNTABILITY=re.compile(r'\b(?:solidarity|accountability|genocide|protests?|activists?|boycotts?|divestment|sanctions|lawsuits?|war crimes?|international court|ICC|ICJ|complicity|arms sales|backing Israel|U\.S\. media)\b',re.I)
+
 def make(result,now,prior=None,desk_id=MAIN,shared_prior=None):
     s=desks[desk_id]
     data=dict(version=1,desk=desk_id,checked=now,sources={},stories={},lanes=[])
@@ -633,6 +667,19 @@ def make(result,now,prior=None,desk_id=MAIN,shared_prior=None):
         for lane in s['lanes']:
             keys=[k for k,r in data['stories'].items() if r[0] in lane['sources']]
             data['lanes'].append(interleave(keys,data['stories'])[:limit_for(s)])
+    if desk_id=='palestine-only':
+        # Mondoweiss covers both Gaza and accountability abroad. Reserve
+        # relevant reports for an otherwise empty third lane, never clone
+        # the front lane or empty it to make this one look healthy.
+        ground,_,solidarity=data['lanes']
+        backup='mondoweiss-6d976870'
+        primary=[k for k in solidarity if data['stories'][k][0]!=backup]
+        if not primary:
+            for k in solidarity:
+                if k in ground and len(ground)>1 and ACCOUNTABILITY.search(data['stories'][k][1]):
+                    primary.append(k)
+                    ground.remove(k)
+        data['lanes'][2]=primary
     used=set(k for lane in data['lanes'] for k in lane)
     # A cap protects the main desk's previous validated maximum and all outputs.
     if len(used)>limit_for(s):
@@ -813,15 +860,19 @@ def assemble(result,now,prior=None,archive=False,fixture_desks=None):
             if still_lost(old,fresh,result,now):
                 reason='A previously represented source could not be refreshed; showing eligible sources'
         except (ValueError,KeyError,TypeError) as e:
-            if old:
-                chosen,state,reason=old,'delayed',str(e)
-            elif sid not in (MAIN,WORLD):
+            # A single quiet lane must not freeze days of new reporting.
+            # Keep full editions through short outages, and never thin out
+            # the World or main desk. Continue partial coverage once begun.
+            if old:chosen,state,reason=old,'delayed',str(e)
+            else:chosen,state,reason=None,'unavailable','No validated landing or main edition'
+            if sid not in (MAIN,WORLD) and fresh and not all(fresh['lanes']):
                 try:
                     validate(fresh,now,partial=True)
-                    chosen,state,reason=fresh,'delayed','Partial first edition; one or more lanes unavailable'
-                except (ValueError,KeyError,TypeError,UnboundLocalError):
-                    chosen,state,reason=None,'unavailable','No usable directly refreshed edition'
-            else:chosen,state,reason=None,'unavailable','No validated landing or main edition'
+                    active=sum(bool(lane) for lane in fresh['lanes'])
+                    if not old or (active>=2 and (not all(old['lanes']) or now-old['checked']>=6*3600)):
+                        chosen,state,reason=fresh,'delayed','Partial edition; one or more lanes unavailable'
+                except (ValueError,KeyError,TypeError):
+                    if not old:reason='No usable directly refreshed edition'
         if chosen:editions[sid]=chosen
         missing=sorted(id for id in desk_sources(s) if sources[id]['enabled'] and not result.get(id)
                        and (not chosen or id not in chosen['sources']))

@@ -23,6 +23,53 @@ class Desk(unittest.TestCase):
         self.r=copy.deepcopy(self.rows)
         self.d=copy.deepcopy(self.good)
         validate(self.d,NOW)
+    def test_publisher_adapters_remain_scoped(self):
+        from collect import failure_label, source_date
+        def parse(key,url,day='31 Dec 2026 16:00:01 +0000'):
+            v=next(v for k,v in sources.items() if k.startswith(key))
+            raw=f'<rss><item><title>Test</title><link>{url}</link><pubDate>{day}</pubDate></item></rss>'
+            return list(extract(raw.encode(),v))
+        self.assertEqual(parse('democracy-now-','http://www.democracynow.org/story')[0][1],
+                         'https://www.democracynow.org/story')
+        for bad in ['http://www.democracynow.org.evil.com/a','http://attacker.com@www.democracynow.org/story',
+                    'http://www.democracynow.org:80/a','javascript:alert(1)']:
+            self.assertEqual(parse('democracy-now-',bad),[])
+        self.assertTrue(parse('bbc-world-','https://www.bbc.co.uk/news/test'))
+        self.assertFalse(parse('bbc-world-','http://www.bbc.co.uk/news/test'))
+        self.assertFalse(parse('bbc-world-','https://news.bbc.co.uk/test'))
+        self.assertEqual(parse('mongabay-latam-','/story','31 Dic 2026 16:00:01 +0000'),
+                         parse('mongabay-latam-','/story'))
+        self.assertEqual(source_date('2026-12-20T12:00:00+0000',{}),source_date('2026-12-20T12:00:00Z',{}))
+        self.assertEqual(failure_label(ValueError('bad URL private text')),'ValueError')
+        self.assertEqual(failure_label(subprocess.CalledProcessError(22,['curl'],output=b'body\n403')),'HTTP 403')
+
+    def test_quiet_accountability_lane(self):
+        s=desks['palestine-only']
+        back='mondoweiss-6d976870'
+        old=make(self.r,NOW,desk_id=s['id'])
+        self.assertFalse(any(old['stories'][k][0]==back for k in old['lanes'][2]))
+        for k in s['lanes'][2]['sources']:
+            if k!=back:self.r[k]=[['Expired',sources[k]['site'],NOW-9*DAY,'']]
+        def check(hours):
+            n=NOW+hours*3600
+            p=assemble(self.r,n,{s['id']:old},fixture_desks={s['id']})
+            d=p['editions'][s['id']]
+            info=next(i for i in p['manifest']['desks'] if i['id']==s['id'])
+            validate(d,d['checked'],partial=info['state']=='delayed')
+            return d,info
+        self.assertEqual(check(2)[0],old)
+        d,info=check(7)
+        self.assertEqual(info['freshness'],'mixed')
+        self.assertEqual(info['state'],'delayed')
+        self.assertFalse(d['lanes'][2])
+        self.r[back][0][0]='Campaign calls for sanctions'
+        d,info=check(7)
+        self.assertEqual(info['state'],'ready')
+        self.assertEqual(len(d['lanes'][2]),1)
+        self.assertTrue(set(d['lanes'][2]).isdisjoint(d['lanes'][0]))
+        self.r.clear()
+        self.assertEqual(check(8)[0],old)
+
     def test_catalog_and_aggregates(self):
         validate_catalog()
         self.assertEqual(len(screens),33)

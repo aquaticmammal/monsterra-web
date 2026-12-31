@@ -352,7 +352,8 @@
             "peoples-dispatch-palestine-22e67774",
             "liberation-news-palestine-10254630",
             "samidoun-63ed47e3",
-            "972-magazine-21d62710"
+            "972-magazine-21d62710",
+            "mondoweiss-6d976870"
           ]
         }
       ],
@@ -1551,7 +1552,7 @@
     },
     "abc-top-stories-efdb250e": {
       "name": "ABC Top Stories",
-      "url": "https://abcnews.go.com/abcnews/topstories",
+      "url": "https://abcnews.com/abcnews/topstories",
       "site": "https://abcnews.go.com/",
       "family": "wire",
       "language": "en",
@@ -1626,7 +1627,8 @@
         "images.euronews.com": [
           "/articles/stories/"
         ]
-      }
+      },
+      "upgradeArticleHttps": true
     },
     "agencia-brasil-badb6eb2": {
       "name": "Agencia Brasil",
@@ -1818,7 +1820,10 @@
       "family": "wire",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "articleHosts": [
+        "www.bbc.co.uk"
+      ]
     },
     "bbc-us-canada-b718f44d": {
       "name": "BBC US & Canada",
@@ -1827,7 +1832,10 @@
       "family": "wire",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "articleHosts": [
+        "www.bbc.co.uk"
+      ]
     },
     "bbc-world-328e85f3": {
       "name": "BBC World",
@@ -1839,6 +1847,9 @@
       "enabled": true,
       "photoHosts": [
         "ichef.bbci.co.uk"
+      ],
+      "articleHosts": [
+        "www.bbc.co.uk"
       ]
     },
     "beirut-today-11b07fc8": {
@@ -2041,7 +2052,7 @@
     },
     "carbon-brief-b3bd7fb5": {
       "name": "Carbon Brief",
-      "url": "https://www.carbonbrief.org/feed/",
+      "url": "https://www.carbonbrief.org/feed",
       "site": "https://www.carbonbrief.org/",
       "family": "earth",
       "language": "en",
@@ -2122,7 +2133,7 @@
     },
     "clickhole-22aff53a": {
       "name": "ClickHole",
-      "url": "https://clickhole.com/feed/",
+      "url": "https://www.clickhole.com/feed/",
       "site": "https://clickhole.com/",
       "family": "satire",
       "language": "en",
@@ -2283,11 +2294,12 @@
       "family": "",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "upgradeArticleHttps": true
     },
     "dialogue-earth-87de1dc1": {
       "name": "Dialogue Earth",
-      "url": "https://chinadialogue.net/en/feed/",
+      "url": "https://dialogue.earth/en/feed/",
       "site": "https://dialogue.earth/",
       "family": "china",
       "language": "en",
@@ -2296,7 +2308,7 @@
     },
     "dissent-magazine-f3266fa6": {
       "name": "Dissent Magazine",
-      "url": "https://www.dissentmagazine.org/feed/",
+      "url": "https://dissentmagazine.org/feed/",
       "site": "https://www.dissentmagazine.org/",
       "family": "movement",
       "language": "en",
@@ -2481,7 +2493,7 @@
     },
     "freedom-news-397cc38e": {
       "name": "Freedom News",
-      "url": "https://freedomnews.org.uk/feed/",
+      "url": "https://freedompress.org.uk/feed/",
       "site": "https://freedomnews.org.uk/",
       "family": "movement",
       "language": "en",
@@ -2490,16 +2502,17 @@
     },
     "freedom-of-the-press-foundation-e30446b4": {
       "name": "Freedom of the Press Foundation",
-      "url": "https://freedom.press/news/feed/",
+      "url": "https://freedom.press/issues/feed/",
       "site": "https://freedom.press/",
       "family": "tech",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "upgradeArticleHttps": true
     },
     "frugalwoods-fa4e267e": {
       "name": "Frugalwoods",
-      "url": "https://www.frugalwoods.com/feed/",
+      "url": "https://frugalwoods.com/feed/",
       "site": "https://www.frugalwoods.com/",
       "family": "culture",
       "language": "en",
@@ -2517,7 +2530,7 @@
     },
     "garden-betty-bd518468": {
       "name": "Garden Betty",
-      "url": "https://www.gardenbetty.com/feed/",
+      "url": "https://gardenbetty.com/feed/",
       "site": "https://www.gardenbetty.com/",
       "family": "culture",
       "language": "en",
@@ -2580,7 +2593,7 @@
     },
     "guardian-business-cc615355": {
       "name": "Guardian Business",
-      "url": "https://www.theguardian.com/business/rss",
+      "url": "https://www.theguardian.com/uk/business/rss",
       "site": "https://www.theguardian.com/",
       "family": "",
       "language": "en",
@@ -2592,7 +2605,7 @@
     },
     "guardian-culture-86d89f4b": {
       "name": "Guardian Culture",
-      "url": "https://www.theguardian.com/culture/rss",
+      "url": "https://www.theguardian.com/uk/culture/rss",
       "site": "https://www.theguardian.com/",
       "family": "",
       "language": "en",
@@ -2604,7 +2617,7 @@
     },
     "guardian-environment-1c64da15": {
       "name": "Guardian Environment",
-      "url": "https://www.theguardian.com/environment/rss",
+      "url": "https://www.theguardian.com/uk/environment/rss",
       "site": "https://www.theguardian.com/",
       "family": "",
       "language": "en",
@@ -2616,7 +2629,7 @@
     },
     "guardian-film-8bb0bc4b": {
       "name": "Guardian Film",
-      "url": "https://www.theguardian.com/film/rss",
+      "url": "https://www.theguardian.com/uk/film/rss",
       "site": "https://www.theguardian.com/",
       "family": "culture",
       "language": "en",
@@ -2652,7 +2665,7 @@
     },
     "guardian-travel-8a6410e4": {
       "name": "Guardian Travel",
-      "url": "https://www.theguardian.com/travel/rss",
+      "url": "https://www.theguardian.com/uk/travel/rss",
       "site": "https://www.theguardian.com/",
       "family": "",
       "language": "en",
@@ -2771,7 +2784,7 @@
     },
     "ifixit-news-d367c103": {
       "name": "iFixit News",
-      "url": "https://www.ifixit.com/News/feed",
+      "url": "https://www.ifixit.com/News/rss",
       "site": "https://www.ifixit.com/News",
       "family": "tech",
       "language": "en",
@@ -3081,7 +3094,7 @@
     },
     "low-tech-magazine-37ad860b": {
       "name": "Low-tech Magazine",
-      "url": "https://solar.lowtechmagazine.com/feeds/all-en.atom.xml",
+      "url": "https://solar.lowtechmagazine.com/posts/index.xml",
       "site": "https://solar.lowtechmagazine.com/",
       "family": "tech",
       "language": "en",
@@ -3171,7 +3184,7 @@
     },
     "merip-a7f48a65": {
       "name": "MERIP",
-      "url": "https://merip.org/feed/",
+      "url": "https://www.merip.org/rss/",
       "site": "https://merip.org/",
       "family": "region",
       "language": "en",
@@ -3257,7 +3270,8 @@
       "family": "earth",
       "language": "es",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "dateLocale": "es"
     },
     "monthly-review-7ffa9ba5": {
       "name": "Monthly Review",
@@ -3342,7 +3356,7 @@
     },
     "nasa-image-of-the-day-a727ae16": {
       "name": "NASA Image of the Day",
-      "url": "https://www.nasa.gov/rss/dyn/lg_image_of_the_day.rss",
+      "url": "https://www.nasa.gov/feeds/iotd-feed",
       "site": "https://www.nasa.gov/",
       "family": "earth",
       "language": "en",
@@ -3360,7 +3374,7 @@
     },
     "nautilus-c90f9784": {
       "name": "Nautilus",
-      "url": "https://nautil.us/feed/",
+      "url": "https://nautil.us/feed",
       "site": "https://nautil.us/",
       "family": "science",
       "language": "en",
@@ -3453,7 +3467,7 @@
     },
     "noema-4fed3ed0": {
       "name": "Noema",
-      "url": "https://www.noemamag.com/feed/",
+      "url": "https://www.noemamag.com/?feed=noemarss",
       "site": "https://www.noemamag.com/",
       "family": "culture",
       "language": "en",
@@ -3662,7 +3676,7 @@
     },
     "open-rights-group-d3814efc": {
       "name": "Open Rights Group",
-      "url": "https://www.openrightsgroup.org/feed/",
+      "url": "https://www.openrightsgroup.org/rss.xml",
       "site": "https://www.openrightsgroup.org/",
       "family": "tech",
       "language": "en",
@@ -3671,7 +3685,7 @@
     },
     "opendemocracy-ee1a11c0": {
       "name": "OpenDemocracy",
-      "url": "https://www.opendemocracy.net/en/feed/",
+      "url": "https://www.opendemocracy.net/en/rss/",
       "site": "https://www.opendemocracy.net/",
       "family": "movement",
       "language": "en",
@@ -3761,7 +3775,7 @@
     },
     "payday-report-49101c70": {
       "name": "Payday Report",
-      "url": "https://paydayreport.com/feed/",
+      "url": "https://paydayreport.com/rss/",
       "site": "https://paydayreport.com/",
       "family": "movement",
       "language": "en",
@@ -3886,7 +3900,7 @@
     },
     "pravda-en-7f8d7401": {
       "name": "Pravda EN",
-      "url": "https://english.pravda.ru/export.xml",
+      "url": "https://pravdareport.com/export.xml",
       "site": "https://english.pravda.ru/",
       "family": "",
       "language": "en",
@@ -3915,7 +3929,7 @@
     },
     "prism-reports-660fa6cc": {
       "name": "Prism Reports",
-      "url": "https://prismreports.org/feed/",
+      "url": "https://www.prismreports.org/rss/",
       "site": "https://prismreports.org/",
       "family": "movement",
       "language": "en",
@@ -3960,7 +3974,7 @@
     },
     "public-domain-review-73a65f51": {
       "name": "Public Domain Review",
-      "url": "https://publicdomainreview.org/feed/",
+      "url": "https://publicdomainreview.org/rss.xml",
       "site": "https://publicdomainreview.org/",
       "family": "archive",
       "language": "en",
@@ -3996,7 +4010,7 @@
     },
     "queeraf-3341fcab": {
       "name": "QueerAF",
-      "url": "https://www.wearequeeraf.com/feed/",
+      "url": "https://www.wearequeeraf.com/rss/",
       "site": "https://www.wearequeeraf.com/",
       "family": "gender",
       "language": "en",
@@ -4041,7 +4055,7 @@
     },
     "red-flag-australia-aaf3fe55": {
       "name": "Red Flag Australia",
-      "url": "https://redflag.org.au/feed/",
+      "url": "https://redflag.org.au/rss/",
       "site": "https://redflag.org.au/",
       "family": "movement",
       "language": "en",
@@ -4086,7 +4100,7 @@
     },
     "responsible-statecraft-b7f66e3e": {
       "name": "Responsible Statecraft",
-      "url": "https://responsiblestatecraft.org/feed/",
+      "url": "https://responsiblestatecraft.org/feeds/feed.rss",
       "site": "https://responsiblestatecraft.org/",
       "family": "movement",
       "language": "en",
@@ -4178,7 +4192,7 @@
     },
     "rt-9dddb9f4": {
       "name": "RT",
-      "url": "https://www.rt.com/rss/",
+      "url": "https://rt-english.com/rss/",
       "site": "https://www.rt.com/",
       "family": "",
       "language": "en",
@@ -4187,7 +4201,7 @@
     },
     "rt-news-550435fe": {
       "name": "RT News",
-      "url": "https://www.rt.com/rss/news/",
+      "url": "https://rt-english.com/rss/news/",
       "site": "https://www.rt.com/news/",
       "family": "",
       "language": "en",
@@ -4196,7 +4210,7 @@
     },
     "rt-russia-fa830bee": {
       "name": "RT Russia",
-      "url": "https://www.rt.com/rss/russia/",
+      "url": "https://rt-english.com/rss/russia/",
       "site": "https://www.rt.com/russia/",
       "family": "",
       "language": "en",
@@ -4322,7 +4336,7 @@
     },
     "sludge-99e6cf58": {
       "name": "Sludge",
-      "url": "https://readsludge.com/feed/",
+      "url": "https://readsludge.com/rss/",
       "site": "https://readsludge.com/",
       "family": "movement",
       "language": "en",
@@ -4524,7 +4538,10 @@
       "family": "satire",
       "language": "en",
       "feedFormat": "",
-      "enabled": true
+      "enabled": true,
+      "articleHosts": [
+        "www.thebelladonnacomedy.com"
+      ]
     },
     "the-breach-56669b6d": {
       "name": "The Breach",
@@ -4564,7 +4581,7 @@
     },
     "the-city-34a20dae": {
       "name": "The City",
-      "url": "https://www.thecity.nyc/rss/index.xml",
+      "url": "https://www.thecityreporter.nyc/feed/",
       "site": "https://www.thecity.nyc/",
       "family": "movement",
       "language": "en",
@@ -4675,7 +4692,7 @@
     },
     "the-houseplant-guru-3dbdc5a2": {
       "name": "The Houseplant Guru",
-      "url": "https://www.thehouseplantguru.com/feed/",
+      "url": "https://thehouseplantguru.com/feed/",
       "site": "https://www.thehouseplantguru.com/",
       "family": "culture",
       "language": "en",
@@ -4719,7 +4736,7 @@
     },
     "the-lever-45855536": {
       "name": "The Lever",
-      "url": "https://www.levernews.com/feed/",
+      "url": "https://www.levernews.com/rss/",
       "site": "https://www.levernews.com/",
       "family": "movement",
       "language": "en",
@@ -4736,7 +4753,7 @@
     },
     "the-maple-519f472a": {
       "name": "The Maple",
-      "url": "https://www.readthemaple.com/feed",
+      "url": "https://www.readthemaple.com/rss/",
       "site": "https://www.readthemaple.com/",
       "family": "movement",
       "language": "en",
@@ -4763,7 +4780,7 @@
     },
     "the-markup-a4623901": {
       "name": "The Markup",
-      "url": "https://www.themarkup.org/feeds/rss.xml",
+      "url": "https://themarkup.org/feeds/rss.xml",
       "site": "https://www.themarkup.org/",
       "family": "",
       "language": "en",
@@ -4871,7 +4888,7 @@
     },
     "the-onion-af84c0e2": {
       "name": "The Onion",
-      "url": "https://www.theonion.com/rss",
+      "url": "https://theonion.com/feed/",
       "site": "https://www.theonion.com/",
       "family": "satire",
       "language": "en",
@@ -4889,7 +4906,7 @@
     },
     "the-public-source-35965e51": {
       "name": "The Public Source",
-      "url": "https://thepublicsource.org/feed/",
+      "url": "https://thepublicsource.org/feed",
       "site": "https://thepublicsource.org/",
       "family": "movement",
       "language": "en",
@@ -4915,7 +4932,7 @@
     },
     "the-register-206fb72d": {
       "name": "The Register",
-      "url": "https://www.theregister.com/headlines.atom",
+      "url": "https://api.theregister.com/api/v1/article?orderBy=published&site_id=2&remapper=rss&content=node",
       "site": "https://www.theregister.com/",
       "family": "tech",
       "language": "en",
@@ -4933,7 +4950,7 @@
     },
     "the-syrian-observer-2e5413fe": {
       "name": "The Syrian Observer",
-      "url": "https://syrianobserver.com/feed/",
+      "url": "https://syrianobserver.com/feed",
       "site": "https://syrianobserver.com/",
       "family": "region",
       "language": "en",
@@ -4969,7 +4986,7 @@
     },
     "them-53c9f915": {
       "name": "them.",
-      "url": "https://www.them.us/feed/rss",
+      "url": "https://www.them.us/feeds/feed.rss",
       "site": "https://www.them.us/",
       "family": "gender",
       "language": "en",
@@ -5202,7 +5219,7 @@
     },
     "xtra-magazine-cf99c82a": {
       "name": "Xtra Magazine",
-      "url": "https://xtramagazine.com/feed/",
+      "url": "https://xtramagazine.com/feed",
       "site": "https://xtramagazine.com/",
       "family": "gender",
       "language": "en",
