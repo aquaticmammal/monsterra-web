@@ -21,6 +21,7 @@ const fieldReader=(()=>{
  }
  function apply(){
   root.dataset.readerSkin=palettes.some(x=>x[0]===prefs.skin)?prefs.skin:seasonal();
+  root.dataset.paper=['plain','soft','stripe'].includes(prefs.paper)?prefs.paper:'soft';
   root.dataset.readerDensity=prefs.density==='brief'?'brief':'editions';
   root.dataset.readerLayout=['watch','wide','photos'].includes(prefs.layout)?prefs.layout:'read';
   root.dataset.readerView=root.dataset.readerLayout==='watch'?'watch':root.dataset.readerLayout==='photos'&&document.body?.dataset.stealth!=='on'?'photos':(root.dataset.readerLayout==='wide'&&root.dataset.readerView==='wide'?'wide':'read');
@@ -50,6 +51,13 @@ const fieldReader=(()=>{
   const tray=el('div',undefined,'field-palettes');target.append(tray);
   for(const [id,name,description,code] of palettes){const b=button('',()=>{prefs.skin=id;apply();keep();window.dispatchEvent(new Event('resize'));studio();get('fieldBody').querySelector('[data-swatch][aria-pressed="true"]')?.focus()});b.dataset.swatch=id;b.setAttribute('aria-pressed',String(root.dataset.readerSkin===id));b.append(el('b',code,'field-code'),el('strong',name),el('small',description));tray.append(b)}
   const personal=el('a','Personal / Original 1.4 · full original interface','field-personal');personal.href='classic/';target.append(personal);
+  const shades=el('div',undefined,'field-choices');
+  target.append(el('h3','Paper tone'),shades);
+  for(const [v,label] of [['plain','Plain'],['soft','Publisher ink'],['stripe','Alternating']]){
+   const b=button(label,()=>{prefs.paper=v;apply();keep();for(const choice of shades.children)choice.setAttribute('aria-pressed',String(choice===b))});
+   b.setAttribute('aria-pressed',String(root.dataset.paper===v));shades.append(b)
+  }
+  target.append(pCopy('For Fern, Tidepool and Coal. Rainbow and Original keep their own colours.'));
   target.append(el('h3','Story spacing'));const sizes=el('div',undefined,'field-choices');target.append(sizes);
   for(const [v,label] of [['editions','Edition · with leads'],['brief','Compact · headlines']]){const b=button(label,()=>{prefs.density=v;apply();keep();window.dispatchEvent(new Event('resize'));studio()});b.setAttribute('aria-pressed',String(root.dataset.readerDensity===v));sizes.append(b)}
   target.append(pCopy('Compact hides teaser lines. Stealth still suppresses publisher image requests. Layout is independent of color: choose Read, Watch, 4-up, or Images only from the masthead. Watch uses full-width photos; 4-up is an experimental World desk split on wide desktops.'));
@@ -135,13 +143,16 @@ const fieldReader=(()=>{
   const meta=(metadata||{})[story.key]||{};const newsroom=story.sourceName||story.source||'Publisher';
   draft.textContent=meta.by?'By '+meta.by:'';draft.hidden=!meta.by;draft.title=meta.by?'Author credited in '+(meta.method||'publisher metadata'):'Publisher · no reporter byline supplied';
   const sum=a.querySelector('.summary');sum.textContent=meta.first||'';sum.title=meta.first?'Publisher excerpt · '+(meta.method||'feed'):'';
+  inkCard(n,story);
   n.dataset.hasByline=meta.by?'true':'false'; n.dataset.hasExcerpt=sum.textContent?'true':'false'
  }
  const json=async(path)=>{const res=await fetch(path,{credentials:'omit',referrerPolicy:'no-referrer'});if(!res.ok)throw Error('not available');return res.json()};
  function edition(d){
-  dataset=d;const ident=d.desk+':'+d.checked;if(ident===token)return;token=ident;metadata={};const g=++gen;
+  dataset=d;const ident=d.desk+':'+d.checked;if(ident===token)return;token=ident;metadata={};related={};coveragePromise=null;const g=++gen;
+  root.dataset.section=({tech:'tech','science-health':'science',culture:'culture','wild-earth':'earth',business:'business'})[d.desk]||'press';
+  remember(d);
   document.querySelectorAll('.story-card').forEach(n=>{const s=objs.get(n);if(s)card(n,s)});
-  json('field/'+d.desk+'.json?t='+d.checked).then(x=>{if(g!==gen||x.checked!==d.checked)return;metadata=x.stories||{};document.querySelectorAll('.story-card').forEach(n=>{const s=objs.get(n);if(s)card(n,s)});window.dispatchEvent(new Event("resize"))}).catch(()=>{});
+  json('field/'+d.desk+'.json?t='+d.checked).then(x=>{if(g!==gen||x.checked!==d.checked)return;metadata=x.stories||{};related=x.related||{};document.querySelectorAll('.story-card').forEach(n=>{const s=objs.get(n);if(s)card(n,s)});window.dispatchEvent(new Event("resize"))}).catch(()=>{});
   if(!currentSignal||currentSignal.checked!==hostedManifest?.checked)json('field/signals.json?t='+d.checked).then(s=>{
    if(s.checked!==hostedManifest?.checked)return;currentSignal=s;const b=get('fieldSignal');get('fieldEntry')?.classList.toggle('has-wire',Boolean(s.reports?.length));b.hidden=!s.reports?.length;b.textContent='Wire · '+s.reports.length;b.title='Developing: '+s.reports.length+' outlets reporting on a related event';b.setAttribute('aria-label',b.title)
   }).catch(()=>{})
@@ -149,7 +160,7 @@ const fieldReader=(()=>{
  function index(){if(!coveragePromise)coveragePromise=json('field/coverage.json?t='+(hostedManifest?.checked||'')).then(x=>{if(x.checked!==hostedManifest?.checked)throw Error('mismatched edition');return x}).catch(e=>{coveragePromise=null;throw e});return coveragePromise}
  function rowList(place,rows,limit=24){const items=rows.slice(),list=el('ol',undefined,'field-list');let shown=0;place.append(list);
   function more(){
-   const part=items.slice(shown,shown+limit);for(const r of part){const p=PUBLISHERS[r.s];if(!p||!pathok(r.u,p))continue;const li=el('li');const context=el('div',undefined,'field-meta');context.append(el('strong',p.name),dateTag(r.n));const link=ext(r.t,r.u);link.dir='auto';li.append(context,link);list.append(li)}shown+=part.length;next.hidden=shown>=items.length
+   const part=items.slice(shown,shown+limit);for(const r of part){const p=PUBLISHERS[r.s];if(!p||!pathok(r.u,p))continue;const li=el('li');const context=el('div',undefined,'field-meta');context.append(el('strong',p.name),dateTag(r.n));const link=storyLink(r);link.dir='auto';li.append(context,link);list.append(li)}shown+=part.length;next.hidden=shown>=items.length
   }
   const next=button('Show more results',more,'field-more');place.append(next);more()
  }
@@ -172,31 +183,222 @@ const fieldReader=(()=>{
   q.oninput=()=>{cap=40;draw()};draw();q.focus()
  }
  async function detail(story){
-  const b=panel('Story file / source and coverage','Behind the headline'),seq=panelSeq,m=(metadata||{})[story.key]||{},pub=PUBLISHERS[story.sourceId]||{},base=el('section',undefined,'field-filehead');
+  const b=panel('Story file / source and coverage',related[story.key]?'One story, '+(related[story.key].length+1)+' outlets':'Behind the headline'),seq=panelSeq,m=(metadata||{})[story.key]||{},pub=PUBLISHERS[story.sourceId]||{},base=el('section',undefined,'field-filehead');
   const ttl=el('h3',story.title);ttl.dir='auto';base.append(el('small',(pub.name||story.sourceName)+' · '+instant(+story.date/1000)),ttl);
   base.append(el('p',m.by?'By '+m.by:'No reporter byline supplied for this story.','field-byline'));
   if(m.first)base.append(el('blockquote',m.first),el('small','Publisher excerpt · '+(m.method||'publisher feed')));
-  if(pathok(story.originalUrl,pub))base.append(ext('Open original ↗',story.originalUrl));b.append(base);
+  if(pathok(story.originalUrl,pub))base.append(storyLink({s:story.sourceId,n:+story.date/1000,u:story.originalUrl,t:story.title},'Open original ↗'));b.append(base);
+  if(state.imageAssist)base.append(button('Follow a topic',()=>followForm(story),'journal-action'));
   b.append(el('h3','Language & wording'));const lang=story.language||'en';
   if(lang==='en')b.append(pCopy('Original headline is in English.'));
   else if(m.translation){b.append(el('p',m.translation),pCopy('English headline supplied by '+(m.translationMethod||'the publisher')+'. The original stays above.'))}
   else {b.append(pCopy('Original language: '+lang.toUpperCase()+'. This feed supplied no paired English headline.'));if(pathok(story.originalUrl,pub)){const u=new URL('https://translate.google.com/');u.search=new URLSearchParams({sl:lang,tl:'en',text:story.title,op:'translate'});b.append(ext('Translate just this headline ↗',u.href),document.createTextNode(' · '),ext('Translate article ↗',translateUrlFor(story.originalUrl,lang)),pCopy('These open Google Translate only when selected. The original headline above is unchanged.'))}}
   b.append(pCopy(m.oldTitle?'Earlier headline, observed '+instant(m.observedAt)+': “'+m.oldTitle+'”. A wording change is not necessarily a correction.':'No earlier wording verified for this story. A different headline at another outlet is not a correction.'));
-  b.append(el('h3','Compare coverage'));const wait=pCopy('Checking the edition for related reporting…');b.append(wait);
+  const compare=el('section',undefined,'journal-compare');
+  const wait=pCopy('Checking the edition for related reporting…');
+  compare.append(el('h3','Compare coverage'),wait);
+  if(related[story.key])base.after(compare);else b.append(compare);
   try{const x=await index();if(seq!==panelSeq)return;const pos=x.rows.findIndex(r=>r.s===story.sourceId&&r.u===story.originalUrl),members=(x.groups[pos]||[]).filter(i=>i!==pos);
-   wait.textContent=members.length?'Candidate matches share specific headline terms, a short reporting window and different listed outlets. Compare the originals; distinct outlets do not guarantee independent reporting.':'No strong cross-outlet match in this edition. Nothing was paired on geography alone.';
-   if(members.length)rowList(b,members.map(i=>x.rows[i]))
+   wait.textContent=members.length?'Similar headlines within 30 hours. Outlets may share wire reporting.':'No strong cross-outlet match in this edition. Nothing was paired on geography alone.';
+   if(members.length)rowList(compare,members.map(i=>x.rows[i]))
   }catch{if(seq===panelSeq)wait.textContent='Comparison data unavailable for this edition.'}
  }
  function signal(){
   const b=panel('Wire desk / developing','Coverage signal');b.append(pCopy('At least three different publisher groups carried closely related, nonidentical headlines within the edition’s last 18 hours. Likely duplicates and shared credited wires are discounted. This measures attention, not truth or independent confirmation.'));
   if(currentSignal?.reports?.length){b.append(el('div','Edition checked '+instant(currentSignal.checked),'field-count'));rowList(b,currentSignal.reports)}else b.append(empty('No event meets the signal threshold in this edition.'))
  }
+
+ // Reading journal. The current session stays in memory unless explicitly saved.
+ let related={},shelf=[],ready=Promise.resolve(),dbPromise,storageError=false;
+ const baseline=new Map(), seen=new Set(), toneCache=new Map(), openedHere=new Map();
+ function storyLink(r,label=r.t){
+  const a=ext(label,r.u);
+  function mark(e){
+   if(e.defaultPrevented||!state.imageAssist||(e.type==='auxclick'&&e.button!==1))return;
+   markStoryOpened(r.u);openedHere.set(r.u,r);
+   if(openedHere.size>200)openedHere.delete(openedHere.keys().next().value);
+  }
+  a.addEventListener('click',mark);a.addEventListener('auxclick',mark);return a
+ }
+ const journalKey='monsterra.journal.enabled', colours=['rust','fern','iris','lake','gold','rose','pine','plum'];
+ function tone(id){
+  if(!toneCache.has(id)){
+   let h=0;for(const ch of id)h=(Math.imul(31,h)+ch.charCodeAt(0))>>>0;
+   toneCache.set(id,colours[h%colours.length])
+  }
+  return toneCache.get(id)
+ }
+ function inkCard(n,story){
+  n.dataset.ink=tone(story.sourceId);
+  n.dataset.shade=String((story.prism||0)%2);
+  const more=n.querySelector('.field-inspect'), ids=related[story.key]||[];
+  if(!more)return;
+  more.classList.toggle('has-leaves',!!ids.length);
+  if(ids.length){
+   const leaves=el('span',undefined,'ink-leaves');leaves.setAttribute('aria-hidden','true');
+   for(const id of [story.sourceId,...ids]){
+    const leaf=el('i');leaf.dataset.ink=tone(id);leaves.append(leaf)
+   }
+   more.replaceChildren(leaves,document.createTextNode(' '+(ids.length+1)));
+   more.title='Compare coverage · '+[story.sourceId,...ids].map(id=>PUBLISHERS[id]?.name).join(', ');
+   more.setAttribute('aria-label',more.title)
+  }else if(more.hasAttribute('aria-label')){
+   more.removeAttribute('aria-label');more.textContent='Details';more.title='Story details'
+  }
+ }
+ function enabled(){try{return localStorage.getItem(journalKey)==='yes'}catch{return false}}
+ function database(){
+  return dbPromise??=new Promise((resolve,reject)=>{
+   const req=indexedDB.open('monsterra.journal',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('issues',{keyPath:'id'});
+   req.onsuccess=()=>resolve(req.result);req.onerror=req.onblocked=()=>reject()
+  })
+ }
+ async function transact(fn){
+  const db=await database();
+  return new Promise((resolve,reject)=>{
+   const tx=db.transaction('issues','readwrite');
+   tx.oncomplete=resolve;tx.onabort=tx.onerror=()=>reject();
+   fn(tx.objectStore('issues'))
+  })
+ }
+ function trim(items){
+  const counts=new Map();
+  return items.sort((a,b)=>b.time-a.time).filter(x=>{
+   const count=(counts.get(x.desk)||0)+1;counts.set(x.desk,count);
+   return count<=8&&x.time>Date.now()/1000-7*86400
+  }).slice(0,36)
+ }
+ function enqueue(fn){ready=ready.then(fn).catch(()=>{storageError=true});return ready}
+ function remember(d){
+  if(!state.imageAssist||!d?.stories)return;
+  const id=d.desk+':'+d.checked;
+  if(seen.has(id))return;
+  seen.add(id);
+  const issue={id,desk:d.desk,time:d.checked,rows:[...new Set(d.lanes.flat())].map(k=>{
+   const [s,t,u,n]=d.stories[k];return {s,t,u,n}
+  })};
+  enqueue(async()=>{
+   if(enabled()){
+    try{
+     await transact(store=>{
+      const req=store.getAll();
+      req.onsuccess=()=>{
+       const all=req.result.filter(x=>x.id!==id);
+       shelf=trim([issue,...all]);const keep=new Set(shelf.map(x=>x.id));
+       for(const x of all)if(!keep.has(x.id))store.delete(x.id);
+       if(keep.has(id))store.put(issue)
+      }
+     })
+    }catch{storageError=true}
+   }
+   shelf=trim([issue,...shelf.filter(x=>x.id!==id)]);
+   const last=shelf.find(x=>x.desk===d.desk&&x.time<issue.time);
+   if(last&&!baseline.has(d.desk))baseline.set(d.desk,last)
+  })
+ }
+ const phrase=t=>t.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ function matching(rows,query){
+  const terms=phrase(query).split(' ').filter(Boolean);
+  return rows.filter(r=>{
+   const title=' '+phrase(r.t)+' ';
+   return terms.every(term=>title.includes(' '+term+' '))
+  })
+ }
+ function followForm(story){
+  const b=panel('Reading journal','Follow a topic');
+  b.append(pCopy(story.title),pCopy('Choose words to look for together in headlines across every desk. Matches appear under Following. Saved on this device.'));
+  const q=queryBox(b,'e.g. Cuba healthcare');q.maxLength=64;
+  const tray=el('div',undefined,'field-choices');b.append(tray);
+  for(const word of [...new Set(phrase(story.title).split(' '))].filter(x=>x.length>3).slice(0,10)){
+   const chip=button(word,()=>{const set=new Set(phrase(q.value).split(' ').filter(Boolean));set.has(word)?set.delete(word):set.add(word);q.value=[...set].join(' ').slice(0,64);q.oninput()});
+   tray.append(chip)
+  }
+  const save=button('Follow',()=>{
+   const term=phrase(q.value);if(term.length<2)return;
+   if(tracks().length>=24&&!tracks().includes(term)){save.textContent='Unfollow a topic first (24 maximum)';return}
+   prefs.tracks=[term,...tracks().filter(x=>x!==term)];keep();journal('Following',term)
+  });
+  b.append(save);
+  q.oninput=()=>{save.disabled=phrase(q.value).length<2;for(const chip of tray.children)chip.setAttribute('aria-pressed',String(phrase(q.value).split(' ').includes(chip.textContent)))};
+  q.onkeydown=e=>{if(e.key==='Enter')save.click()};q.oninput();q.focus()
+ }
+ function tracks(){return Array.isArray(prefs.tracks)?prefs.tracks.filter(x=>typeof x==='string'&&x.length<=64).slice(0,24):[]}
+ async function journal(tab='Catch up',chosen=''){
+  const b=panel('Monsterra  /  '+(deskEntry(dataset?.desk)?.label||'Index'),'Reading journal'),seq=panelSeq;
+  const nav=el('div',undefined,'field-choices journal-tabs');b.append(nav);
+  for(const name of ['Catch up','Following','History','Editions']){
+   const t=button(name,()=>journal(name));t.setAttribute('aria-pressed',String(tab===name));nav.append(t)
+  }
+  await ready;if(seq!==panelSeq)return;
+  if(!state.imageAssist){b.append(empty('Switch off Stealth to use the reading journal.'));return}
+  const desk=dataset?.desk,older=baseline.get(desk),opened=new Set(state.openedStoryUrls);
+  const current=dataset?Object.values(dataset.stories).map(([s,t,u,n])=>({s,t,u,n})).sort((a,b)=>b.n-a.n):[];
+  const results=(rows,message)=>{
+   rows=Array.from(new Map(rows.filter(r=>PUBLISHERS[r.s]&&pathok(r.u,PUBLISHERS[r.s])).map(r=>[r.u,r])).values());
+   const q=queryBox(b,'Search headlines or publications'),out=el('div');b.append(out);
+   function update(){
+    const term=q.value.toLowerCase().trim(),filtered=rows.filter(r=>(r.t+' '+PUBLISHERS[r.s]?.name).toLowerCase().includes(term));
+    out.replaceChildren();if(!filtered.length){out.append(empty(term?'No matches.':message));return}
+    out.append(el('p',filtered.length+' headlines','field-count'));rowList(out,filtered)
+   }
+   q.oninput=update;update()
+  };
+  if(tab==='Following'){
+   const list=tracks(),term=list.includes(chosen)?chosen:list[0];
+   const tabs=el('div',undefined,'field-choices');b.append(tabs);
+   for(const x of list){const chip=button(x,()=>journal(tab,x));chip.setAttribute('aria-pressed',String(x===term));tabs.append(chip)}
+   b.append(button(term?'Follow another topic':'Follow a topic',()=>followForm({title:'Type a few words to track.'})));
+   if(!term){b.append(empty('Pick a subject here or follow it from any story’s Details.'));return}
+   b.append(button('Unfollow “'+term+'”',()=>{prefs.tracks=list.filter(x=>x!==term);keep();journal(tab)}));
+   try{const x=await index();if(seq===panelSeq)results(matching(x.rows,term).sort((a,b)=>b.n-a.n),'No headlines with all these words in this edition.')}
+   catch{if(seq===panelSeq)b.append(empty('This edition’s full index is unavailable.'))}
+   return
+  }
+  if(tab==='History'){
+   const byURL=new Map(openedHere);
+   for(const r of [...current,...shelf.flatMap(x=>x.rows)])if(!byURL.has(r.u))byURL.set(r.u,r);
+   const recent=[...opened].reverse().map(url=>byURL.get(url)).filter(Boolean);
+   b.append(pCopy('Opened stories still in this desk or a kept edition, most recent first.'));
+   if(recent.length)b.append(button('Clear read marks',()=>{clearLocalReadMarks();journal(tab)}));
+   results(recent,'No opened stories found. Try Editions to find a headline you saw in passing.');return
+  }
+  const volumes=shelf.filter(x=>x.desk===desk);
+  if(tab==='Editions'){
+   b.append(pCopy((enabled()?'Saved on this device. ':'Kept in this tab until you close it. ')+'Browse up to eight editions per desk, 36 total, from the last seven days. Headlines and links only.'));
+   b.append(button(enabled()?'Stop saving and erase editions':'Keep editions on this device',async()=>{
+    const off=enabled();
+    try{
+     if(off)localStorage.removeItem(journalKey);else localStorage.setItem(journalKey,'yes');
+     storageError=false;
+     if(off){await enqueue(()=>transact(store=>store.clear()));shelf=[];seen.clear();baseline.clear();remember(dataset);await ready}
+     else{seen.clear();remember(dataset);await ready}
+    }catch{storageError=true}
+    if(seq===panelSeq)journal(tab)
+   }));
+   if(storageError)b.append(empty('Local storage failed. Check browser permissions before relying on saved editions.'));
+   const picker=el('div',undefined,'field-choices');b.append(picker);
+   for(const v of volumes){
+    const pick=button(instant(v.time),()=>journal(tab,v.id));pick.setAttribute('aria-pressed',String(v.id===(chosen||volumes[0].id)));picker.append(pick)
+   }
+   const vol=volumes.find(x=>x.id===chosen)||volumes[0];
+   if(vol)results(vol.rows,'No reports in this edition.');else b.append(empty('No editions kept.'));return
+  }
+  const old=new Set(older?.rows.map(r=>r.u)),unread=current.filter(r=>!opened.has(r.u));
+  const fresh=unread.filter(r=>!old.has(r.u));
+  b.append(pCopy(older?'Unread arrivals since '+instant(older.time)+'.':'Unread on this desk, newest first. Keep editions to compare visits.'));
+  if(!older&&!enabled())b.append(button('Choose editions to keep',()=>journal('Editions')));
+  if(older)b.append(button(chosen?'Only new arrivals':'Include earlier unread stories',()=>journal(tab,chosen?'':'all')));
+  results(older&&!chosen?fresh:unread,'You’re caught up on this desk.')
+ }
+
+
  function init(){const layout=get('readerLayout');layout.onchange=()=>{prefs.layout=layout.value;root.dataset.readerLayout=prefs.layout;keep();syncLayout(state.selectedSetId,true)};
   window.addEventListener('resize',()=>syncLayout(state.selectedSetId,true));document.addEventListener('monsterra-desk',()=>syncLayout(state.selectedSetId,false));syncLayout(state.selectedSetId,false);
   window.addEventListener('monsterra:stealth',()=>setTimeout(()=>syncLayout(state.selectedSetId,true),0));
+  document.addEventListener('monsterra:stealth',()=>{if(state.imageAssist)remember(dataset)});
   const d=get('fieldDialog');d.addEventListener('close',()=>{++panelSeq;if(!prevPaused)setPaused(false,{announce:false});if(fromRoom){fromRoom=false;fromIndex=false;get('options').focus()}else if(fromIndex){fromIndex=false;get('fieldEntry')?.querySelector('summary')?.focus()}else get('skinsOpen')?.focus()});
-  get('skinsOpen').onclick=studio;get('fieldCatalog').onclick=catalog;get('fieldSignal').onclick=signal;
+  get('skinsOpen').onclick=studio;get('fieldJournal').onclick=()=>journal();get('fieldCatalog').onclick=catalog;get('fieldSignal').onclick=signal;
   const entry=get('fieldEntry');document.addEventListener('pointerdown',e=>{if(entry?.open&&!entry.contains(e.target))entry.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&entry?.open){entry.open=false;entry.querySelector('summary')?.focus();e.stopPropagation()}});const tucked=get('tucked');if(tucked){const rack=el('span',undefined,'field-tucked-regions');for(const name of ['Palestine','Sudan','Cuba']){const a=el('a',name);a.href='topics/'+name.toLowerCase()+'/';rack.append(a)}tucked.append(rack)}
  }
  document.addEventListener('DOMContentLoaded',init);

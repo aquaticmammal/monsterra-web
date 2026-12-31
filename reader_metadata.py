@@ -141,7 +141,14 @@ def build_files(package,pubs,root):
     bydesk,index,hist=make(package,pubs,metadata,prior)
     enc=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))
     out={'field/coverage.json':enc(index)}
-    for desk,values in bydesk.items():out['field/'+desk+'.json']=enc({'checked':package['editions'][desk]['checked'],'stories':values})
+    # Send only the matched publisher IDs with the existing desk sidecar.
+    # Keep the full cross-desk comparison file lazy.
+    related={(index['rows'][i]['s'],index['rows'][i]['u']):[index['rows'][j]['s'] for j in group if j!=i]
+             for i,group in index['groups'].items()}
+    for desk,values in bydesk.items():
+        packet=package['editions'][desk]
+        matches={key:related[(r[0],r[2])] for key,r in packet['stories'].items() if (r[0],r[2]) in related}
+        out['field/'+desk+'.json']=enc({'checked':packet['checked'],'stories':values,'related':matches})
     # lightweight signal only; the comparison corpus is fetched exclusively upon request.
     signal=index['signals'][0] if index['signals'] else []
     out['field/signals.json']=enc({'checked':index['checked'],'reports':[index['rows'][i] for i in signal]})

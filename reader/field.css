@@ -420,3 +420,50 @@ html:is([data-reader-skin=fern],[data-reader-skin=night],[data-reader-skin=dark]
 
 #fieldBody .field-personal{display:inline-block;margin:3px 0 10px;padding:7px 12px;color:#fff4e6;background:#51364a;border:1px solid #a7869b;border-radius:4px;font-weight:750;text-decoration:none}
 #fieldBody .field-personal:focus-visible{outline:2px solid #fff4e6;outline-offset:3px}
+
+/* Paper and ink. The rank belongs to the story, never the recycled DOM slot. */
+[data-ink=rust]{--pigment:#c35232}
+[data-ink=fern]{--pigment:#579532}
+[data-ink=iris]{--pigment:#7663b8}
+[data-ink=lake]{--pigment:#297fbd}
+[data-ink=gold]{--pigment:#c79214}
+[data-ink=rose]{--pigment:#c54f7a}
+[data-ink=pine]{--pigment:#078b7b}
+[data-ink=plum]{--pigment:#9c53ab}
+html[data-section=tech]{--section-art:url("assets/backdrops/botanical-stems-13.svg");--section-ink:#317ba3}
+html[data-section=science]{--section-art:url("assets/backdrops/botanical-frond-04.svg");--section-ink:#248276}
+html[data-section=culture]{--section-art:url("assets/backdrops/botanical-lily-09.svg");--section-ink:#b6446d}
+html[data-section=earth]{--section-art:url("assets/backdrops/botanical-monstera-05.svg");--section-ink:#538832}
+html[data-section=business]{--section-art:url("assets/backdrops/landscape-dune-03.svg");--section-ink:#b47121}
+html:is([data-reader-skin=fern],[data-reader-skin=night],[data-reader-skin=dark]):not([data-paper=plain]) body[data-stealth=off] #feedGrid .feed-lane:not(.is-module-lane)>header{
+ background-image:linear-gradient(98deg,var(--f-alt) 15%,color-mix(in srgb,var(--f-alt) 81%,transparent)),var(--section-art,none);
+ background-size:cover,auto 210%;background-repeat:no-repeat;background-position:center,right 38%;
+ border-top-color:var(--section-ink,var(--f-accent))}
+html[data-reader-skin=fern]{--amount:10%;--offset:8%}
+html:is([data-reader-skin=night],[data-reader-skin=dark]){--amount:14%;--offset:8%}
+html[data-paper=soft]:is([data-reader-skin=night],[data-reader-skin=dark],[data-reader-skin=fern]) body[data-stealth=off] #feedGrid .story-card[data-ink]{
+ background:linear-gradient(112deg,color-mix(in srgb,var(--pigment) var(--amount),var(--f-surface)),color-mix(in srgb,var(--pigment) calc(var(--amount) * .45),var(--f-surface)))}
+html[data-paper=stripe]:is([data-reader-skin=night],[data-reader-skin=dark],[data-reader-skin=fern]) body[data-stealth=off] #feedGrid .story-card[data-shade="1"]{
+ background:color-mix(in srgb,var(--f-ink) var(--offset),var(--f-surface))}
+#feedGrid .field-inspect.has-leaves{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums;text-decoration:none;white-space:nowrap}
+.ink-leaves{display:inline-flex;align-items:flex-end;height:13px;padding:0 2px}
+.ink-leaves i{display:block;width:8px;height:12px;border-radius:90% 0 90% 0;background:var(--pigment);border:1px solid color-mix(in srgb,currentColor 32%,transparent);transform:rotate(13deg);margin-left:-1px}
+.ink-leaves i:nth-child(even){transform:scaleY(.82) rotate(20deg)}
+@media(max-width:540px){.ink-leaves i:nth-child(n+3){display:none}}
+#fieldBody .journal-tabs{padding-bottom:9px;border-bottom:1px solid var(--f-line)}
+#fieldBody .journal-tabs button{flex:1 1 auto;white-space:nowrap}
+#fieldBody .journal-action{margin-inline-start:14px;border:0;background:none;color:var(--f-ink);font:700 14px system-ui;text-decoration:underline;cursor:pointer}
+#fieldBody>button{margin:4px 6px 12px 0}
+#fieldBody .journal-compare{border-inline-start:3px solid var(--f-accent);padding-inline-start:14px}
+#fieldBody .journal-compare>h3{color:var(--f-ink)}
+#toolbarControls #fieldStrip #fieldJournal{background:var(--f-deep);color:var(--f-on)}
+#fieldStrip{max-height:70dvh;overflow:auto}
+
+
+#fieldDialog .field-list time{color:var(--f-muted);opacity:1;text-shadow:none}
+#fieldDialog .field-list li>a{font:700 19px/1.25 Georgia,serif;display:block;margin-top:4px;text-decoration:none;color:var(--f-ink)}
+#fieldDialog .field-list li>a:hover{text-decoration:underline;text-underline-offset:3px}
+#fieldDialog .field-list li>a:focus-visible{outline:2px solid var(--f-accent)}
+#fieldDialog .field-list .field-meta strong{font:700 11px/1.4 system-ui;color:var(--f-accent);text-transform:uppercase}
+#fieldDialog .field-list li{padding-block:14px}
+#fieldDialog button:disabled{opacity:.55;cursor:default}
