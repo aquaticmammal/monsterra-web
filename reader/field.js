@@ -157,7 +157,17 @@ const fieldReader=(()=>{
    if(s.checked!==hostedManifest?.checked)return;currentSignal=s;const b=get('fieldSignal');get('fieldEntry')?.classList.toggle('has-wire',Boolean(s.reports?.length));b.hidden=!s.reports?.length;b.textContent='Wire · '+s.reports.length;b.title='Developing: '+s.reports.length+' outlets reporting on a related event';b.setAttribute('aria-label',b.title)
   }).catch(()=>{})
  }
- function index(){if(!coveragePromise)coveragePromise=json('field/coverage.json?t='+(hostedManifest?.checked||'')).then(x=>{if(x.checked!==hostedManifest?.checked)throw Error('mismatched edition');return x}).catch(e=>{coveragePromise=null;throw e});return coveragePromise}
+ let coverageTime;
+ function index(){
+  const checked=hostedManifest?.checked;
+  if(coveragePromise&&coverageTime===checked)return coveragePromise;
+  coverageTime=checked;
+  const task=json('field/coverage.json?t='+(checked||'')).then(x=>{
+   if(x.checked!==checked||checked!==hostedManifest?.checked)throw Error('mismatched edition');
+   return x
+  }).catch(e=>{if(coveragePromise===task)coveragePromise=null;throw e});
+  coveragePromise=task;return task
+ }
  function rowList(place,rows,limit=24){const items=rows.slice(),list=el('ol',undefined,'field-list');let shown=0;place.append(list);
   function more(){
    const part=items.slice(shown,shown+limit);for(const r of part){const p=PUBLISHERS[r.s];if(!p||!pathok(r.u,p))continue;const li=el('li');const context=el('div',undefined,'field-meta');context.append(el('strong',p.name),dateTag(r.n));const link=storyLink(r);link.dir='auto';li.append(context,link);list.append(li)}shown+=part.length;next.hidden=shown>=items.length
@@ -273,7 +283,8 @@ const fieldReader=(()=>{
  function remember(d){
   if(!state.imageAssist||!d?.stories)return;
   const id=d.desk+':'+d.checked;
-  if(seen.has(id))return;
+  if(seen.has(id)&&shelf.some(x=>x.id===id))return;
+  if(seen.size>=100)seen.clear();
   seen.add(id);
   const issue={id,desk:d.desk,time:d.checked,rows:[...new Set(d.lanes.flat())].map(k=>{
    const [s,t,u,n]=d.stories[k];return {s,t,u,n}
@@ -284,6 +295,7 @@ const fieldReader=(()=>{
      await transact(store=>{
       const req=store.getAll();
       req.onsuccess=()=>{
+       if(!enabled())return;
        const all=req.result.filter(x=>x.id!==id);
        shelf=trim([issue,...all]);const keep=new Set(shelf.map(x=>x.id));
        for(const x of all)if(!keep.has(x.id))store.delete(x.id);
@@ -294,6 +306,7 @@ const fieldReader=(()=>{
    }
    shelf=trim([issue,...shelf.filter(x=>x.id!==id)]);
    const last=shelf.find(x=>x.desk===d.desk&&x.time<issue.time);
+   for(const [desk,previous] of baseline)if(!shelf.some(x=>x.id===previous.id))baseline.delete(desk);
    if(last&&!baseline.has(d.desk))baseline.set(d.desk,last)
   })
  }
@@ -396,7 +409,17 @@ const fieldReader=(()=>{
  function init(){const layout=get('readerLayout');layout.onchange=()=>{prefs.layout=layout.value;root.dataset.readerLayout=prefs.layout;keep();syncLayout(state.selectedSetId,true)};
   window.addEventListener('resize',()=>syncLayout(state.selectedSetId,true));document.addEventListener('monsterra-desk',()=>syncLayout(state.selectedSetId,false));syncLayout(state.selectedSetId,false);
   window.addEventListener('monsterra:stealth',()=>setTimeout(()=>syncLayout(state.selectedSetId,true),0));
-  document.addEventListener('monsterra:stealth',()=>{if(state.imageAssist)remember(dataset)});
+  window.addEventListener('monsterra:stealth',()=>{if(state.imageAssist)remember(dataset)});
+  window.addEventListener('storage',e=>{
+   if(e.key===journalKey||e.key===null){
+    shelf=[];seen.clear();baseline.clear();
+    if(get('fieldDialog').open&&get('fieldBody').querySelector('.journal-tabs'))get('fieldDialog').close();
+    if(enabled())remember(dataset)
+   }
+   if(e.key===KEY||e.key===null){
+    try{const next=JSON.parse(e.newValue||'{}');prefs.tracks=Array.isArray(next?.tracks)?next.tracks:[]}catch{}
+   }
+  });
   const d=get('fieldDialog');d.addEventListener('close',()=>{++panelSeq;if(!prevPaused)setPaused(false,{announce:false});if(fromRoom){fromRoom=false;fromIndex=false;get('options').focus()}else if(fromIndex){fromIndex=false;get('fieldEntry')?.querySelector('summary')?.focus()}else get('skinsOpen')?.focus()});
   get('skinsOpen').onclick=studio;get('fieldJournal').onclick=()=>journal();get('fieldCatalog').onclick=catalog;get('fieldSignal').onclick=signal;
   const entry=get('fieldEntry');document.addEventListener('pointerdown',e=>{if(entry?.open&&!entry.contains(e.target))entry.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&entry?.open){entry.open=false;entry.querySelector('summary')?.focus();e.stopPropagation()}});const tucked=get('tucked');if(tucked){const rack=el('span',undefined,'field-tucked-regions');for(const name of ['Palestine','Sudan','Cuba']){const a=el('a',name);a.href='topics/'+name.toLowerCase()+'/';rack.append(a)}tucked.append(rack)}

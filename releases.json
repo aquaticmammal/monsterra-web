@@ -1,5 +1,5 @@
 {
-  "softwareVersion": "1.6-preview.1",
+  "softwareVersion": "1.6",
   "lastConfirmed": "1.5",
   "confirmedReleases": {
     "1.5": "8961d13fbd04f693ca1535350c4d2b6302f16645",
@@ -10,6 +10,12 @@
     "1.4": "d1fbd7791b08a3c0a26d940c2ed20588030df039"
   },
   "notes": {
+    "1.6": [
+      "Choose publisher ink, alternating paper or the previous plain treatment under Skins. Technology, culture, science, business and nature have their own masthead accents.",
+      "The leaves on a story show related outlets. Open them to compare headlines. The full comparison index loads only on request.",
+      "Open Index → Reading journal to catch up, follow keywords across desks, find opened headlines and revisit editions you kept in this browser. On narrow screens start in Room.",
+      "Edition saving is off by default. Enable it in Editions to keep up to eight per desk and 36 in total from the past week. Stop saving there to clear stored editions."
+    ],
     "1.6-preview.1": [
       "Quiet publisher colours and desk illustrations, with optional alternating paper tones.",
       "Compare related reports from the cards. Open the reading journal from Index to catch up, follow headlines or revisit locally kept editions."
