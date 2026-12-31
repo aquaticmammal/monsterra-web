@@ -40,8 +40,23 @@ class Desk(unittest.TestCase):
         self.assertEqual(parse('mongabay-latam-','/story','31 Dic 2026 16:00:01 +0000'),
                          parse('mongabay-latam-','/story'))
         self.assertEqual(source_date('2026-12-20T12:00:00+0000',{}),source_date('2026-12-20T12:00:00Z',{}))
+        for weekday in 'Mon Tue Wed Thu Fri Sat Sun'.split():
+            for offset in ['+0000','-0500','+0230']:
+                stamp=weekday+', 31 Dec 2026 16:00:01 '+offset
+                self.assertEqual(source_date(stamp,{}),source_date(stamp[5:],{}))
+                self.assertGreater(source_date(stamp,{}),0)
         self.assertEqual(failure_label(ValueError('bad URL private text')),'ValueError')
         self.assertEqual(failure_label(subprocess.CalledProcessError(22,['curl'],output=b'body\n403')),'HTTP 403')
+
+    def test_inert_html_and_real_doctype(self):
+        v=sources['africa-is-a-country-12f14be0']
+        raw=b'<feed><entry><title>Test</title><id>https://africasacountry.com/story</id><published>2026-12-20T12:00:00Z</published><content><![CDATA[<!DOCTYPE html><html>Text</html>]]></content></entry></feed>'
+        self.assertEqual(len(list(extract(raw,v))),1)
+        self.assertFalse(list(extract(raw,dict(v,atomPermalink=False))))
+        self.assertFalse(list(extract(raw.replace(b'africasacountry.com',b'other.com'),v)))
+        for prefix in (b'<!DOCTYPE feed>',b'<!DOCTYPE feed SYSTEM "https://example.org/a">',
+                       b'<!DOCTYPE feed [<!ENTITY x "test">]>'):
+            with self.assertRaises(ValueError):list(extract(prefix+raw,v))
 
     def test_quiet_accountability_lane(self):
         s=desks['palestine-only']

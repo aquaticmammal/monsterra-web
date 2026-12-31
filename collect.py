@@ -66,7 +66,7 @@ def source_date(value,v):
         value=re.sub(r'(?<=\d )([A-Za-z]{3})(?= \d{4} )',
                      lambda m:MONTHS_ES.get(m[1].lower(),m[1]),value)
     # Match older local Python to the Actions runner for +0000 ISO offsets.
-    if 'T' in value:value=re.sub(r'([+-]\d\d)(\d\d)$',r'\1:\2',value)
+    if re.match(r'^\d{4}-\d\d-\d\dT',value):value=re.sub(r'([+-]\d\d)(\d\d)$',r'\1:\2',value)
     return date(value)
 
 def date(s):
@@ -165,7 +165,7 @@ def validate_catalog():
 
         extra=v.get('articleHosts',[])
         require(isinstance(extra,list) and len(extra)<=2 and all(public_host(h) for h in extra),'invalid publisher hosts')
-        require(type(v.get('upgradeArticleHttps',False)) is bool and v.get('dateLocale','') in ('','es'),'invalid adapter')
+        require(type(v.get('atomPermalink',False)) is bool and type(v.get('upgradeArticleHttps',False)) is bool and v.get('dateLocale','') in ('','es'),'invalid adapter')
         ph=v.get('photoHosts',[])
         pp=v.get('photoPaths',{})
         require(isinstance(ph,list) and len(ph)<=24 and len(ph)==len(set(ph)) and all(public_host(h) for h in ph),'invalid source photo hosts')
@@ -292,6 +292,10 @@ def first_photo(urls,v,legacy=False):
 def title_text(raw):
     return ' '.join(re.sub('<[^>]+>','',html.unescape(raw or '')).split())[:280]
 
+class FeedTree(ET.TreeBuilder):
+    def doctype(self,name,pubid,system):
+        raise ValueError('unsupported XML')
+
 def extract(raw,v,metadata=None):
     import reader_metadata as field
     if v.get('feedFormat')=='wordpress-json':
@@ -314,10 +318,12 @@ def extract(raw,v,metadata=None):
                 field.put(metadata,url,field.wp(i,title));yield [title,url,when,first_photo(imgs,v)]
         return
     require(v.get('feedFormat','') in ('','reddit-rss'),'unsupported feed format')
-    require(len(raw)<=MAX_RAW and not any(x in raw.upper() for x in (b'<!ENTITY',b'<!DOCTYPE')) and b'\0' not in raw,'unsupported XML')
+    require(len(raw)<=MAX_RAW and b'\0' not in raw and b'<!ENTITY' not in raw.upper(),'unsupported XML')
     # Some publishers append metrics after the RSS closing tag.
     if b'</rss>' in raw:raw=raw.split(b'</rss>',1)[0]+b'</rss>'
-    root=ET.fromstring(raw)
+    # Reject real DTDs in the parser, before any internal subset can be
+    # processed. An HTML doctype inside a CDATA description is inert text.
+    root=ET.fromstring(raw,parser=ET.XMLParser(target=FeedTree()))
     # Preserve namespace information for the new Atom attachment path before
     # the established RSS/Atom normalization below. Channel artwork and
     # arbitrary foreign link tags are not an entry's photo.
@@ -331,6 +337,9 @@ def extract(raw,v,metadata=None):
     require(root.tag.lower() in ('rss','feed','rdf'),'not RSS or Atom')
     for i in (list(root.iter('item'))+list(root.iter('entry')))[:300]:
         link=next((x.get('href') or x.text for x in i.findall('link') if x.get('rel','alternate')=='alternate'),None)
+        if not link and v.get('atomPermalink') and root.tag=='feed':
+            candidate=(i.findtext('id') or '').strip()
+            if safe(candidate,v):link=candidate
         if not link:continue
         url=urljoin(v['site'],link.strip()).split('#')[0]
         # Only these catalogued publishers still emit http article links.

@@ -6,16 +6,23 @@ on:
         description: Publish the checked edition to Cloudflare
         type: boolean
         default: false
+      recovery:
+        description: Check only if overdue, respecting AUTOPUBLISH and the normal publication gates
+        type: boolean
+        default: false
   push:
     branches: [main, 'preview/**']
   schedule:
+    # Independent opportunities for GitHub to enqueue the age check.
+    # Both use the same publication lock and re-read the live edition.
     - cron: '17 * * * *'
+    - cron: '47 * * * *'
 permissions:
   contents: read
 concurrency:
   # Checks must not displace a pending scheduled publish. Manual and
   # scheduled publishes still share the same serialization lock.
-  group: monsterra-edition-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.publish) && 'publication' || 'validation' }}
+  group: monsterra-edition-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.publish || inputs.recovery) && 'publication' || 'validation' }}
   cancel-in-progress: false
 jobs:
   check:
@@ -28,6 +35,8 @@ jobs:
         with:
           persist-credentials: false
       - id: cadence
+        env:
+          MONSTERRA_RECOVERY: ${{ inputs.recovery && 'yes' || 'no' }}
         run: python3 -B cadence.py collect
       - if: steps.cadence.outputs.go == 'true'
         run: |
@@ -56,6 +65,8 @@ jobs:
           python3 -B build.py
           python3 -B tests/verify_packets.py
       - id: publish
+        env:
+          MONSTERRA_RECOVERY: ${{ inputs.recovery && 'yes' || 'no' }}
         if: steps.cadence.outputs.go == 'true'
         run: python3 -B cadence.py publish
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -69,7 +80,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
   deploy:
-    if: needs.check.outputs.publish == 'true' && github.ref == 'refs/heads/main' && (inputs.publish || (github.event_name == 'schedule' && vars.AUTOPUBLISH == 'yes'))
+    if: needs.check.outputs.publish == 'true' && github.ref == 'refs/heads/main' && ((inputs.publish && !inputs.recovery) || ((github.event_name == 'schedule' || inputs.recovery) && vars.AUTOPUBLISH == 'yes'))
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -106,3 +117,5 @@ jobs:
           else
             "$RUNNER_TEMP/tools/node_modules/.bin/wrangler" pages deploy dist --project-name monsterra-news --branch main --commit-dirty=true
           fi
+      - name: Confirm the public directory and key desk hashes
+        run: python3 -B cadence.py verify

@@ -1587,6 +1587,7 @@
     },
     "africa-is-a-country-12f14be0": {
       "name": "Africa Is a Country",
+      "atomPermalink": true,
       "url": "https://africasacountry.com/feed",
       "site": "https://africasacountry.com/",
       "family": "africa",

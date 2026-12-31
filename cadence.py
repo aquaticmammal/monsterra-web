@@ -1,5 +1,6 @@
 """Scheduled runs alone use these gates. Manual releases retain explicit control."""
-import json, os, subprocess, sys, time
+import hashlib, json, os, subprocess, sys, time
+from pathlib import Path
 from collect import BASE_ALLOWED, fetch, require, screens, stamp
 
 def published():
@@ -37,9 +38,39 @@ def decision(old,new):
     if new['checked']-old['checked']>=4*3600:return True,'four-hour freshness heartbeat'
     return False,'unchanged'
 
+def confirm_once(expected):
+    # Compare the actual manifest bytes as well as key packets. A successful
+    # upload alone cannot establish that the public alias changed.
+    root=BASE_ALLOWED+'/editions/'
+    actual=fetch(root+'index.json',timeout=10)
+    require(actual==expected,'public directory does not match this release')
+    entries={d['id']:d for d in json.loads(expected)['desks']}
+    for desk in ('world','iran-palestine','palestine-only'):
+        digest=entries[desk].get('sha256')
+        if not digest and desk=='palestine-only':continue
+        body=fetch(root+desk+'.json',timeout=10)
+        require(hashlib.sha256(body).hexdigest()==digest,'public desk mismatch: '+desk)
+
+def confirm_live(expected):
+    for delay in (0,5,15,30):
+        if delay:time.sleep(delay)
+        try:
+            confirm_once(expected)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            print('Waiting for public edition:',type(exc).__name__)
+        else:
+            print('Verified live edition',stamp(json.loads(expected)['checked']))
+            return
+    raise RuntimeError('Public directory or desk verification failed after upload. Inspect the live alias before retrying.')
+
 def main():
     stage=sys.argv[1]
-    scheduled=os.getenv('GITHUB_EVENT_NAME')=='schedule'
+    if stage=='verify':
+        confirm_live(Path('dist/editions/index.json').read_bytes())
+        return
+    require(stage in ('collect','publish'),'unknown stage')
+    event=os.getenv('GITHUB_EVENT_NAME')
+    scheduled=event=='schedule' or (event=='workflow_dispatch' and os.getenv('MONSTERRA_RECOVERY')=='yes')
     go,reason=True,'explicit check'
     if scheduled:
         old=published()

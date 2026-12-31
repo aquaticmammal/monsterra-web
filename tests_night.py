@@ -5,6 +5,19 @@ import cadence
 from collect import screens
 from cadence import decision,due
 class Schedule(unittest.TestCase):
+ def test_confirm_live(self):
+  from hashlib import sha256
+  names=['world','iran-palestine','palestine-only']
+  packets=[k.encode() for k in names]
+  expected=json.dumps(dict(checked=1000,desks=[
+   dict(id=k,sha256=sha256(k.encode()).hexdigest()) for k in names])).encode()
+  with patch('cadence.fetch',side_effect=[b'old',expected,b'incorrect',expected,*packets]) as get,patch('cadence.time.sleep') as sleep:
+   cadence.confirm_live(expected)
+   self.assertEqual(get.call_count,7)
+   self.assertEqual(sleep.call_count,2)
+  with patch('cadence.fetch',side_effect=OSError()) as get,patch('cadence.time.sleep'),self.assertRaises(RuntimeError):
+   cadence.confirm_live(expected)
+  self.assertEqual(get.call_count,4)
  def test_delay(self):
   for minutes in (55,70,95,100,120,570):
    self.assertEqual(due({'checked':100},100+minutes*60),minutes>=100)
@@ -29,11 +42,13 @@ class Schedule(unittest.TestCase):
  def test_actions_output(self):
   with tempfile.TemporaryDirectory() as folder:
    out=Path(folder)/'result';summary=Path(folder)/'summary'
-   for event,age,expected in [('schedule',10,'false'),('schedule',121,'true'),('workflow_dispatch',1,'true'),('push',0,'true')]:
+   for event,age,expected,recovery in [('schedule',10,'false','no'),('schedule',121,'true','no'),
+     ('workflow_dispatch',1,'true','no'),('push',0,'true','no'),
+     ('workflow_dispatch',10,'false','yes'),('workflow_dispatch',121,'true','yes')]:
     out.write_text('')
-    env=dict(GITHUB_OUTPUT=str(out),GITHUB_STEP_SUMMARY=str(summary),GITHUB_EVENT_NAME=event)
+    env=dict(GITHUB_OUTPUT=str(out),GITHUB_STEP_SUMMARY=str(summary),GITHUB_EVENT_NAME=event,MONSTERRA_RECOVERY=recovery)
     with patch.dict(os.environ,env),patch('cadence.published',return_value={'checked':30000-age*60}) as read,patch('cadence.time.time',return_value=30000),patch('cadence.sys.argv',['cadence.py','collect']):
      cadence.main()
-     self.assertEqual(read.called,event=='schedule')
+     self.assertEqual(read.called,event=='schedule' or recovery=='yes')
      self.assertEqual(out.read_text().strip(),'go='+expected)
 if __name__=='__main__':unittest.main()
