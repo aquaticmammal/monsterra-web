@@ -27,7 +27,9 @@
  get('gamesOpen').onclick=()=>{
   gamesFromRoom=settings.open;if(gamesFromRoom)settings.close();
   gamesPaused=state.paused;if(!gamesPaused)setPaused(true,{announce:false});
-  games.showModal();
+  const shot=games.querySelector('[data-shot]');
+  if(shot&&!shot.hasAttribute('src'))shot.src=shot.dataset.shot;
+  games.showModal();games.scrollTop=0;
  };
  games.addEventListener('close',()=>{if(!gamesPaused)setPaused(false,{announce:false});(gamesFromRoom?get('options'):get('gamesOpen')).focus()});
  const access=get('accessMenu');document.addEventListener('pointerdown',e=>{if(access.open&&!access.contains(e.target))access.open=false});
@@ -43,6 +45,7 @@
  picker.onchange=()=>selectFeedSet(picker.value);
  function sync(){
    picker.value=feedSetSelect.value;
+   document.documentElement.dataset.mast=picker.value||'world';
    const hash=deskEntry(picker.value)?.state==='module'?'world':picker.value||'world';
    const light='light/'+(hash==='world'?'':encodeURIComponent(hash)+'/');
    get('lightLink').href=light;get('lightAlternate').href=light;

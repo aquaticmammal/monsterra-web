@@ -1,7 +1,8 @@
 {
-  "softwareVersion": "1.6",
-  "lastConfirmed": "1.5",
+  "softwareVersion": "1.6.1",
+  "lastConfirmed": "1.6",
   "confirmedReleases": {
+    "1.6": "38fa3270205527c78063bbd7b513ed851302bfff",
     "1.5": "8961d13fbd04f693ca1535350c4d2b6302f16645",
     "1.1": "4d63f2f6064b01b97cdcd317518f180b8573e66a",
     "1.2": "3815a1972a50e571c1cf10903d0abd25b113f616",
@@ -10,6 +11,7 @@
     "1.4": "d1fbd7791b08a3c0a26d940c2ed20588030df039"
   },
   "notes": {
+    "1.6.1": ["Houseplant Shop leads the arcade, followed by illustrated Gelwater and DatAZ links. The screenshot loads only when Games opens.", "Individual masthead illustrations and subtle desk colours for Fern Press."],
     "1.6": [
       "Choose publisher ink, alternating paper or the previous plain treatment under Skins. Technology, culture, science, business and nature have their own masthead accents.",
       "The leaves on a story show related outlets. Open them to compare headlines. The full comparison index loads only on request.",

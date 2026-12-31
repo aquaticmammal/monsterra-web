@@ -357,22 +357,7 @@ html[data-reader-view]:not([data-reader-view=watch]) body:not([data-stealth=on])
 #gamesDialog header small{font:700 11px system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--f-on)}
 #gamesDialog header h2{font:800 34px/1 Georgia,serif;margin:4px 0 0}
 #gamesDialog header button{background:var(--f-surface);color:var(--f-ink);border:1px solid var(--f-line);min-height:37px;padding:6px 12px;border-radius:5px;font:700 14px system-ui;cursor:pointer}
-#gamesDialog .games-note{margin:10px 18px 5px;font-size:13px;color:var(--f-muted)}
-#gamesDialog .gw-arcade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start;background:none;color:var(--f-ink);font:600 14px system-ui;padding:6px 17px 17px;isolation:auto}
-#gamesDialog .game-portals{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#gamesDialog .game-portals a{justify-content:center;border-radius:5px;min-height:44px;background:#402c4e;color:#fff8ed}
-#gamesDialog .game-portals .gw-data{background:#244b3e;color:#eff8de}
-#gamesDialog .game-feature-panel,#gamesDialog .game-more-panel{background:var(--f-alt);border:1px solid var(--f-line);border-radius:5px;min-width:0;padding:9px}
-#gamesDialog .game-feature-panel h3,#gamesDialog .game-more-panel h3{font:750 22px/1.15 Georgia,serif;color:var(--f-ink);margin:3px 4px 10px}
-#gamesDialog .gw-feat{display:grid;grid-template-columns:1fr;gap:9px;overflow:visible}
-#gamesDialog .gw-feat a{font:750 16px system-ui;padding:12px 9px;min-height:54px;border-radius:5px;justify-content:flex-start;white-space:normal}
-#gamesDialog .gw-drawer{position:static;inset:auto;width:auto;max-height:none;overflow:visible;background:none;box-shadow:none;color:var(--f-ink);border:0;padding:0}
-#gamesDialog .gw-drawer h2{font:800 13px/1.2 system-ui;text-transform:uppercase;letter-spacing:.045em;color:var(--f-accent);margin:8px 0 4px;padding:0}
-#gamesDialog .gw-drawer ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-#gamesDialog .gw-drawer a{font:650 13px/1.15 system-ui;min-height:40px;background:var(--f-surface);color:var(--f-ink);border:1px solid var(--f-line);padding:7px;white-space:normal}
-#gamesDialog .gw-drawer .gw-all{font-weight:800;background:var(--f-deep);color:var(--f-on)}
 #gamesDialog a:focus-visible{outline:2px solid var(--f-accent);outline-offset:2px}
-@media(max-width:640px){#gamesDialog .gw-arcade{grid-template-columns:1fr;padding:5px 10px 12px}#gamesDialog .gw-feat a{min-height:42px;padding:9px}#gamesDialog .game-portals a{font-size:13px}}
 
 /* Photos-only: actual source-linked pictures, no decorative fake photo tiles.
    Details and source/reader actions appear on keyboard focus or hover. */
@@ -409,10 +394,6 @@ html:is([data-reader-skin=fern],[data-reader-skin=night],[data-reader-skin=dark]
 }
 html[data-reader-skin=fern] #feedGrid .source-divider-mark{background:linear-gradient(135deg,#e9edcf,#afc795);box-shadow:0 1px 3px #27463220}
 @media(min-width:981px) and (min-height:511px){#toolbarControls .controls #readerLayout{min-width:97px;max-width:118px}}
-#gamesDialog .game-side-more{margin-top:15px;padding-top:5px;border-top:1px solid var(--f-line)}
-#gamesDialog .game-side-more ul{display:grid;grid-template-columns:1fr 1fr;gap:4px;list-style:none;padding:0;margin:5px 0}
-#gamesDialog .game-side-more a{display:flex;justify-content:flex-start;min-height:40px;padding:6px;border:1px solid var(--f-line);color:var(--f-ink);background:var(--f-surface);white-space:normal;border-radius:4px;font:650 13px system-ui}
-#gamesDialog .game-side-more h3{font-size:19px;margin:8px 4px 5px}
 html[data-reader-view=photos] #feedGrid .feed-track.photo-all-failed::after{content:"No photographs could be opened in this lane. Try Read or Watch.";display:block;padding:20px;color:var(--f-muted);font:650 14px/1.5 system-ui}
 html:is([data-reader-skin=fern],[data-reader-skin=night],[data-reader-skin=dark]) #toolbarControls .toolbar-main{
  background-image:linear-gradient(104deg,color-mix(in srgb,var(--f-deep),transparent 33%),color-mix(in srgb,var(--f-deep),transparent 56%) 48%,color-mix(in srgb,var(--f-deep),transparent 38%)),url("assets/backdrops/botanical-fern-08.svg");
@@ -467,3 +448,110 @@ html[data-paper=stripe]:is([data-reader-skin=night],[data-reader-skin=dark],[dat
 #fieldDialog .field-list .field-meta strong{font:700 11px/1.4 system-ui;color:var(--f-accent);text-transform:uppercase}
 #fieldDialog .field-list li{padding-block:14px}
 #fieldDialog button:disabled{opacity:.55;cursor:default}
+
+/* The arcade lives entirely inside its dialog. */
+#gamesDialog{background:#13242b;color:#fff2d1;border:3px solid #789b84;border-radius:5px;box-shadow:0 0 0 4px #09191f,0 24px 80px #0008;scrollbar-color:#88a689 #13242b;scroll-padding-top:66px}
+#gamesDialog>header{padding:9px 16px;background:#12232c;border-bottom:2px solid #344c4a}
+#gamesDialog header h2{display:flex;align-items:center;gap:10px;color:#fff0c6;font:normal clamp(19px,4vw,28px)/1.1 "Chamber Mark",Georgia,serif;margin:0}
+#gamesDialog header button{font:700 14px system-ui;color:#fff3d8;background:#264444;border:1px solid #71938a;cursor:pointer}
+#gamesDialog .pixel-room{padding:14px;display:block}
+.pixel-room a{display:flex;text-decoration:none;color:inherit;position:relative;isolation:isolate}
+#gamesDialog .plant-feature{height:clamp(230px,35vh,355px);align-items:end;justify-content:space-between;gap:8px;padding:clamp(14px,3vw,26px);overflow:hidden;border:2px solid #c5b980;background:#183d33;box-sizing:border-box}
+.plant-feature img,.plant-feature:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;z-index:-2}
+.plant-feature:before{content:"";z-index:-1;background:linear-gradient(0deg,#081c1bf7,#0c2119ad 23%,transparent 65%),linear-gradient(56deg,#072018bd,transparent 64%)}
+.plant-feature strong{display:block;font:700 clamp(29px,5.8vw,59px)/1.02 Georgia,serif;letter-spacing:-.05em;margin:8px 0;text-shadow:0 2px 5px #061710}
+.pixel-room small,.cabinet h3{font:800 12px/1.3 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+.plant-feature small{background:#ffdd83;color:#142f27;padding:4px 8px}
+.plant-feature span{font:500 15px/1.4 system-ui;color:#fff9e8}
+.plant-feature b{background:#beef76;color:#153323;font:800 19px monospace;padding:11px 20px;box-shadow:inset 0 3px #eaffb3,0 4px #588347;white-space:nowrap;margin-bottom:4px}
+.pixel-portals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 22px}
+.pixel-portals a{flex-direction:column;justify-content:center;padding:10px 15px;min-height:88px;box-sizing:border-box;background:#7147a0;border:2px solid #a785cd;overflow:hidden}
+.pixel-portals .grove{background:#c97649;border-color:#eeb261}
+.pixel-portals svg,.pixel-portals a:after{position:absolute;inset:0;height:100%;width:100%;z-index:-2}
+.pixel-portals a:after{content:"";z-index:-1;background:linear-gradient(90deg,#1a2053 0%,#272567e6 26%,transparent 76%)}
+.pixel-portals .grove:after{background:linear-gradient(90deg,#49231e,#603422df 30%,transparent 78%)}
+.pixel-portals b{font:700 clamp(24px,3.1vw,32px)/1.1 Georgia,serif;letter-spacing:-.03em;text-shadow:0 2px #0008}
+.pixel-portals small{margin-top:5px}
+#gamesDialog .pixel-room a:is(:focus-visible,:hover){outline:2px solid #e5ff99;outline-offset:1px;color:white}
+.cabinet{columns:2;column-gap:20px}
+.cabinet section{break-inside:avoid;padding-bottom:18px}
+#gamesDialog .cabinet h3{color:#c3ee90;margin:0 0 8px;display:flex;align-items:center;gap:12px}
+.cabinet h3:after{content:"";height:4px;flex:1;background:repeating-linear-gradient(90deg,#628376 0 4px,transparent 4px 8px)}
+.cabinet ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.cabinet .shelf-link{height:100%;box-sizing:border-box;background:#20373b;min-height:43px;align-items:center;gap:8px;padding:7px 9px;font:14px/1.2 system-ui}
+.cabinet .shelf-link:hover{background:#305351}
+.cabinet span{font-size:18px}
+@media(max-width:740px){
+ .cabinet{columns:1}
+ #gamesDialog .pixel-room{padding:9px}
+ #gamesDialog>header{padding:8px 10px}
+ .pixel-portals{gap:7px;margin-top:10px}
+ .pixel-portals a{padding:9px 8px;justify-content:flex-start;min-height:99px}
+ .pixel-portals a:after,.pixel-portals .grove:after{background:linear-gradient(#231c39ea,transparent 75%)}
+ .pixel-portals b{font-size:clamp(16px,5vw,23px)}
+ .pixel-room small{font-size:10px}
+ .plant-feature span{display:none}
+ .plant-feature b{font-size:15px;padding:8px}
+ .plant-feature strong{max-width:9em;margin-bottom:0}
+ .cabinet .shelf-link{font-size:13px;padding:6px}
+}
+@media(max-height:485px){#gamesDialog .plant-feature{height:175px}.plant-feature span{display:none}.plant-feature strong{font-size:32px}}
+
+
+html[data-mast=world]{--desk-art:url("assets/backdrops/botanical-fern-08.svg");--desk-ink:#163c2b}
+html[data-mast=tech]{--desk-art:url("assets/backdrops/texture-water-02.svg");--desk-ink:#203954}
+html[data-mast=science-health]{--desk-art:url("assets/backdrops/botanical-fern-07.svg");--desk-ink:#155047}
+html[data-mast=business]{--desk-art:url("assets/backdrops/texture-clay-06.svg");--desk-ink:#594327}
+html[data-mast=culture]{--desk-art:url("assets/backdrops/botanical-lily-09.svg");--desk-ink:#572941}
+html[data-mast=iran-palestine]{--desk-art:url("assets/backdrops/landscape-ridge-02.svg");--desk-ink:#492843}
+html[data-mast=palestine-only]{--desk-art:url("assets/backdrops/botanical-frond-03.svg");--desk-ink:#22482d}
+html[data-mast=zionism-watch]{--desk-art:url("assets/backdrops/landscape-twilight-08.svg");--desk-ink:#4b2530}
+html[data-mast=global-south]{--desk-art:url("assets/backdrops/landscape-coast-05.svg");--desk-ink:#25454a}
+html[data-mast=china-asia]{--desk-art:url("assets/backdrops/landscape-marsh-01.svg");--desk-ink:#40315a}
+html[data-mast=satire]{--desk-art:url("assets/backdrops/botanical-moss-11.svg");--desk-ink:#633422}
+html[data-mast=wild-earth]{--desk-art:url("assets/backdrops/botanical-frond-04.svg");--desk-ink:#274331}
+html[data-mast=wonder-cabinet]{--desk-art:url("assets/backdrops/landscape-lake-04.svg");--desk-ink:#324164}
+html[data-mast=movement-left]{--desk-art:url("assets/backdrops/botanical-canopy-01.svg");--desk-ink:#50232b}
+html[data-mast=translation-desk]{--desk-art:url("assets/backdrops/texture-moss-05.svg");--desk-ink:#215058}
+html[data-mast=movement-deep-bench]{--desk-art:url("assets/backdrops/landscape-valley-07.svg");--desk-ink:#472938}
+html[data-mast=commons-care]{--desk-art:url("assets/backdrops/botanical-lily-10.svg");--desk-ink:#513248}
+html[data-mast=global-majority-deep]{--desk-art:url("assets/backdrops/botanical-stems-13.svg");--desk-ink:#2c4323}
+html[data-mast=breaking-news-desk]{--desk-art:url("assets/backdrops/texture-bark-03.svg");--desk-ink:#5b2228}
+html[data-mast=russia-ukraine-nato]{--desk-art:url("assets/backdrops/landscape-fog-06.svg");--desk-ink:#2e334d}
+html[data-mast=reddit-desk]{--desk-art:url("assets/backdrops/texture-sand-04.svg");--desk-ink:#533221}
+html[data-mast=keyword-watch]{--desk-art:url("assets/backdrops/botanical-canopy-02.svg");--desk-ink:#224652}
+html[data-mast=source-health]{--desk-art:url("assets/backdrops/botanical-monstera-06.svg");--desk-ink:#244837}
+html[data-mast=source-studio]{--desk-art:url("assets/backdrops/texture-stone-01.svg");--desk-ink:#474122}
+html[data-mast=lucky-lane]{--desk-art:url("assets/backdrops/botanical-garden-12.svg");--desk-ink:#492748}
+html[data-mast=image-river]{--desk-art:url("assets/backdrops/landscape-dune-03.svg");--desk-ink:#193953}
+html[data-mast=all]{--desk-art:url("assets/backdrops/botanical-monstera-05.svg");--desk-ink:#193c39}
+html[data-mast=all-news-2]{--desk-art:url("assets/backdrops/landscape-twilight-08.svg");--desk-ink:#383649}
+html[data-mast=all-all]{--desk-art:url("assets/backdrops/botanical-canopy-01.svg");--desk-ink:#283854}
+html[data-mast=custom-news-lab]{--desk-art:url("assets/backdrops/landscape-lake-04.svg");--desk-ink:#253c4c}
+html[data-mast=custom-curiosity-lab]{--desk-art:url("assets/backdrops/botanical-moss-11.svg");--desk-ink:#453645}
+html[data-mast=epiphyte-arcade]{--desk-art:url("assets/backdrops/landscape-ridge-02.svg");--desk-ink:#482a50}
+html[data-mast=little-greenhouse]{--desk-art:url("assets/backdrops/botanical-frond-03.svg");--desk-ink:#1a4c31}
+html[data-mast][data-reader-skin=fern]:not([data-reader-skin=original]) #toolbarControls .toolbar-main,
+html[data-mast]:is([data-reader-skin=night],[data-reader-skin=dark]) #toolbarControls .toolbar-main{
+ background-color:var(--desk-ink);
+ background-image:linear-gradient(104deg,color-mix(in srgb,var(--desk-ink) 87%,transparent),color-mix(in srgb,var(--desk-ink) 63%,transparent) 52%,color-mix(in srgb,var(--desk-ink) 83%,transparent)),var(--desk-art);
+ background-size:cover,cover;background-position:center,center 58%;background-blend-mode:normal;
+}
+html[data-mast]:is([data-reader-skin=night],[data-reader-skin=dark]) #toolbarControls .toolbar-main{
+ --desk-ink:var(--f-deep);
+}
+@media(max-height:485px) and (min-width:540px){
+ #gamesDialog{max-height:94dvh}
+ #gamesDialog>header{padding:4px 12px}
+ #gamesDialog .pixel-room{padding:8px}
+ #gamesDialog .plant-feature{height:clamp(122px,44dvh,180px);padding:14px}
+ #gamesDialog .pixel-portals{margin-top:8px}
+ #gamesDialog .pixel-portals a{min-height:70px;padding:7px 12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #gamesDialog[open] .plant-feature{animation:unfold-game .27s ease-out both}
+ #gamesDialog[open] .pixel-portals{animation:unfold-game .24s .06s ease-out both}
+ @keyframes unfold-game{from{transform:translateY(6px);opacity:.55}to{transform:none;opacity:1}}
+ .pixel-portals .sea:hover svg,.pixel-portals .grove:hover svg{transform:translateY(-2px)}
+ .plant-feature:hover b{transform:translateY(-2px);box-shadow:inset 0 3px #eaffb3,0 6px #588347}
+}
