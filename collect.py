@@ -202,7 +202,18 @@ def fetch(url,timeout=16,allowed_endpoints=None):
     if code!=b'200' and re.fullmatch(rb'[1-5][0-9]{2}',code):
         raise ValueError('HTTP '+code.decode('ascii'))
     require(code==b'200' and 0<len(data)<=MAX_RAW,'not a bounded 200 response')
-    return data
+    return decode_response(data)
+
+
+def decode_response(data):
+    # Some publishers return gzip even without Accept-Encoding. Cap both
+    # sides of decompression, then apply the usual feed validation.
+    if not data.startswith(b'\x1f\x8b'):return data
+    import zlib
+    stream=zlib.decompressobj(16+zlib.MAX_WBITS)
+    raw=stream.decompress(data,MAX_RAW+1)
+    require(stream.eof and not stream.unused_data and 0<len(raw)<=MAX_RAW,'invalid or oversize gzip response')
+    return raw
 
 
 def media_candidates(item,atom_images=()):
@@ -452,11 +463,11 @@ class PinnedHTTPS(http.client.HTTPSConnection):
             sock.close()
             raise
 
-def metadata_prefix(url,cap,head_only):
+def metadata_prefix(url,cap,head_only,*,article=False):
     """Memory-only bounded HTTPS read. Never follow redirects or proxy."""
     host=https_host(url)
     require(host and not urlsplit(url).fragment,'unsafe metadata URL')
-    require(cap in (ROBOTS_LIMIT,ARTICLE_HEAD_LIMIT),'bad metadata byte budget')
+    require((article and not head_only and cap==1500000) or (not article and cap in (ROBOTS_LIMIT,ARTICLE_HEAD_LIMIT)),'bad metadata byte budget')
     u=urlsplit(url)
     ips=sorted({a[4][0] for a in socket.getaddrinfo(host,443,socket.AF_INET,socket.SOCK_STREAM)})
     require(ips and all(ipaddress.ip_address(i).is_global for i in ips),'nonpublic DNS response')
@@ -465,15 +476,18 @@ def metadata_prefix(url,cap,head_only):
     try:
         path=u.path or '/'
         if u.query:path+='?'+u.query
-        headers={'User-Agent':'Monsterra/1.0 (public RSS image metadata reader)',
-            'Accept':'text/html,application/xhtml+xml' if head_only else 'text/plain',
+        headers={'User-Agent':'Monsterra/2.0 (text reader)' if article else 'Monsterra/1.0 (public RSS image metadata reader)',
+            'Accept':'text/html,application/xhtml+xml' if head_only or article else 'text/plain',
             'Accept-Encoding':'identity','Connection':'close'}
         if head_only:headers['Range']=f'bytes=0-{cap-1}'
         con.request('GET',path,headers=headers)
         r=con.getresponse();status=r.status;typ=(r.getheader('Content-Type','') or '').lower()
         if status not in ((200,206) if head_only else (200,)):return status,b'',False
         if head_only and not any(t in typ for t in ('text/html','application/xhtml+xml')):return status,b'',False
-        if not head_only and 'text/plain' not in typ:return status,b'',False
+        if article:
+            from article_text import STOP
+            if 'text/html' not in typ or STOP.search(','.join(r.headers.get_all('X-Robots-Tag',[]))) or 'no-store' in r.getheader('Cache-Control','').lower():return status,b'',False
+        elif not head_only and 'text/plain' not in typ:return status,b'',False
         if r.getheader('Content-Encoding','identity').lower() not in ('','identity'):return status,b'',False
         while len(body)<cap and time.monotonic()<deadline:
             if con.sock:con.sock.settimeout(max(.1,min(5,deadline-time.monotonic())))
@@ -981,6 +995,13 @@ def main():
         metadata={}
         result=collect_feeds(metadata)
         assist_article_photos(result,prior,int(time.time()),metadata)
+        package=assemble(result,int(time.time()),prior)
+        validate_package(package,int(time.time()))
+        if args.previous:
+            from carry_text import recover
+            recover(package,metadata,prior)
+            from article_text import supplement
+            supplement(package,metadata)
         sidecar=ROOT/"reader-metadata-input.json"
         require(sidecar.resolve()==sidecar and not sidecar.is_symlink(),"unsafe metadata output")
         sidecar.write_bytes(json_bytes(metadata))
@@ -988,7 +1009,6 @@ def main():
         require(history_path.resolve()==history_path and not history_path.is_symlink(),"unsafe history output")
         history={row[2]:{"s":row[0],"t":row[1],"time":prev["checked"]} for prev in sorted(prior.values(),key=lambda item:item["checked"]) if isinstance(prev,dict) for row in prev.get("stories",{}).values()}
         history_path.write_bytes(json_bytes(history))
-        package=assemble(result,int(time.time()),prior)
     validate_package(package,int(time.time()),fixture=bool(args.fixture))
     path=ROOT/('fixture-data.json' if args.fixture else 'editions-data.json')
     require(path.resolve()==path and not path.is_symlink(),'unsafe package output')

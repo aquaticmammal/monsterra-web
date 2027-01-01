@@ -130,6 +130,9 @@ def parse(raw):
     return f.root
 def media_mode(url,title,source,signals=()):
     u=urlsplit(url);p=u.path.lower()
+    # A permanent single dispatch has its own headline, date and paragraphs.
+    # The surrounding rolling blog still goes to the live publisher.
+    if u.hostname=='www.middleeasteye.net' and re.fullmatch('/live-blog/live-blog-update/[^/]+/?',p):return ''
     if re.search(r'/(?:liveblog|live-blog|live-updates|live)(?:/|$)',p) or re.match(r'^(?:live (?:blog|updates?|coverage)|as it happened)\b',title,re.I):return 'live'
     if (u.hostname or '').removeprefix('www.')=='nasa.gov' and p.startswith('/image-detail/'):return 'gallery'
     if re.search(r'/(?:photo-galler(?:y|ies)|photo-essays?|slideshows?|galleries)(?:/|$)',p) or re.match(r'^(?:in pictures|photo essay|the week in pictures|photos?:)',title,re.I):return 'gallery'
@@ -450,5 +453,6 @@ def display_feed(verified,feed,url,pub,cover='',legacy=None,excerpt=''):
     result={**verified,'mode':'feed' if local else verified['mode'],'why':feed.get('why','publisher-feed-excerpt'),
             'feedStatus':'publisher-feed' if local else ('media-feed' if verified['mode'] in ('video','audio','live','gallery') else feed.get('status','excerpt')),
             'hosts':sorted(hosts),'photos':count}
+    if feed.get('savedAt') and type(feed['savedAt']) is int:result['savedAt']=feed['savedAt']
     result['html' if local else 'previewHtml']=html
     return result

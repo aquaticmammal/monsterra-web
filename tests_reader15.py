@@ -5,6 +5,26 @@ from pathlib import Path
 import reader_metadata as md
 from collect import extract,sources
 class Reader15(unittest.TestCase):
+ def test_gzip(self):
+  import gzip,collect
+  from unittest.mock import patch
+  raw=b'<rss>news</rss>'
+  self.assertEqual(collect.decode_response(gzip.compress(raw)),raw)
+  with patch('collect.MAX_RAW',4), self.assertRaises(ValueError):collect.decode_response(gzip.compress(raw))
+  with self.assertRaises(ValueError):collect.decode_response(gzip.compress(raw)[:-1])
+ def test_dispatch(self):
+  from reader_policy import media_mode
+  base='https://www.middleeasteye.net/live-blog/'
+  self.assertEqual(media_mode(base+'group','Updates',{}),'live')
+  self.assertFalse(media_mode(base+'live-blog-update/item','A dispatch',{}))
+ def test_article(self):
+  from article_text import extract
+  title='Water returns to the valley'
+  page='<h1>'+title+'</h1><article>'+''.join('<p>'+str(i)+' Good news.'*40+'</p>' for i in range(3))+'<aside><p>advert</p></aside></article>'
+  check=lambda s:extract(s,'https://example.org/report',title)
+  self.assertEqual(len(check(page)['lines']),3)
+  self.assertIsNone(check('<meta name="robots" content="noarchive">'+page))
+  self.assertIsNone(check(page.replace('Good news','Log in to read')))
  def test_clean(self):
   self.assertEqual(md.author('wire@bad.example'),'')
   self.assertEqual(md.author('bot@example.org (Jane Doe)'),'Jane Doe')

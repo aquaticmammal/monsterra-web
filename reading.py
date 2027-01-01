@@ -100,7 +100,9 @@ def make(package,pubs,info,bodies=None):
             note=f'<small class="reader-status">Full publisher text. Reader formatting. {license_link}.</small>'
             maincopy=note+action+'<div class="prose" dir="auto">'+dest['html']+'</div>'
         elif mode=='feed':
-            if dest.get('feedStatus')=='verified-text':
+            if dest.get('feedStatus')=='licensed-page':
+                note='<small class="reader-status">Text extracted from the publisher page · formatting simplified, some material may be missing. <a href="'+h(dest['license'])+'" rel="noopener noreferrer">License</a></small>'
+            elif dest.get('feedStatus')=='verified-text':
                 note='<small class="reader-status">Full publisher text; illustrations and their credits are on the original. <a href="'+h(dest['license'])+'" rel="noopener noreferrer">Publisher license</a>.</small>'
             else:
                 note='<small class="reader-status">Publisher feed text; completeness not verified against the original. Read the article as supplied in the feed.</small>'
@@ -114,6 +116,8 @@ def make(package,pubs,info,bodies=None):
                 maincopy+='<div class="prose" dir="auto">'+dest['previewHtml']+'</div>'
             elif copy:maincopy+='<blockquote dir="auto">'+h(copy)+'</blockquote>'
             else:maincopy+='<small>No article text was supplied in this edition.</small>'
+        saved=dest.get('savedAt')
+        if saved:maincopy=f'<small data-saved="{saved}">Earlier feed copy · {stamp(saved)}</small>'+maincopy
         content=mast(desk,labels[desk],nxt)+f'''<main data-key="{k}" data-pub="{h(pub)}" data-read-mode="{h(mode)}">
 <article><div class="by"><b><a href="{h(url)}" target="_blank" rel="noopener noreferrer">{h(pub)} â†—</a></b>{by}</div><small>{stamp(n)}</small>
 <h1 dir="auto">{h(title)}</h1>{maincopy}

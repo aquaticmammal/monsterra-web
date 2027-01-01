@@ -188,6 +188,8 @@ def feed_payload(title,url,pub,observation,proof):
     bodylike=not restricted and not cut and kind!='atom:summary' and (marked or
                (strongfield and ((len(lines)>=3 and wordcount>=120 and not summary_same) or (len(lines)>=2 and wordcount>=40 and len(genuine)>=2 and not (summary_same and wordcount<100)) or (len(genuine)>=1 and wordcount>=70 and not summary_same) or (wordcount>=180 and len(genuine)>=1) or (not tree and len(lines)>=6 and wordcount>=300))) or
                (kind=='rss:description' and wordcount>=120 and len(lines)>=3 and len(genuine)>=3))
+    if source_host=='www.middleeasteye.net' and re.fullmatch('/live-blog/live-blog-update/[^/]+/?',urlsplit(url).path):
+        bodylike=bodylike or (kind=='rss:description' and not restricted and not cut and len(genuine)>=2 and wordcount>=45)
     attachment_only=(proof.get('mode') in ('video','audio') and not media_mode(url,title,pub)
                      and bool({'audio','video'}&set(signals)) and 'declared-player' not in signals
                      and not any(n[0] in ('video','audio','iframe','embed') for n in active[:12]))
@@ -243,6 +245,7 @@ def xml(i,title,url=None,pub=None,observation=None,qualified_author=None):
     if url is not None:
         obs=observation or ([], '', set())
         proof=resolve(url,title,pub,meta.get('by'),obs)
+        if obs[1]:meta['articleLicense']=obs[1]
         preserved=feed_payload(title,url,pub,obs,proof) if proof.get('mode')!='full' and not proof.get('variant') else {}
         return {**meta,'reader':proof,**({'feed':preserved} if preserved else {})}
     return attach_text(meta,title,(ET.tostring(el,encoding='unicode',method='html') if len(el) else el.text
@@ -344,6 +347,9 @@ def build_files(package,pubs,root,*,bodies=None):
                 prior_lines=m.pop('paragraphs',None)
                 feed=m.pop('feed',None)
                 proof=display_feed(proof,feed,url,pubs[sid],_pic,prior_lines,m.get('first',''))
+                if m.get('pageText') and proof['mode']=='source':
+                    from article_text import present
+                    proof=present(proof,m,url,sid,title)
                 m['readMode']=proof['mode'];bodies[url]=proof
                 if proof.get('textHtml'):m['readVariant']='text-only'
                 if proof.get('previewHtml'):m['hasPreview']=True
