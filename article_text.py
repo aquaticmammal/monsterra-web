@@ -15,7 +15,7 @@ def match(a,b):
     return a in b or b in a and len(b)>25 or len(set(a.split())&set(b.split()))>=.65*len(set(a.split()))
 CODE=re.compile(r'<(?:script|iframe|style|div |body)|window[.]location|document[.]getElementById',re.I)
 BARRIER=re.compile(r'already a subscriber|unlock (?:this|the) (article|full)|subscribe (?:now )?to (read|continue)|continue reading with a subscription|sign in to (continue|read)|this (post|article) is for paid|enable cookies to continue|please enable javascript to continue',re.I)
-FURNITURE=re.compile(r'^(?:Related(?: articles| posts)?|Share|Listen to this essay|Sponsored Content by Taboola|More stories|Read next|Recommended for you|Continue reading|See also|Also by .{1,60}|Watch the Full Episode|Trending now|You may also like|Most popular|Related coverage|Back to top|Advertisement)$',re.I)
+FURNITURE=re.compile(r'^(?:Related(?: articles| posts)?|Share|Listen to this essay|Sponsored Content by Taboola|More stories|Read next|Recommended for you|Continue reading|See also|Also by .{1,60}|Watch the Full Episode|Trending now|You may also like|Most popular|Related coverage|Back to top|Advertisement|To view this video please enable JavaScript.*|Your browser does not support (?:the )?(?:audio|video).*|Please enable JavaScript to (?:play|view|watch) this video.*)$',re.I)
 def extract(html,url,title):
     if re.search(r'(?i)["\']isAccessibleForFree["\']\s*:\s*["\']?false',html):return
     tree=Fragment();tree.feed(html);tree.close()
@@ -77,6 +77,7 @@ def identity(sid,title,url):
 
 def safe_text(doc):
     if not isinstance(doc,dict):return False
+    if 'license' in doc and not isinstance(doc.get('license'),str):return False
     if doc.get('snapshot') and (type(doc.get('captured')) is not int or not isinstance(doc.get('snapshot'),str) or not 0<doc['captured']<=int(time.time())):return False
     lines=doc.get('lines')
     if not isinstance(lines,list) or not 3<=len(lines)<=750 or not all(isinstance(t,str) and t.strip() for t in lines):return False
@@ -145,7 +146,8 @@ def gather(rows,limit=2000,seconds=240,cache=None):
     for u,d in list(out.items()):
         # Repeated peripheral material is normally a widget. Preserve repeated
         # reporting in the middle, and filter structurally ambiguous captures.
-        lines=d['lines']
+        # Apply copy cleanup to reused snapshots too.
+        lines=d['lines']=[t for t in d['lines'] if not FURNITURE.match(t)]
         repeated=lambda t:common[https_host(u),t]>=3 and not t.startswith(('(with newswires)','Reporting credit:','The views expressed'))
         while lines and repeated(lines[0]):lines.pop(0)
         while lines and repeated(lines[-1]):lines.pop()

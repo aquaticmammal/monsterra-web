@@ -70,6 +70,16 @@ class Reader15(unittest.TestCase):
   result=extract(article+unrelated,'https://news.mongabay.com/path',title)
   self.assertEqual(len(result['lines']),6);self.assertEqual(result['lines'][-1],'The actual last paragraph.')
   self.assertFalse(extract('<title>'+title+'</title>'+unrelated,'https://news.mongabay.com/path',title))
+ def test_cached_video_message(self):
+  import article_text as a,time
+  from unittest.mock import patch
+  url='https://www.middleeasteye.net/news/report'
+  row=('middle-east-eye-48194092','Report',url)
+  lines=['Paragraph '+str(n)+' plus new detail.'*16 for n in range(4)]
+  doc=dict(parser=2,lines=lines+['To view this video please enable JavaScript, and consider upgrading to a web browser that supports HTML5 video'],at=int(time.time()),heads=[],author='')
+  with patch.object(a,'metadata_prefix',return_value=(200,b'User-agent: *\\nAllow: /',True)):
+   result=a.gather([row],cache={a.identity(*row):doc})
+   self.assertEqual(result[url]['lines'],lines)
  def test_clean(self):
   self.assertEqual(md.author('wire@bad.example'),'')
   self.assertEqual(md.author('bot@example.org (Jane Doe)'),'Jane Doe')

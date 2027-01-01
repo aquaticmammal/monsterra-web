@@ -27,9 +27,26 @@ function setupReading(){
  const bar=one('header nav'),opts=bar.querySelector('.type'),menu=bar.querySelector('.explore');
  if(!opts)return;
  opts.hidden=false;
+ const story=one('.prose');
+ if(story&&['feed','full'].includes(one('main').dataset.readMode)){
+  const meter=node('progress','','reading-progress');meter.max=1;meter.setAttribute('aria-label','Reading progress');
+  one('header').append(meter);
+  let queued=false;
+  const update=()=>{
+   queued=false;
+   const rect=story.getBoundingClientRect(),span=rect.height-innerHeight+bar.offsetHeight;
+   meter.hidden=span<80;
+   if(!meter.hidden)meter.value=Math.min(1,Math.max(0,(bar.offsetHeight-rect.top)/span));
+  };
+  const queue=()=>{if(!queued){queued=true;requestAnimationFrame(update)}};
+  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);
+  if(window.ResizeObserver)new ResizeObserver(queue).observe(story);
+  queue();
+ }
  const pref='monsterra.paper.v1',html=document.documentElement;
  let values={};
  try{values=JSON.parse(localStorage.getItem(pref))||{}}catch{}
+ if(typeof values!=='object'||Array.isArray(values))values={};
  let size=[17,19,21,23,26,30,34].includes(values.size)?values.size:21;
  const sizes=[17,19,21,23,26,30,34],toggles=['night','sans','focus'];
  function render(save){

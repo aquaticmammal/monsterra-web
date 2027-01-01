@@ -70,6 +70,10 @@ figure.reader-photo{display:block;margin:1.1rem 0}
 
 .reader-status{display:block;font-weight:650;color:var(--ink)}.secondary-preview{font-size:14px}.feed-pictures{margin-top:1.5em}
 
+header .reading-progress{position:absolute;bottom:-3px;left:0;width:100%;height:3px;appearance:none;border:none;display:block;background:transparent;color:#d7f590}
+header .reading-progress::-webkit-progress-bar{background:transparent}
+header .reading-progress::-webkit-progress-value{background:#d7f590}
+header .reading-progress::-moz-progress-bar{background:#d7f590}
 /* Print controls are confined to reading pages. */
 header nav{position:relative}
 nav details summary{font:700 15px system-ui;cursor:pointer;list-style:none;padding:11px 0}
