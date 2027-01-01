@@ -188,7 +188,13 @@ def feed_payload(title,url,pub,observation,proof):
     bodylike=not restricted and not cut and kind!='atom:summary' and (marked or
                (strongfield and ((len(lines)>=3 and wordcount>=120 and not summary_same) or (len(lines)>=2 and wordcount>=40 and len(genuine)>=2 and not (summary_same and wordcount<100)) or (len(genuine)>=1 and wordcount>=70 and not summary_same) or (wordcount>=180 and len(genuine)>=1) or (not tree and len(lines)>=6 and wordcount>=300))) or
                (kind=='rss:description' and wordcount>=120 and len(lines)>=3 and len(genuine)>=3))
-    if source_host=='www.middleeasteye.net' and re.fullmatch('/live-blog/live-blog-update/[^/]+/?',urlsplit(url).path):
+    # Syndication plugins often emit one teaser followed by a paragraph
+    # containing only a credit, a shortcode, or the word "Source".
+    prose_lines=[x for x in lines if len(x)>38 and not re.match(
+        r'(?i)^(?:the post .+ appeared (?:first|on)|(?:\(?image|photo) credit:|\[book-strip\b|source$)',x)]
+    if not marked and len(prose_lines)<3 and wordcount<190 and not proof.get('license'):
+        bodylike=False
+    if source_host=='www.middleeasteye.net'  and re.fullmatch('/live-blog/live-blog-update/[^/]+/?',urlsplit(url).path):
         bodylike=bodylike or (kind=='rss:description' and not restricted and not cut and len(genuine)>=2 and wordcount>=45)
     attachment_only=(proof.get('mode') in ('video','audio') and not media_mode(url,title,pub)
                      and bool({'audio','video'}&set(signals)) and 'declared-player' not in signals

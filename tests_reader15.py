@@ -40,7 +40,7 @@ class Reader15(unittest.TestCase):
   import time
   sid='middle-east-eye-48194092';url='https://www.middleeasteye.net/news/story';title='A test story'
   row=(sid,title,url);lines=['This is paragraph '+str(x)+' with reporting.'*25 for x in range(4)]
-  doc=dict(lines=lines,at=int(time.time()),heads=[],author='J. Smith')
+  doc=dict(parser=2,lines=lines,at=int(time.time()),heads=[],author='J. Smith')
   def run(rules):
    with patch.object(a,'metadata_prefix',return_value=(200,rules,True)) as get:
     out=a.gather([row],cache={a.identity(*row):doc})
@@ -62,6 +62,14 @@ class Reader15(unittest.TestCase):
   self.assertTrue(v['html'].endswith(end+'</p>'))
   self.assertFalse(a.present({},dict(pageText=doc),'https://unknown.invalid/no',sid,'The title'))
 
+ def test_taxonomy_does_not_hide_story(self):
+  from article_text import extract
+  title='Field notes from a dry forest'
+  article='<article class="post-20 post type-post byline-ada"><h1>'+title+'</h1>'+''.join('<p>'+str(n)+' Reporting and detail.'*20+'</p>' for n in range(5))+'<p>The actual last paragraph.</p></article>'
+  unrelated='<main>'+''.join('<p>'+str(i)+' Related.'*20+'</p>' for i in range(5))+'</main>'
+  result=extract(article+unrelated,'https://news.mongabay.com/path',title)
+  self.assertEqual(len(result['lines']),6);self.assertEqual(result['lines'][-1],'The actual last paragraph.')
+  self.assertFalse(extract('<title>'+title+'</title>'+unrelated,'https://news.mongabay.com/path',title))
  def test_clean(self):
   self.assertEqual(md.author('wire@bad.example'),'')
   self.assertEqual(md.author('bot@example.org (Jane Doe)'),'Jane Doe')

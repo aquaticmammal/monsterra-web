@@ -6,7 +6,7 @@ from reader_policy import Fragment,nodes,words,WORDS,junk,license_url,TAIL,media
 from reader_metadata import FEED_RESTRICTED,MEDIA_RESTRICTED,REPRINT_BAN,RESTRICTED_BODY
 from collect import sources,safe,https_host,robots_permission,metadata_prefix,ROBOTS_LIMIT
 ROOT=re.compile(r'(?:article|entry|post|story|field|content|main|news)[-_ ]*(?:text|body|content|copy|detail|paragraphs)|rich-text|wysiwyg|^body$',re.I)
-TRIM=re.compile(r'(?:^|[\s_-])(?:share|related|social|tags|menu|comments?|promos?|paywall|recommended|breadcrumb|sidebar|footer|byline|author-bio|signup|newsletter|ad-slot|donate|cookie|video-player|hidden|caption|read-more|outbrain|most-read|tipbox|widget|sr-only)(?:$|[\s_-])',re.I)
+TRIM=re.compile(r'(?:^|[\s_-])(?:share|related|social|tags|menu|comments?|promos?|paywall|recommended|breadcrumb|sidebar|footer|byline|author-bio|author-card|signup|newsletter|ad-slot|donate|cookie|video-player|hidden|caption|read-more|outbrain|most-read|tipbox|widget|sr-only)(?:$|[\s_-])',re.I)
 STOP=re.compile(r'\b(?:noarchive|nosnippet|none|noindex)\b|max-snippet\s*:\s*0\b',re.I)
 def norm(t):return re.sub(r'[\W_]+',' ',t.casefold()).strip()
 def match(a,b):
@@ -32,7 +32,8 @@ def extract(html,url,title):
         if t=='link' and a.get('rel')=='canonical':canonical=a.get('href') or ''
         if t=='link' and a.get('rel')=='license':lic=license_url(a.get('href'))
         if t in ('title','h1'):heads.append(WORDS(''.join(x for x in n[2] if isinstance(x,str))) if t=='title' else WORDS(words(n)))
-        if t in ('div','section','main','article') and (t in ('main','article') or ROOT.search(' '.join(str(a.get(k) or '') for k in ('id','class','itemprop')))):roots.append(n)
+        wordpress=t=='div' and re.search(r'(?:^|\s)post-\d+\s+post(?:\s|$)',ident)
+        if wordpress or t in ('div','section','main','article') and (t in ('main','article') or ROOT.search(' '.join(str(a.get(k) or '') for k in ('id','class','itemprop')))):roots.append(n)
     if not any(match(title,x) for x in heads):return
     if canonical and urlsplit(canonical).path.rstrip('/')!=urlsplit(url).path.rstrip('/'):return
     if canonical and urlsplit(canonical).hostname and urlsplit(canonical).hostname.removeprefix('www.')!=urlsplit(url).hostname.removeprefix('www.'):return
@@ -40,7 +41,7 @@ def extract(html,url,title):
     def paragraphs(n):
         if isinstance(n,str):return
         t,a,kids=n
-        if junk(n) or t in ('header','figure','figcaption','dialog','iframe','template') or 'hidden' in a or a.get('aria-hidden')=='true' or TRIM.search(str(a.get('class',''))+' '+str(a.get('id',''))):return
+        if junk(n) or t in ('header','figure','figcaption','dialog','iframe','template') or 'hidden' in a or a.get('aria-hidden')=='true' or not (t in ('article','div') and 'type-post' in str(a.get('class')).split()) and TRIM.search(str(a.get('class',''))+' '+str(a.get('id',''))):return
         if t in ('p','h2','h3','li','blockquote') and not any(isinstance(c,list) and c[0]=='p' for c in kids):
             txt=WORDS(words(n))
             if t in ('h2','h3'):headings.add(txt)
@@ -54,8 +55,11 @@ def extract(html,url,title):
         lines=list(dict.fromkeys(paragraphs(n)))
         size=sum(len(x) for x in lines if len(x)>55)
         if n[0]=='main':size*=.55
+        if 'type-post' in str(n[1].get('class','')).split():size*=1.3
         if n[0]=='article':size*=.88
         if size>score:score=size;best=lines
+    # A sidebar can outscore a short story but never substitutes for its body.
+    if urlsplit(url).hostname in ('news.mongabay.com','es.mongabay.com') and not any('type-post' in str(n[1].get('class','')).split() and best==list(dict.fromkeys(paragraphs(n))) for n in roots[:60]):return
     if any(BARRIER.search(x) for x in best):return
     best=[x for x in best if not FURNITURE.match(x)]
     body=' '.join(best)
@@ -63,7 +67,7 @@ def extract(html,url,title):
     if len(best)<3 or len(body)>100000 or len(body)<480 or len(best)>750 or TAIL.search(best[-1]) or RESTRICTED_BODY.search(body) or REPRINT_BAN.search(body) or 'all rights reserved' in body.lower():return
     if len(body)<950 and 'live-blog-update' not in url:return
     if EXCEPTION.search(body):lic=''
-    return dict(lines=best,author=owner,license=lic,at=int(time.time()),heads=[x for x in best if x in headings])
+    return dict(parser=2,lines=best,author=owner,license=lic,at=int(time.time()),heads=[x for x in best if x in headings])
 def eligible(sid,url,title):
     host=https_host(url)
     return bool(host and sid in sources and safe(url,sources[sid]) and host not in FEED_RESTRICTED|MEDIA_RESTRICTED and not urlsplit(url).fragment and (not media_mode(url,title,sources[sid]) or '/live-blog-update/' in url))
@@ -116,7 +120,7 @@ def gather(rows,limit=2000,seconds=240,cache=None):
                 if not ok:
                     counts['excluded']+=1;continue
                 last=cache.get(identity(sid,title,url))
-                if safe_text(last) and 0<=now-last['at']<24*3600:
+                if safe_text(last) and last.get('parser')==2 and 0<=now-last['at']<24*3600:
                     counts['cached']+=1;out[url]=last
                 else:queue.append((sid,title,url,wait))
             for sid,title,url,wait in queue[:min(36,limit)]:
