@@ -87,7 +87,7 @@ class ReleaseVersion(unittest.TestCase):
             package=collect.assemble(rows,then,archive=True)
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
-            for name in ('build.py','release_meta.py','releases.json','collect.py','sources.json','text_edition.py','portable.py','reader_metadata.py','topic_pages.py','classic_refresh.py','classic-baseline-sha256.json','classic-1.4-exact-archive.zip'):
+            for name in ('build.py','release_meta.py','releases.json','collect.py','sources.json','text_edition.py','portable.py','reader_metadata.py','reading.py','topic_pages.py','classic_refresh.py','classic-baseline-sha256.json','classic-1.4-exact-archive.zip'):
                 shutil.copyfile(ROOT/name,root/name)
             shutil.copytree(ROOT/'reader',root/'reader')
             def make(packet):
@@ -96,6 +96,12 @@ class ReleaseVersion(unittest.TestCase):
                                stdout=subprocess.PIPE,stderr=subprocess.PIPE)
                 return {p.relative_to(root/'preview').as_posix():p.read_bytes() for p in (root/'preview').rglob('*') if p.is_file()}
             first=make(package)
+            expected={k for d in package['editions'].values() for k in d['stories']}
+            self.assertEqual({f'read/{k}/index.html' for k in expected},{k for k in first if k.startswith('read/')})
+            self.assertEqual(len([k for k in first if k.startswith('desk/')]),25)
+            self.assertIn(b'og:title',first['read/'+min(expected)+'/index.html'])
+            self.assertIn(b'room',first['room/index.html'])
+
             self.assertEqual(make(package),first)
             self.assertEqual(len(package['manifest']['desks']),33)
             self.assertEqual(len(package['editions']),25)
@@ -129,7 +135,7 @@ class ReleaseVersion(unittest.TestCase):
             self.assertEqual(fresh['source'],release['source'])
             self.assertEqual(fresh['edition']['checked'],then+7200)
             self.assertEqual(set(first),set(second))
-            data_prefixes=('editions/','text/','light/','offline/','field/','topics/',
+            data_prefixes=('desk/','editions/','text/','light/','offline/','field/','topics/',
                            'classic/editions/','classic/text/','classic/light/','classic/offline/','classic/topics/')
             self.assertEqual({k for k in first if first[k]!=second[k] and not k.startswith(data_prefixes)},
                              {'about.html','release.json','classic/about.html','classic/release.json'})

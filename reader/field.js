@@ -139,7 +139,14 @@ const fieldReader=(()=>{
 
  function card(n,story){objs.set(n,story);n.dataset.prism=String(story.prism??0);n.dataset.photoExpected=String(!!story.hasRealImage);const a=n.querySelector('.story');let draft=n.querySelector('.field-credit');
   if(!draft){draft=el('p','','field-credit');a.querySelector('.story-copy').prepend(draft);
-   const see=button('Details',()=>detail(story),'field-inspect');see.title='Compare coverage, see source credit and translations';n.querySelector('.story-actions').append(see)}
+   const see=button('Details',()=>detail(objs.get(n)),'field-inspect');see.title='Compare coverage, see source credit and translations';const copy=button('',async()=>{
+    const s=objs.get(n);if(!s)return;
+    const message=await Folio.copy(Folio.link(s.key,s.originalUrl));
+    if(message)showWhisper('Story link copied')
+   },'folio-copy');
+   copy.title='Copy Monsterra story link';copy.setAttribute('aria-label',copy.title);
+   copy.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14l4-4m-6 0-3 3a4.25 4.25 0 0 0 6 6l3-3m2-2 3-3a4.25 4.25 0 0 0-6-6l-3 3"/></svg>';
+   n.querySelector('.story-actions').append(see,copy)}
   const meta=(metadata||{})[story.key]||{};const newsroom=story.sourceName||story.source||'Publisher';
   draft.textContent=meta.by?'By '+meta.by:'';draft.hidden=!meta.by;draft.title=meta.by?'Author credited in '+(meta.method||'publisher metadata'):'Publisher · no reporter byline supplied';
   const sum=a.querySelector('.summary');sum.textContent=meta.first||'';sum.title=meta.first?'Publisher excerpt · '+(meta.method||'feed'):'';
@@ -198,6 +205,16 @@ const fieldReader=(()=>{
   base.append(el('p',m.by?'By '+m.by:'No reporter byline supplied for this story.','field-byline'));
   if(m.first)base.append(el('blockquote',m.first),el('small','Publisher excerpt · '+(m.method||'publisher feed')));
   if(pathok(story.originalUrl,pub))base.append(storyLink({s:story.sourceId,n:+story.date/1000,u:story.originalUrl,t:story.title},'Open original ↗'));b.append(base);
+  if(pathok(story.originalUrl,pub)){
+   const url=Folio.link(story.key,story.originalUrl),actions=el('div',undefined,'folio-tools');
+   const status=el('p','','field-count');status.setAttribute('role','status');
+   const send=async share=>{status.textContent=await Folio.copy(url,share,story.title)};
+   const room=el('a','My room →');room.href='room/';room.target='_blank';room.rel='noopener';
+   actions.append(ext('Story page ↗',url),button('Copy link',()=>send(false)),button('Share',()=>send(true)),button('＋ Reading room',()=>{
+    try{status.textContent=Folio.add(story.key,story.originalUrl,story.title)}catch(e){status.textContent=e.message}
+   }),room);
+   base.append(actions,status)
+  }
   if(state.imageAssist)base.append(button('Follow a topic',()=>followForm(story),'journal-action'));
   b.append(el('h3','Language & wording'));const lang=story.language||'en';
   if(lang==='en')b.append(pCopy('Original headline is in English.'));
@@ -421,6 +438,14 @@ const fieldReader=(()=>{
    }
   });
   const d=get('fieldDialog');d.addEventListener('close',()=>{++panelSeq;if(!prevPaused)setPaused(false,{announce:false});if(fromRoom){fromRoom=false;fromIndex=false;get('options').focus()}else if(fromIndex){fromIndex=false;get('fieldEntry')?.querySelector('summary')?.focus()}else get('skinsOpen')?.focus()});
+  get('deskShare').onclick=()=>{
+   const id=dataset?.desk,entry=deskEntry(id);if(!entry||id!==state.selectedSetId){showWhisper('Choose a news desk first');return}
+   const page=panel('Live desk',entry.label),url=new URL('/desk/'+id+'/',location.href).href,status=el('p','','field-count');
+   status.setAttribute('role','status');
+   const bar=el('div',undefined,'folio-tools');
+   bar.append(button('Copy desk link',async()=>status.textContent=await Folio.copy(url)),button('Share',async()=>status.textContent=await Folio.copy(url,true,entry.label)),ext('Preview ↗',url));
+   page.append(pCopy('Share the front page of this desk. The headlines change as new editions arrive.'),bar,status)
+  };
   get('skinsOpen').onclick=studio;get('fieldJournal').onclick=()=>journal();get('fieldCatalog').onclick=catalog;get('fieldSignal').onclick=signal;
   const entry=get('fieldEntry');document.addEventListener('pointerdown',e=>{if(entry?.open&&!entry.contains(e.target))entry.open=false});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&entry?.open){entry.open=false;entry.querySelector('summary')?.focus();e.stopPropagation()}});const tucked=get('tucked');if(tucked){const rack=el('span',undefined,'field-tucked-regions');for(const name of ['Palestine','Sudan','Cuba']){const a=el('a',name);a.href='topics/'+name.toLowerCase()+'/';rack.append(a)}tucked.append(rack)}
  }

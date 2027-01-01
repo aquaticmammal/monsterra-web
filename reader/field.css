@@ -555,3 +555,10 @@ html[data-mast]:is([data-reader-skin=night],[data-reader-skin=dark]) #toolbarCon
  .pixel-portals .sea:hover svg,.pixel-portals .grove:hover svg{transform:translateY(-2px)}
  .plant-feature:hover b{transform:translateY(-2px);box-shadow:inset 0 3px #eaffb3,0 6px #588347}
 }
+
+#feedGrid .story-actions button.folio-copy{width:24px;min-height:25px;display:grid;place-items:center;color:inherit;cursor:pointer;background:none;padding:0;border:0;box-shadow:none}
+#feedGrid .story-actions button.folio-copy:hover{color:var(--f-accent)}
+#fieldBody .folio-tools{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0 3px}
+#fieldBody .folio-tools :is(button,a){padding:8px 10px;background:var(--f-deep);border:1px solid var(--f-line);color:var(--f-on);border-radius:5px;cursor:pointer;font:700 13px/1.25 system-ui}
+#fieldBody .folio-tools :is(button,a):hover{background:var(--f-accent);color:var(--f-surface)}
+#fieldBody .folio-tools+p:empty{display:none}

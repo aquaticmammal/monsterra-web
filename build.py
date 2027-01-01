@@ -9,6 +9,7 @@ from pathlib import Path
 from release_meta import metadata as release_metadata, source_identity, check_deploy, release_head, about
 import portable
 import reader_metadata
+import reading
 import classic_refresh
 from topic_pages import known_topic_paths
 from text_edition import known_text_paths, text_pages
@@ -30,7 +31,7 @@ MODULES=[
 'hosted-modules/little-greenhouse/index.html','hosted-modules/little-greenhouse/greenhouse.css',
 'hosted-modules/little-greenhouse/greenhouse.js',
 ]
-STATIC=['field.js','field.css','sources.js','offline/index.html','offline/pack.css','offline/book.js','offline/pack.js','light/ink.css','light/ink.js','canopy.js','canopy.css','index.html','app.js','web.css','styles.css','edition.js','readership.js','readership.css','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
+STATIC=['links.js','folio.js','folio.css','field.js','field.css','sources.js','offline/index.html','offline/pack.css','offline/book.js','offline/pack.js','light/ink.css','light/ink.js','canopy.js','canopy.css','index.html','app.js','web.css','styles.css','edition.js','readership.js','readership.css','assets/favicon.svg','_headers','404.html']+['assets/backdrops/'+name for name in ART]+MODULES
 RIVER_ARCHIVE=['warty-octopus.webp', 'aurora-lake-michigan.webp', 'iss-green-chile.webp', 'kelantan-river.webp', 'deep-coral.webp', 'apollo8-lunar-surface.webp', 'glass-sponge.webp', 'mono-lake.webp', 'apollo17-lunar-rock.webp', 'artemis-earthrise.webp', 'coral-and-jelly.webp', 'amazon-rio-negro.webp', 'iss-radishes.webp', 'tambora-caldera.webp']
 BINARY_STATIC=['assets/river-archive/'+name for name in RIVER_ARCHIVE]
 STATIC+=BINARY_STATIC+['assets/shop-aisle.jpg']
@@ -73,6 +74,7 @@ def main():
     publication_info={'release.json':json_bytes(release).decode('utf8'),'about.html':about(release)}
     known_text=known_text_paths() | portable.allowed() | known_topic_paths()
     publication_info.update(reader_metadata.build_files(package,sources,ROOT))
+    publication_info.update(reading.make(package,sources,publication_info))
     publication_info.update(portable.light(package))
     publication_info.update(text_pages(package))
     plates={name:secure_path(ROOT/'reader'/'assets'/'river-archive'/name).read_bytes() for name in RIVER_ARCHIVE}
@@ -93,6 +95,8 @@ def main():
         secure_path(path)
         if path.is_file():
             rel=path.relative_to(dest).as_posix()
+            if rel not in publication_info and re.fullmatch(r'(?:read/[a-f0-9]{24}|desk/[a-z0-9-]+)/index[.]html',rel) and b'/folio.js' in path.read_bytes()[:8192]:
+                known_text.add(rel)
             require(rel in STATIC or rel in known_editions or rel=='editions/index.json' or rel in publication_info or rel in known_text or classic_refresh.generated_path_allowed(rel,original,generated),'unexpected output file: '+rel)
 
     header,meta=header_and_meta(files['_headers'].read_text('utf8'))

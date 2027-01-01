@@ -433,7 +433,7 @@ class Desk(unittest.TestCase):
             self.assertEqual(out['alias-a'],out['alias-b'])
     def test_build_allowlist(self):
         self.assertTrue({'field.css','field.js'}.issubset(STATIC))
-        self.assertEqual(len(set(STATIC)-{'field.css','field.js','assets/chamber-light.otf','assets/shop-aisle.jpg'}),132)
+        self.assertEqual(len(set(STATIC)-{'links.js','folio.js','folio.css','field.css','field.js','assets/chamber-light.otf','assets/shop-aisle.jpg'}),132)
         self.assertIn('assets/chamber-light.otf',STATIC)
         self.assertEqual((ROOT/'reader/assets/chamber-light.otf').read_bytes()[:4],b'OTTO')
         self.assertTrue({'offline/index.html','offline/pack.css','offline/book.js','offline/pack.js',
