@@ -9,8 +9,9 @@ a:hover,a:focus{color:#b13e1c;text-decoration:underline}
 h1,h2,h3,p{margin:.65em 0}
 h1{font-size:2.2em;line-height:1.08;letter-spacing:-.035em}
 h2{font-size:1.34em;line-height:1.2;border-top:2px solid;padding-top:.42em;margin-top:1.2em}
+.brand{display:inline;margin:0}
 header{border-top:.34em solid;margin-top:1em;border-bottom:3px double;padding:.42em 0}
-header strong{font-size:2.15em;letter-spacing:-.05em;line-height:1.1}
+header strong,.brand{font-size:2.15em;letter-spacing:-.05em;line-height:1.1}
 small,nav,.meta,summary,label,button,select,input,footer{font:normal .82em/1.55 Arial,sans-serif}
 small,.meta,footer{color:#545e54}
 .kicker,summary{color:#963813;font:bold .75em/1.5 Arial,sans-serif;text-transform:uppercase;letter-spacing:.09em}
@@ -35,6 +36,6 @@ input[type=checkbox]{width:1.25em;height:1.25em;accent-color:#126050;vertical-al
 summary{cursor:pointer;padding:.6em 0}
 #dock{position:sticky;bottom:0;padding:.6em 0;border-top:2px solid;background:#faf7ed}
 #dock button{margin:.2em .5em .2em 0}
-@media(max-width:34em){body{font-size:1em}header strong{font-size:1.85em}h1{font-size:1.78em}article{font-size:1.08em}}
+@media(max-width:34em){body{font-size:1em}header strong,.brand{font-size:1.85em}h1{font-size:1.78em}article{font-size:1.08em}}
 @media(prefers-color-scheme:dark){body,#dock{background:#161f1e;color:#f3ead5;color-scheme:dark}a{color:#8bdac4}a:visited{color:#dbadd3}small,.meta,footer{color:#bdc8c3}.kicker,summary,a:hover,a:focus{color:#ffac82}button,.save,.save:visited{background:#9cddc2;color:#112622}}
 @media print{nav,.save,button,#dock{display:none}body{color:black;background:white}}

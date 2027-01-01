@@ -101,13 +101,13 @@ def build_paper(package,bodies,info):
             by=authors.get(k,{}).get('by','')
             credit=pub+(' · '+by if by else '')
             links=[u for u in (proof.get('license'),proof.get('snapshot')) if u and u.startswith('https://')]
-            row=[k,title,url,t,pub,by,note if lines else '',links,0,-1]
+            row=[k,title,url,t,pub,by,note if lines else '',links,0,-1,0,0]
             rows[k]=row
             if not lines:
                 continue
             if not groups or len(groups[-1])>=24:
                 groups.append({})
-            row[-1]=len(groups)-1
+            row[9]=len(groups)-1
             groups[-1][k]=lines
             main=''.join('<p dir="auto">'+escape(s)+'</p>' for s in lines)
             path=f'text/a/{k}/index.html'
@@ -119,7 +119,9 @@ def build_paper(package,bodies,info):
                 '<hr>'+anchor(url,'Read original at '+pub+' ↗',True),
                 *[anchor(u,'Wayback snapshot' if u==proof.get('snapshot') else 'License',True) for u in links],
                 '<nav>'+anchor('../../','All desks')+' · '+anchor('../../../offline/paper/#'+d,'Save a newspaper')+'</nav></article>'])
-            row[-2]=bytecount(pages[path])
+            row[8]=bytecount(pages[path])
+            row[10]=bytecount(main.replace('&#x27;',"'"))
+            row[11]=bytecount('\r\n\r\n'.join(lines))
         catalog=enc(dict(checked=checked,names=[i['lane'] for i in desk['lanes']],lanes=data['lanes'],rows=[rows[k] for k in data['stories']]))
         pages['offline/paper/'+d+'.json']=catalog
         menus.append((d,desk,bytecount(catalog)))
@@ -143,8 +145,8 @@ def build_paper(package,bodies,info):
         '<label><input id="body" type="checkbox" checked> Include available article text</label><br>',
         '<label><input id="only" type="checkbox"> Omit links without text</label><br>',
         '<label>Format <select id="format"><option value="html">HTML · one file</option><option value="txt">Plain text</option><option value="zip">ZIP · HTML + text</option></select></label></fieldset>',
-        '<small>Sizes before compression. Some texts may be incomplete. External links need internet. No pictures or trackers in the file.</small></div>',
-        '<div id="dock"><div role="status" aria-live="polite" class="meta" id="status">Loading controls…</div><button id="save" disabled>Save newspaper</button><a id="again" hidden>Download again</a></div>',
+        '<small>Index and fetch sizes before compression. Some texts may be incomplete. External links need internet. No pictures or trackers in the file.</small></div>',
+        '<div id="dock"><div role="status" aria-live="polite" class="meta" id="status">Custom downloads require JavaScript.</div><button id="save" disabled>Save newspaper</button><a id="again" hidden>Download again</a></div>',
         '<script src="paper.js"></script>'])
     pages[PACK]=document('Make your newspaper · Monsterra',body,True)
     pages['offline/paper/paper.js']=(ROOT/'reader/paper.js').read_text('utf8')
@@ -302,7 +304,7 @@ def text_pages(package,bodies=None,info=None):
     pages = {}
     index = 'text/index.html'
     body = [
-        MAST,
+        MAST.replace('<strong>','<h1 class="brand">').replace('</strong>','</h1>'),
         '<p><a class="save" href="../offline/paper/">Save a newspaper ↓</a></p>',
         '<p class="meta">'+scope(manifest)+'</p>',
         '<p>Choose a desk. Headlines marked ↗ open at the publisher. All others open here, text only.</p>',

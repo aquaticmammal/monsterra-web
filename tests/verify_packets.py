@@ -126,7 +126,7 @@ def check(base,reader_root=None):
         for desk in (root/'offline/paper').glob('*.json'):
             data=json.loads(desk.read_bytes())
             if not isinstance(data,dict):continue
-            for k,_,_,_,_,_,_,_,size,group in data['rows']:
+            for k,_,_,_,_,_,_,_,size,group,_,_ in data['rows']:
                 if not size or k in texts:continue
                 texts.add(k)
                 article=(root/'text/a'/k/'index.html').read_bytes()

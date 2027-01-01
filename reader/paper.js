@@ -83,10 +83,10 @@ function update(){
  var plan=selection();
  if(el('from').value&&el('to').value&&el('from').value>el('to').value){say('End date must follow start.');return}
  el('save').disabled=!plan.list.length;
- say(plan.list.length?plan.local+' texts · '+(plan.list.length-plan.local)+' links only · '+size(plan.bytes)+' to fetch before compression · about '+size(plan.estimate)+' saved':'Select a desk or broaden the filters.');
+ say(plan.list.length?plan.local+' texts · '+(plan.list.length-plan.local)+' links only · '+size(plan.bytes)+' to fetch before compression · '+size(render(plan,true))+' file':'Select a desk or broaden the filters.');
 }
 function selection(){
- var list=[],seen={},sets={},jobs=[],bytes=0,estimate=0,local=0,from=el('from').value,to=el('to').value;
+ var list=[],seen={},sets={},jobs=[],bytes=0,local=0,from=el('from').value,to=el('to').value;
  each(desks,function(input){
   if(!input.checked)return;
   var d=input.value,c=catalog[d],box=el('opt-'+d),pub={},index={};
@@ -96,9 +96,9 @@ function selection(){
    c.lanes[l.value].forEach(function(key){
     var r=index[key],day=date(r[3]);
     if(seen[key]||!pub['@'+r[4]]||(from&&day<from)||(to&&day>to)||(!r[8]&&el('only').checked))return;
-    seen[key]=true;list.push(r);estimate+=r[1].length+r[2].length+100;
+    seen[key]=true;list.push(r);
     if(!el('body').checked||!r[8])return;
-    local++;estimate+=Math.max(0,r[8]-4900);
+    local++;
     if(!stored[key])(sets[r[9]]||(sets[r[9]]=[])).push(r);
    });
   });
@@ -108,9 +108,7 @@ function selection(){
   if(sizes[g]<cost){jobs.push({group:g,rows:rows});bytes+=sizes[g]}
   else rows.forEach(function(r){jobs.push({one:r[0]});bytes+=r[8]});
  });
- if(el('format').value!=='txt')estimate+=5000+list.length*280;
- if(el('format').value==='zip')estimate*=2;
- return {list:list,jobs:jobs,bytes:bytes,estimate:estimate,local:local};
+ return {list:list,jobs:jobs,bytes:bytes,local:local};
 }
 function getText(job,cb){
  var k=job.one;
@@ -139,22 +137,29 @@ function getText(job,cb){
  });
 }
 function link(url,label){return '<a rel="noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>'}
-function render(plan){
+function render(plan,measure){
+ var extraHTML=0,extraTXT=0;
  var fmt=el('format').value,heading='Monsterra · '+date(stamp)+' UTC',include=el('body').checked;
  var txt=[heading,plan.local+' texts · '+(plan.list.length-plan.local)+' links only'],toc=[],pages=[];
  plan.list.forEach(function(r,i){
-  var lines=include&&r[8]?stored[r[0]]:[],note=lines.length?r[6]:'Link only',id='n'+i,
+  var has=include&&r[8],lines=has&&!measure?stored[r[0]]:[],note=has?r[6]:'Link only',id='n'+i,
   credit=[r[4],r[5],date(r[3]),note].filter(Boolean).join(' · ');
+  if(has&&measure){extraHTML+=r[10];extraTXT+=r[11]}
   if(fmt!=='html')txt.push(r[1]+'\n'+credit+'\n'+r[2]+'\n'+r[7].join('\n')+'\n'+lines.join('\n\n'));
   if(fmt==='txt')return;
-  toc.push('<li>'+link(lines.length?'#'+id:r[2],r[1]+(lines.length?'':' ↗'))+'<br><small>'+esc(credit)+'</small></li>');
-  if(lines.length)pages.push('<article id="'+id+'"><h2 dir="auto">'+esc(r[1])+'</h2><small>'+esc(credit)+'</small>'+
+  toc.push('<li>'+link(has?'#'+id:r[2],r[1]+(has?'':' ↗'))+'<br><small>'+esc(credit)+'</small></li>');
+  if(has)pages.push('<article id="'+id+'"><h2 dir="auto">'+esc(r[1])+'</h2><small>'+esc(credit)+'</small>'+
    lines.map(function(s){return '<p dir="auto">'+esc(s)+'</p>'}).join('')+link(r[2],'Original ↗')+' '+
    r[7].map(function(u){return link(u,u.indexOf('web.archive.org')>=0?'Snapshot':'License')}).join(' ')+' · '+link('#top','Contents')+
    (i+1<plan.list.length&&plan.list[i+1][8]?' · '+link('#n'+(i+1),'Next →'):'')+'</article>');
  });
  var html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>'+heading+'</title><style>'+document.querySelector('style').textContent+'main{max-width:40em}</style><main id="top"><header><strong>'+heading+'</strong></header><p>'+txt[1]+' · ↗ needs internet</p><ol>'+toc.join('')+'</ol>'+pages.join('')+'</main></html>';
  var plain='\ufeff'+txt.join('\n\n').replace(/\n/g,'\r\n');
+ if(measure){
+  var h=new Blob([html]).size+extraHTML,t=new Blob([plain]).size+extraTXT;
+  // Two stored files, their names in local and directory headers, and EOCD.
+  return fmt==='html'?h:fmt==='txt'?t:h+t+2*(30+46+14+13)+22;
+ }
  return fmt==='zip'?zip([['Monsterra.html',html],['Monsterra.txt',plain]]):new Blob([fmt==='txt'?plain:html],{type:fmt==='txt'?'text/plain;charset=utf-8':'text/html;charset=utf-8'});
 }
 // Store UTF-8 entries without compression. No library or external requests.
