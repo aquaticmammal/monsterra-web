@@ -121,6 +121,21 @@ def check(base,reader_root=None):
                 if target.is_dir():target=target/'index.html'
                 assert target.is_file(),(file,link)
     assert found==coverage
+    if (root/'offline/paper/index.html').exists():
+        texts=set()
+        for desk in (root/'offline/paper').glob('*.json'):
+            data=json.loads(desk.read_bytes())
+            if not isinstance(data,dict):continue
+            for k,_,_,_,_,_,_,_,size,group in data['rows']:
+                if not size or k in texts:continue
+                texts.add(k)
+                article=(root/'text/a'/k/'index.html').read_bytes()
+                assert len(article)==size and ('<!--paper:'+k+'-->').encode() in article
+                checked,chunk=json.loads((root/f'offline/paper/b{group}.json').read_bytes())
+                assert checked==data['checked'] and chunk[k]
+        if reader_root and (reader_root/'field/readable.json').exists():
+            assert texts <= set(json.loads((reader_root/'field/readable.json').read_bytes())['local'])
+        print(len(texts),'paper articles verified against offline batches')
     dump=(root/'text/latest.txt').read_text('utf8')
     assert entries.issubset(set(dump.splitlines())), 'plain text missing article'
     print(f'{pages} documents, {sum(found.values())} lane entries, {len(entries)} distinct originals, {len(meta)} desks, 14 verified thumbnails. All internal links resolve.')

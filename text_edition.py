@@ -10,6 +10,146 @@ from urllib.parse import urlencode
 
 from collect import DATA_DESKS, limit_for, require, safe, sources
 
+from html.parser import HTMLParser
+from pathlib import Path
+import json
+import re
+
+ROOT = Path(__file__).resolve().parent
+STYLE = (ROOT/'reader/paper.css').read_text('utf8')
+MAST = '<header><strong>Monsterra</strong> &nbsp; <span class="kicker">Text edition</span></header>'
+PACK = 'offline/paper/index.html'
+
+
+class Prose(HTMLParser):
+    """Flatten validated reader markup. Only prose, never media or instructions."""
+    blocks = set('p div blockquote br li dt dd tr pre h1 h2 h3 h4 h5 h6'.split())
+
+    def __init__(self):
+        super().__init__()
+        self.parts, self.lines, self.skip = [], [], 0
+
+    def flush(self):
+        value = ' '.join(''.join(self.parts).split())
+        if value:
+            self.lines.append(value)
+        self.parts.clear()
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('figure','script','style','button'):
+            self.skip += 1
+        if tag in self.blocks:
+            self.flush()
+        if tag in ('td','th'):
+            self.parts.append(' ')
+
+    def handle_endtag(self, tag):
+        if tag in ('figure','script','style','button'):
+            self.skip = max(0,self.skip-1)
+        if tag in self.blocks:
+            self.flush()
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.parts.append(data)
+
+
+def article_data(proof):
+    if proof.get('mode') not in ('full','feed'):
+        return [], ''
+    parser=Prose()
+    parser.feed(proof['html'])
+    parser.close()
+    parser.flush()
+    note = 'Publisher text' if proof['mode']=='full' else {
+        'article-page':'Saved article · may be incomplete',
+        'licensed-page':'Publisher page · may be incomplete',
+        'verified-text':'Publisher text'
+    }.get(proof.get('feedStatus'),'Feed text · may be incomplete')
+    return parser.lines, note
+
+
+def enc(obj):
+    return json.dumps(obj,ensure_ascii=False,separators=(',',':'))
+
+
+def bytecount(s):
+    return len(s.encode('utf8'))
+
+
+def build_paper(package,bodies,info):
+    manifest=package['manifest']
+    pages={}
+    rows={}
+    groups=[]
+    menus=[]
+    checked=manifest['checked']
+    for desk in manifest['desks']:
+        d=desk['id']
+        data=package['editions'].get(d)
+        if not data:
+            continue
+        authors=json.loads(info['field/'+d+'.json'])['stories']
+        for k,r in data['stories'].items():
+            require(re.fullmatch('[a-f0-9]{24}',k),'invalid story id')
+            if k in rows:
+                continue
+            sid,title,url,t,_=r
+            proof=bodies.get(url,{})
+            lines,note=article_data(proof)
+            pub=sources[sid]['name']
+            by=authors.get(k,{}).get('by','')
+            credit=pub+(' · '+by if by else '')
+            links=[u for u in (proof.get('license'),proof.get('snapshot')) if u and u.startswith('https://')]
+            row=[k,title,url,t,pub,by,note if lines else '',links,0,-1]
+            rows[k]=row
+            if not lines:
+                continue
+            if not groups or len(groups[-1])>=24:
+                groups.append({})
+            row[-1]=len(groups)-1
+            groups[-1][k]=lines
+            main=''.join('<p dir="auto">'+escape(s)+'</p>' for s in lines)
+            path=f'text/a/{k}/index.html'
+            pages[path]=document(title,[MAST,'<article>',
+                '<nav>'+anchor('../../','All desks')+' · '+anchor('../../'+d+'/',desk['label'])+'</nav>',
+                '<p class="kicker">'+escape(credit)+'</p><h1 dir="auto">'+escape(title)+'</h1>',
+                '<small>'+timestamp(t)+' · '+note+'</small>',
+                '<!--paper:'+k+'-->'+main+'<!--end-paper--><!--edition:'+str(checked)+'-->',
+                '<hr>'+anchor(url,'Read original at '+pub+' ↗',True),
+                *[anchor(u,'Wayback snapshot' if u==proof.get('snapshot') else 'License',True) for u in links],
+                '<nav>'+anchor('../../','All desks')+' · '+anchor('../../../offline/paper/#'+d,'Save a newspaper')+'</nav></article>'])
+            row[-2]=bytecount(pages[path])
+        catalog=enc(dict(checked=checked,names=[i['lane'] for i in desk['lanes']],lanes=data['lanes'],rows=[rows[k] for k in data['stories']]))
+        pages['offline/paper/'+d+'.json']=catalog
+        menus.append((d,desk,bytecount(catalog)))
+    sizes=[]
+    for i,group in enumerate(groups):
+        part=enc([checked,group])
+        pages[f'offline/paper/b{i}.json']=part
+        sizes.append(bytecount(part))
+    body=[MAST,'<nav>'+anchor('../../text/','← Text edition')+'</nav>',
+          '<h1>Make your newspaper</h1>',
+          '<p>Pick a desk to load its index. Narrow it down by column or publisher. Articles load only when you save.</p>',
+          '<noscript>Custom selection needs JavaScript. '+anchor('../../text/latest.txt','All headlines in plain text')+'</noscript>',
+          f'<div id="picker" hidden data-time="{checked}" data-sizes="{enc(sizes)}">',
+          '<button id="all">All desks</button> <button id="none">Clear</button>',
+          '<div class="grid">']
+    for d,desk,size in menus:
+        body.append(f'<div><label><input class="desk" type="checkbox" value="{d}"> <b>'+escape(desk['label'])+
+                    f'</b> · {(size+999)//1000} KB index</label><div id="opt-{d}"></div></div>')
+    body.extend(['</div><fieldset><legend>Edition</legend>',
+        '<label>From <input id="from" type="date"></label> <label>Through <input id="to" type="date"></label> <small>UTC · current edition only</small><br>',
+        '<label><input id="body" type="checkbox" checked> Include available article text</label><br>',
+        '<label><input id="only" type="checkbox"> Omit links without text</label><br>',
+        '<label>Format <select id="format"><option value="html">HTML · one file</option><option value="txt">Plain text</option><option value="zip">ZIP · HTML + text</option></select></label></fieldset>',
+        '<small>Sizes before compression. Some texts may be incomplete. External links need internet. No pictures or trackers in the file.</small></div>',
+        '<div id="dock"><div role="status" aria-live="polite" class="meta" id="status">Loading controls…</div><button id="save" disabled>Save newspaper</button><a id="again" hidden>Download again</a></div>',
+        '<script src="paper.js"></script>'])
+    pages[PACK]=document('Make your newspaper · Monsterra',body,True)
+    pages['offline/paper/paper.js']=(ROOT/'reader/paper.js').read_text('utf8')
+    return pages,rows
+
 PAGE_SIZE = 30
 
 
@@ -46,15 +186,15 @@ def timestamp(t):
     return f'<time datetime="{dt.isoformat(timespec="seconds")}">{dt:%Y-%m-%d %H:%M} UTC</time>'
 
 
-def document(title, body):
-    # No stylesheet, scripts, icons, resources, forms, or inline runtime.
+def document(title, body, builder=False):
+    runtime = "script-src 'self'; connect-src 'self'; " if builder else ''
     # This early CSP also constrains the general site's broader header policy.
     return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             '<meta name="referrer" content="no-referrer">\n'
             '<meta http-equiv="x-dns-prefetch-control" content="off">\n'
-            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; base-uri \'none\'; form-action \'none\'">\n'
-            f'<title>{escape(title)}</title></head>\n<body>\n<main>\n'
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; '+runtime+'base-uri \'none\'; form-action \'none\'">\n'
+            f'<style>{STYLE}</style><title>{escape(title)}</title></head>\n<body>\n<main>\n'
             + '\n'.join(body) + '\n</main>\n</body></html>\n')
 
 
@@ -102,7 +242,7 @@ def navigation(current, info=None, page=1, pages=1):
     return '<nav aria-label="Reading navigation">' + ' | '.join(links) + '</nav>'
 
 
-def story(row):
+def story(row, current, key, record):
     sid, title, original, published, *_ = row
     publisher = sources[sid]
     require(safe(original, publisher), 'unexpected unsafe original in validated text edition')
@@ -115,8 +255,12 @@ def story(row):
             'sl': language, 'tl': 'en', 'u': original,
         })
         actions.append(anchor(translate, 'Translate', external=True))
-    return (f'<li>{anchor(original, title, external=True)}<br>\n'
-            f'{attribution} | {timestamp(published)} | {" | ".join(actions)}</li>')
+    local = record and record[8]
+    target = local_link(current, 'text/a/'+key+'/index.html') if local else original
+    if local:
+        actions.insert(0,anchor(original,'Original ↗',True))
+    return (f'<li>{anchor(target, title if local else title+" ↗", external=not local)}<br>\n'
+            f'<small>{attribution} · {timestamp(published)} · {" · ".join(actions)}</small></li>')
 
 
 def text_dump(manifest, editions):
@@ -149,33 +293,36 @@ def text_dump(manifest, editions):
     return '\n'.join(lines)
 
 
-def text_pages(package):
+def text_pages(package,bodies=None,info=None):
     """Pure generation step. Call only after validate_package succeeds."""
     manifest = package['manifest']
     editions = package['editions']
     entries = [i for i in manifest['desks'] if i['state'] != 'module']
+    extra,rows = build_paper(package,bodies,info) if info is not None else ({},{})
     pages = {}
     index = 'text/index.html'
     body = [
-        '<h1>Monsterra - Text edition</h1>',
-        f'<p>{scope(manifest)}</p>',
-        '<p>Headlines by desk. Plain HTML, no JavaScript, images or readership counting. '
-        'Reload this page to check the currently published edition. '
-        'The headline opens the original article; source, Archive and Translate links '
-        'also leave Monsterra. External sites have their own privacy practices.</p>',
-        '<p>' + anchor(local_link(index, 'index.html'), 'Full visual reader') + ' | ' +
-        anchor('latest.txt', 'Download all headlines as plain text') + '</p>',
-        '<p>Special coverage: ' + ' | '.join(anchor(local_link(index, f'topics/{name.lower()}/index.html'), name) for name in ('Palestine','Sudan','Cuba')) + '</p>',
+        MAST,
+        '<p><a class="save" href="../offline/paper/">Save a newspaper ↓</a></p>',
+        '<p class="meta">'+scope(manifest)+'</p>',
+        '<p>Choose a desk. Headlines marked ↗ open at the publisher. All others open here, text only.</p>',
+        '<nav>'+anchor('latest.txt','All headlines · TXT')+' · '+anchor('../','Visual edition')+'</nav>',
     ]
     for group, label in [('news', 'News desks'), ('curiosity', 'Curiosity desks')]:
-        body.extend([f'<h2>{label}</h2>', '<ul>'])
+        body.extend([f'<h2>{label}</h2>', '<ul class="grid">'])
         for info in entries:
             if info['group'] != group:
                 continue
             data = editions.get(info['id'])
-            count = f'{sum(map(len, data["lanes"]))} headline entries. ' if data else ''
+            count = ''
+            if data:
+                keys = {k for lane in data['lanes'] for k in lane}
+                count = f'{len(keys)} headlines'
+                if rows:
+                    count += f' · {sum(bool(rows[k][8]) for k in keys)} with text'
+                count += ' · ' if info.get('freshness') in ('retained','mixed') or info['state']=='delayed' else ''
             body.append('<li>' + anchor(local_link(index, desk_file(info['id'])), info['label'])
-                        + '<br>\n' + count + status(info, manifest) + '</li>')
+                        + '<small>' + count + (status(info, manifest) if info.get('freshness') in ('retained','mixed') or info['state']=='delayed' else '') + '</small></li>')
         body.append('</ul>')
     body.append('<p>Interactive tools and games are available only in the full visual reader.</p>')
     pages[index] = document('Monsterra - Text edition', body)
@@ -190,29 +337,30 @@ def text_pages(package):
             label = info['label']
             nav = navigation(current, info, page, num)
             body = [
-                '<h1>Monsterra - ' + escape(label) + '</h1>',
+                MAST,'<h1>' + escape(label) + '</h1>',
+                '<a class="save" href="'+local_link(current,PACK)+'#'+sid+'">Save this desk ↓</a>',
                 nav,
-                f'<p>{scope(manifest)}<br>\n{status(info, manifest, detailed=True)}</p>',
+                f'<p class="meta">{scope(manifest)}<br>\n{status(info, manifest, detailed=True)}</p>',
             ]
             if not data:
                 body.append('<p>No headlines available. Return to the desk index for another edition.</p>')
             else:
-                body.append('<p>In the published lane order; up to 30 headlines per lane per page. '
-                            'A story may appear in more than one lane. Headline dates are publication dates.</p>')
+                body.append('<nav>Jump to · '+' · '.join(anchor('#c'+str(i),lane['lane']) for i,lane in enumerate(info['lanes']))+'</nav>')
                 start = (page-1)*PAGE_SIZE
-                for lane, keys in zip(info['lanes'], data['lanes']):
+                for i,(lane, keys) in enumerate(zip(info['lanes'], data['lanes'])):
                     stop = min(start+PAGE_SIZE, len(keys))
-                    body.append('<section><h2>' + escape(lane['lane']) + '</h2>')
+                    body.append(f'<section id="c{i}"><h2>' + escape(lane['lane']) + '</h2>')
                     if start >= len(keys):
                         msg = 'No verified headlines in this lane.' if not keys else 'No further headlines in this lane.'
                         body.append(f'<p>{msg}</p>')
                     else:
                         body.append(f'<p>Headlines {start+1}-{stop} of {len(keys)}.</p>\n<ol start="{start+1}">')
-                        body.extend(story(data['stories'][key]) for key in keys[start:stop])
+                        body.extend(story(data['stories'][key],current,key,rows.get(key)) for key in keys[start:stop])
                         body.append('</ol>')
                     body.append('</section>')
             body.append(nav)
             title = f'Monsterra - {label}' + (f' - Page {page}' if page > 1 else '')
             pages[current] = document(title, body)
     require(pages.keys() <= known_text_paths(), 'generated text page outside catalog bounds')
+    pages.update(extra)
     return pages

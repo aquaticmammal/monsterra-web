@@ -198,7 +198,7 @@ class TextEdition(unittest.TestCase):
                 self.links=[];self.headlines=[];self.in_list=False;self.first=False
             def handle_starttag(self, tag, attrs):
                 attrs=dict(attrs)
-                if tag in {'script','style','img','link','iframe','object','embed','form','video','audio','svg'}:
+                if tag in {'script','img','link','iframe','object','embed','form','video','audio','svg'}:
                     raise AssertionError('non-text element '+tag)
                 if any(a.startswith('on') or a in ('src','style','srcset') for a in attrs):
                     raise AssertionError('runtime/resource attribute')
@@ -219,9 +219,10 @@ class TextEdition(unittest.TestCase):
                 if urlsplit(link).scheme:
                     self.assertEqual(urlsplit(link).scheme,'https')
                 else:
-                    path=normpath(join(dirname(file),link))
-                    if link.endswith('/'):path=normpath(join(path,'index.html'))
-                    self.assertTrue(path in files or path=='index.html' or path in known_topic_paths(),(file,link,path))
+                    if link.startswith('#'):continue
+                    path=normpath(join(dirname(file),link.split('#')[0]))
+                    if link.split('#')[0].endswith('/'):path=normpath(join(path,'index.html'))
+                    self.assertTrue(path in files or path in ('index.html','offline/paper/index.html') or path in known_topic_paths(),(file,link,path))
             self.assertLessEqual(sum(map(len,p.headlines)),3*PAGE_SIZE)
         self.assertEqual(len([x for x in parsed if x.count('/')==2]),25)
         seen=set()

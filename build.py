@@ -77,7 +77,7 @@ def main():
     publication_info.update(reader_metadata.build_files(package,sources,ROOT,bodies=bodies))
     publication_info.update(reading.make(package,sources,publication_info,bodies))
     publication_info.update(portable.light(package,bodies))
-    publication_info.update(text_pages(package))
+    publication_info.update(text_pages(package,bodies,publication_info))
     plates={name:secure_path(ROOT/'reader'/'assets'/'river-archive'/name).read_bytes() for name in RIVER_ARCHIVE}
     module=secure_path(ROOT/'reader'/'hosted-modules'/'hosted-modules.js').read_text('utf8')
     publication_info.update(portable.offline(package,module,plates))
@@ -90,12 +90,18 @@ def main():
     require(all(p.is_file() for p in files.values()),'missing allowlisted reader file: '+str([n for n,p in files.items() if not p.is_file()]))
     extra=['editions/index.json']+['editions/'+sid+'.json' for sid in package['editions']]
     known_editions={'editions/'+sid+'.json' for sid,s in desks.items() if s['kind']!='module'}
+    known_text.update('offline/paper/'+d+'.json' for d in desks)
     original=classic_refresh.archive_integrity(ROOT)
     generated=known_text | known_editions | set(publication_info) | {'editions/index.json'}
     for path in [dest,*dest.rglob('*')]:
         secure_path(path)
         if path.is_file():
             rel=path.relative_to(dest).as_posix()
+            if re.fullmatch(r'(?:classic/)?(?:text/a/[a-f0-9]{24}/index[.]html|offline/paper/b[0-9]+[.]json)',rel):
+                if not rel.startswith('classic/'):
+                    known_text.add(rel)
+                else:
+                    generated.add(rel[8:])
             if rel not in publication_info and re.fullmatch(r'(?:read/[a-f0-9]{24}|desk/[a-z0-9-]+)/index[.]html',rel) and b'/folio.js' in path.read_bytes()[:8192]:
                 known_text.add(rel)
             require(rel in STATIC or rel in known_editions or rel=='editions/index.json' or rel in publication_info or rel in known_text or classic_refresh.generated_path_allowed(rel,original,generated),'unexpected output file: '+rel)
