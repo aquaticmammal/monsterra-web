@@ -5,7 +5,7 @@ import re
 from html.parser import HTMLParser
 from pathlib import Path
 import sys
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit, quote
 from collections import Counter
 
 class Links(HTMLParser):
@@ -15,6 +15,7 @@ class Links(HTMLParser):
         self.links=[]
         self.media=[]
         self.counts=Counter()
+        self.article_modes=[];self.originals=[];self.text_only=0
 
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
@@ -24,6 +25,9 @@ class Links(HTMLParser):
         if 'data-plate' in a:self.links.append(a['data-plate'])
         if 'data-photo' in a:self.media.append(a['data-photo'])
         if tag=='a' and a.get('class')=='headline':self.headlines.append(a['href'])
+        if tag=='main' and 'data-read-mode' in a:self.article_modes.append(a['data-read-mode'])
+        if tag=='a' and a.get('id')=='original':self.originals.append(a.get('href'))
+        if tag=='details' and a.get('class')=='text-only':self.text_only+=1
 
 def check(base,reader_root=None):
     root=Path(base)
@@ -45,6 +49,13 @@ def check(base,reader_root=None):
         assert read(art)[8:12]==b'WEBP'
     pocket=dict(read(catalog['pocket']))
     entries=set()
+    articles={}
+    full=set();text_only=set()
+    if reader_root:
+        proof=json.loads((reader_root/'field/readable.json').read_bytes())
+        assert proof['checked']==publication['checked']
+        full=set(proof['full']);text_only=set(proof['textOnly'])
+        assert not full & text_only
     coverage=Counter()
     photos=Counter()
     for item in catalog['desks']:
@@ -68,15 +79,27 @@ def check(base,reader_root=None):
             for key in lane:
                 row=original['stories'][key]
                 assert hashlib.sha256(row[2].encode()).hexdigest()[:24]==key
-                coverage['/read/'+key+'/' if reader_root else row[2]]+=1
+                articles[key]=row[2]
+                route='/read/'+key+'/#'+quote(row[2],safe='') if reader_root and key in full else row[2]
+                coverage[route]+=1
                 if len(row)>4 and row[4]:photos[row[4]]+=1
     bodies=0
-    for route in (coverage if root==reader_root else ()):
-        article=(root/route[1:]/'index.html').read_text('utf8')
-        parsed=Links();parsed.feed(article)
-        assert not parsed.counts['iframe'] and parsed.counts['article']==1
-        bodies+=int('class="prose"' in article)
-    if root==reader_root:print(f'{bodies}/{len(coverage)} story pages include publisher feed text (length varies).')
+    if root==reader_root:
+        assert (full|text_only)<=articles.keys()
+        # Every exact article URL remains a useful local preview after the
+        # primary headline moves to its publisher. Do not confuse a valid
+        # direct link with an absent local preview or missing edition entry.
+        for key,original in articles.items():
+            article=(root/'read'/key/'index.html').read_text('utf8')
+            parsed=Links();parsed.feed(article)
+            assert not parsed.counts['iframe'] and parsed.counts['article']==1
+            assert len(parsed.article_modes)==1
+            mode=parsed.article_modes[0]
+            assert (mode=='full')==(key in full)
+            assert parsed.text_only==int(key in text_only)
+            assert parsed.originals==[original]
+            bodies+=int('class="prose"' in article)
+        print(f'{bodies}/{len(articles)} story pages include verified publisher text.')
     found=Counter()
     pages=0
     for mode in ('light','text','offline','topics'):
