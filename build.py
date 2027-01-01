@@ -73,8 +73,9 @@ def main():
     check_deploy(release)
     publication_info={'release.json':json_bytes(release).decode('utf8'),'about.html':about(release)}
     known_text=known_text_paths() | portable.allowed() | known_topic_paths()
-    publication_info.update(reader_metadata.build_files(package,sources,ROOT))
-    publication_info.update(reading.make(package,sources,publication_info))
+    bodies={}
+    publication_info.update(reader_metadata.build_files(package,sources,ROOT,bodies=bodies))
+    publication_info.update(reading.make(package,sources,publication_info,bodies))
     publication_info.update(portable.light(package))
     publication_info.update(text_pages(package))
     plates={name:secure_path(ROOT/'reader'/'assets'/'river-archive'/name).read_bytes() for name in RIVER_ARCHIVE}

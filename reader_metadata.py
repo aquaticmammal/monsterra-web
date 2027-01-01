@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 import json,re,math,unicodedata
 from pathlib import Path
 import topic_pages
+import xml.etree.ElementTree as ET
 
 class Plain(HTMLParser):
     def __init__(self): super().__init__(convert_charrefs=True);self.parts=[];self.skip=0
@@ -63,13 +64,51 @@ def head_fields(markup,title):
     return fields(who,h.tags.get('og:description') or h.tags.get('description') or '',title,'Publisher HTML metadata')
 def put(target,url,meta):
     if target is not None and meta:target[url]=meta
+class FeedText(HTMLParser):
+    """Only text leaves this parser. Do not carry markup or resource URLs."""
+    blocks=set('p li br div blockquote section article h1 h2 h3 h4 h5 h6 tr figcaption pre hr ul ol'.split())
+    ignore=set('script style form button nav svg iframe template noscript audio video select'.split())
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts=[];self.skip=[]
+    def handle_starttag(self,t,a):
+        if t in self.ignore:self.skip.append(t)
+        elif not self.skip:
+            if t in self.blocks:self.parts.append('\n')
+            if t in ('td','th'):self.parts.append(' ')
+    def handle_endtag(self,t):
+        if self.skip and t==self.skip[-1]:self.skip.pop()
+        elif not self.skip and t in self.blocks:self.parts.append('\n')
+    def handle_data(self,d):
+        if not self.skip:self.parts.append(d.replace('\n',' '))
+
+def attach_text(meta,title,candidates):
+    best=[]
+    for raw in candidates:
+        if not isinstance(raw,str) or not raw or len(raw)>512000:continue
+        doc=FeedText()
+        try:
+            doc.feed(re.sub(r'\r?\n\s*\r?\n','<br>',raw) if '<' not in raw else raw)
+            doc.close()
+        except (ValueError,AssertionError):continue
+        lines=[' '.join(line.split()) for line in re.sub(r'[\x00-\x08\x0b-\x1f\x7f\u200b]','',''.join(doc.parts)).split('\n')]
+        lines=[line for line in lines if line and line!=title]
+        if sum(map(len,lines))>sum(map(len,best)):best=lines
+    if best and len(best)<=3000 and sum(map(len,best))<=180000:
+        meta['paragraphs']=best
+    return meta
+
 def xml(i,title):
     who=i.findtext('creator') or i.findtext('author/name') or i.findtext('author') or ''
     desc=next((i.findtext(t) for t in ('description','summary','encoded','content') if i.findtext(t)),'')
-    return fields(who,desc,title)
+    meta=fields(who,desc,title)
+    return attach_text(meta,title,(ET.tostring(el,encoding='unicode',method='html') if len(el) else el.text
+        for tag in ('encoded','content','description','summary') for el in i.findall(tag) if not el.get('src')))
 def wp(i,title):
     emb=(i.get('_embedded') or {}).get('author',[])
-    return fields(next((a['name'] for a in emb if isinstance(a,dict) and isinstance(a.get('name'),str)),''),(i.get('excerpt') or {}).get('rendered',''),title)
+    meta=fields(next((a['name'] for a in emb if isinstance(a,dict) and isinstance(a.get('name'),str)),''),(i.get('excerpt') or {}).get('rendered',''),title)
+    content=i.get('content') or {}
+    return attach_text(meta,title,[content.get('rendered')]) if isinstance(content,dict) and not content.get('protected') else meta
 STOP=set('a about after against amid an and are around as at be before between breaking but by could day did does during explains for from has have how in into is it its latest live may more new news now of on or our over people press report reports says said set since sources speaks than that the their them then there this through time to under up us usa was were what when where why will with world would year years budget plan government president government war country state international official officials minister agency told top action forces police country today daily liveblog updates latest conflict statement peace foreign europe global national amid back africa asia america american states us uk russia russian israel israeli gaza palestine palestinian cuba cuban iran iranian sudan sudanese ukraine ukrainian lebanon lebanese china chinese united'.split())
 TOPICS={'Cuba':r'\b(cuba(?:n|ns)?|havana|habana|d[ií]az.canel)\b','Palestine':r'\b(palestin\w*|gaz[ae]\w*|west bank|ramallah|khan youn\w*|east jerusalem)\b','Sudan':r'\b(sudan(?:ese)?|darfur|khartoum|el fasher|al.fashir)\b'}
 WIRE=re.compile(r'\b(reuters|associated press|agence france.presse|afp|press association|ap news|xinhua|efe|tass)\b',re.I)
@@ -132,12 +171,18 @@ def make(package,pubs,metadata,prior=None):
             alerts.append(accepted);used.update(accepted)
     alerts.sort(key=lambda a:(-len(a),-max(allrows[i]['n'] for i in a)))
     return bydesk,{'checked':latest,'rows':allrows,'topics':topics,'groups':clusters,'signals':alerts[:3]}, {r['u']:{'s':r['s'],'t':r['t'],'time':latest} for r in allrows}
-def build_files(package,pubs,root):
+def build_files(package,pubs,root,*,bodies=None):
     def read(name):
         p=root/name
         if p.is_symlink():raise ValueError('unsafe metadata path')
-        return json.loads(p.read_bytes()) if p.is_file() and p.stat().st_size<=16*1024*1024 else {}
+        if not p.is_file():return {}
+        if p.stat().st_size>96*1024*1024:raise ValueError('oversize reader input')
+        return json.loads(p.read_bytes())
     metadata=read('reader-metadata-input.json');prior=read('reader-prior-input.json')
+    if bodies is not None:
+        for url,m in metadata.items():
+            paragraphs=m.pop('paragraphs',None)
+            if paragraphs:bodies[url]=paragraphs
     bydesk,index,hist=make(package,pubs,metadata,prior)
     enc=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))
     out={'field/coverage.json':enc(index)}

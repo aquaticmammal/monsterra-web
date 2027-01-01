@@ -43,4 +43,13 @@ class Reader15(unittest.TestCase):
  def test_html_meta(self):
   v=md.head_fields(b'<head><meta property="og:description" content="An actual publisher preview in the article head."><meta name="author" content="Marie Doe"></head>','test');self.assertEqual(v['by'],'Marie Doe');self.assertEqual(v['method'],'Publisher HTML metadata')
   self.assertNotIn('by',md.head_fields(b'<head><meta property="article:author" content="https://www.example.com/author"></head>','test'))
+ def test_syndicated_text(self):
+  import xml.etree.ElementTree as ET
+  from reading import story_text
+  item=ET.fromstring('<item><description>Teaser</description><encoded><![CDATA[<p>First <b>line</b>.</p><script>bad</script><p>Last &lt;img&gt;.</p>]]></encoded></item>')
+  v=md.xml(item,'Title')
+  self.assertEqual(v['paragraphs'],['First line.','Last <img>.'])
+  self.assertIn('Last &lt;img&gt;',story_text(v['paragraphs'],'Teaser'))
+  self.assertNotIn('paragraphs',md.wp({'content':{'protected':True,'rendered':'private'}},'Title'))
+  self.assertIn('unavailable',story_text([],''))
 if __name__=='__main__':unittest.main()

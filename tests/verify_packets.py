@@ -67,8 +67,16 @@ def check(base):
         for lane in original['lanes']:
             for key in lane:
                 row=original['stories'][key]
-                coverage[row[2]]+=1
+                assert hashlib.sha256(row[2].encode()).hexdigest()[:24]==key
+                coverage['/read/'+key+'/']+=1
                 if len(row)>4 and row[4]:photos[row[4]]+=1
+    bodies=0
+    for route in coverage:
+        article=(root/route[1:]/'index.html').read_text('utf8')
+        parsed=Links();parsed.feed(article)
+        assert not parsed.counts['iframe'] and parsed.counts['article']==1
+        bodies+=int('class="prose"' in article)
+    print(f'{bodies}/{len(coverage)} story pages include publisher feed text (length varies).')
     found=Counter()
     pages=0
     for mode in ('light','text','offline','topics'):

@@ -1251,10 +1251,11 @@ function createStoryItem(story, now) {
   node.classList.toggle("has-placeholder-image", state.imageAssist && !presentRealImage);
   node.classList.toggle("is-fresh-story", story.date && now - story.date.getTime() <= RECENT_STORY_MS);
   node.classList.toggle("is-opened-story", isStoryOpened(story.originalUrl));
-  storyLink.href = preferredUrl;
+  storyLink.href = story.key && typeof Folio !== 'undefined' && location.protocol !== 'file:'
+    ? Folio.link(story.key, story.originalUrl) : preferredUrl;
   storyLink.draggable = false;
   if (state.imageAssist && !presentRealImage) storyLink.style.setProperty("--story-backdrop", `url("${fallbackImage}")`);
-  storyLink.setAttribute("aria-label", `Open ${story.linkMode === "archive" ? "archive copy" : "original story"} of ${story.title}`);
+  storyLink.setAttribute("aria-label", `Open story · ${story.title}`);
   storyLink.dataset.originalUrl = story.originalUrl;
   storyLink.dataset.archiveUrl = archiveUrl;
   storyLink.dataset.imageStatus = !state.imageAssist ? "stealth" : presentRealImage ? story.imageStatus : "placeholder";

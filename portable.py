@@ -35,12 +35,14 @@ def headline(row, hosts):
         hosts.add(host)
         option = (f'<button hidden data-photo="{h(image)}" aria-expanded="false" '
                   f'title="External photo from {h(host)} · unknown size">Photo</button>')
+    from hashlib import sha256
+    path="/read/"+sha256(url.encode()).hexdigest()[:24]+"/"
     language = pub.get('language','en')
     if language.split('-')[0] != 'en':
         dest = urlencode(dict(sl=language,tl='en',u=url))
         option += f'<a href="https://translate.google.com/translate?{h(dest)}">Translate</a>'
-    return (f'<li><a class="headline" lang="{h(language)}" dir="auto" href="{h(url)}">{h(title)}</a>'
-            f'<footer><b>{h(pub["name"])}</b> {utc(date)} {option}</footer></li>')
+    return (f'<li><a class="headline" lang="{h(language)}" dir="auto" href="{path}">{h(title)}</a>'
+            f'<footer><b>{h(pub["name"])}</b> {utc(date)} <a href="{h(url)}">Original ↗</a> {option}</footer></li>')
 
 
 def light(package):
