@@ -100,7 +100,10 @@ def make(package,pubs,info,bodies=None):
             note=f'<small class="reader-status">Full publisher text. Reader formatting. {license_link}.</small>'
             maincopy=note+action+'<div class="prose" dir="auto">'+dest['html']+'</div>'
         elif mode=='feed':
-            if dest.get('feedStatus')=='licensed-page':
+            if dest.get('feedStatus')=='article-page':
+                lic=f' · <a href="{h(dest["license"])}">License</a>' if dest.get('license') else ''
+                note=f'<small class="reader-status">Article text · saved {stamp(dest["pageAt"])} · some material may be missing{lic}</small>'
+            elif dest.get('feedStatus')=='licensed-page':
                 note='<small class="reader-status">Text extracted from the publisher page · formatting simplified, some material may be missing. <a href="'+h(dest['license'])+'" rel="noopener noreferrer">License</a></small>'
             elif dest.get('feedStatus')=='verified-text':
                 note='<small class="reader-status">Full publisher text; illustrations and their credits are on the original. <a href="'+h(dest['license'])+'" rel="noopener noreferrer">Publisher license</a>.</small>'

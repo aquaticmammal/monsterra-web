@@ -286,7 +286,7 @@ def make(package,pubs,metadata,prior=None):
         u=r['u'];old=(prior or {}).get(u);m=metadata.get(u,{})
         out={k:m[k] for k in ('by','first','method','translation','translationMethod') if isinstance(m.get(k),str)}
         if m.get('readMode') in ('full','feed','source','audio','video','gallery','live'):out['readMode']=m['readMode']
-        if m.get('readVariant')=='text-only':out['readVariant']='text-only'
+        if m.get('readVariant') in ('text-only','page'):out['readVariant']=m['readVariant']
         if m.get('hasPreview') is True:out['hasPreview']=True
         if old and old.get('time',latest)>=0 and old.get('time',latest)<latest and old.get('s')==r['s'] and old.get('t') and r['t']!=old['t']:
             out.update(oldTitle=old['t'],observedAt=old['time'])
@@ -335,6 +335,7 @@ def build_files(package,pubs,root,*,bodies=None):
         if p.stat().st_size>96*1024*1024:raise ValueError('oversize reader input')
         return json.loads(p.read_bytes())
     metadata=read('reader-metadata-input.json');prior=read('reader-prior-input.json')
+    cache=[{} for _ in range(16)]
     if bodies is not None:
         from reader_policy import validated,display_feed
         for ed in package['editions'].values():
@@ -347,9 +348,14 @@ def build_files(package,pubs,root,*,bodies=None):
                 prior_lines=m.pop('paragraphs',None)
                 feed=m.pop('feed',None)
                 proof=display_feed(proof,feed,url,pubs[sid],_pic,prior_lines,m.get('first',''))
-                if m.get('pageText') and proof['mode']=='source':
+                if m.get('pageText') and proof['mode']=='source' and not (feed or {}).get('restricted') and proof.get('why')!='excerpt-or-restricted':
                     from article_text import present
                     proof=present(proof,m,url,sid,title)
+                    if proof.get('pageAt'):
+                        from article_text import identity
+                        ck=identity(sid,title,url)
+                        cache[int(ck[0],16)][ck]=m.pop('pageText')
+                        m['readVariant']='page'
                 m['readMode']=proof['mode'];bodies[url]=proof
                 if proof.get('textHtml'):m['readVariant']='text-only'
                 if proof.get('previewHtml'):m['hasPreview']=True
@@ -357,6 +363,8 @@ def build_files(package,pubs,root,*,bodies=None):
     enc=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))
     out={'field/coverage.json':enc(index)}
     if bodies is not None:
+        for i,chunk in enumerate(cache):
+            out['field/paper-'+format(i,'x')+'.json']=enc(chunk)
         full=sorted({k for ed in package['editions'].values() for k,r in ed['stories'].items() if bodies.get(r[2],{}).get('mode')=='full'})
         text_only=sorted({k for ed in package['editions'].values() for k,r in ed['stories'].items() if bodies.get(r[2],{}).get('textHtml')})
         feed=sorted({k for ed in package['editions'].values() for k,r in ed['stories'].items() if bodies.get(r[2],{}).get('mode')=='feed'})

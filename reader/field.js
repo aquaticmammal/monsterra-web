@@ -154,8 +154,8 @@ const fieldReader=(()=>{
    const full=meta.readMode==='full',local=full||meta.readMode==='feed',action=({video:'Watch at source',audio:'Listen at source',gallery:'View photos at source',live:'Follow live at source'})[meta.readMode]||'Read original';
    n.dataset.localReader=local?'yes':'no';
    a.href=local?Folio.link(story.key,story.originalUrl):story.originalUrl;
-   a.setAttribute('aria-label',(full?'Read full article in Monsterra':local?'Read publisher feed in Monsterra':action)+' · '+story.title);
-   a.title=full?'Read full publisher text in Monsterra':local?'Read publisher feed text in Monsterra':action;
+   a.setAttribute('aria-label',(full?'Read full article in Monsterra':local?(meta.readVariant==='page'?'Read article in Monsterra':'Read publisher feed in Monsterra'):action)+' · '+story.title);
+   a.title=full?'Read full publisher text in Monsterra':local?(meta.readVariant==='page'?'Read article in Monsterra':'Read publisher feed text in Monsterra'):action;
    const preview=n.querySelector('.folio-preview');
    if(preview){preview.hidden=false;preview.textContent=local?'Original':'Preview';preview.href=local?story.originalUrl:Folio.link(story.key,story.originalUrl);
      preview.title=local?'Read original publisher article':'Read the supplied feed excerpt in Monsterra';
@@ -224,7 +224,7 @@ const fieldReader=(()=>{
    const status=el('p','','field-count');status.setAttribute('role','status');
    const send=async share=>{status.textContent=await Folio.copy(url,share,story.title)};
    const room=el('a','My room →');room.href='room/';room.target='_blank';room.rel='noopener';
-   actions.append(ext(m.readMode==='full'?'Full reader ↗':m.readMode==='feed'?'Read publisher feed ↗':'Publisher preview ↗',url),button('Copy link',()=>send(false)),button('Share',()=>send(true)),button('＋ Reading room',()=>{
+   actions.append(ext(m.readMode==='full'?'Full reader ↗':m.readMode==='feed'?(m.readVariant==='page'?'Read article ↗':'Read publisher feed ↗'):'Publisher preview ↗',url),button('Copy link',()=>send(false)),button('Share',()=>send(true)),button('＋ Reading room',()=>{
     try{status.textContent=Folio.add(story.key,story.originalUrl,story.title)}catch(e){status.textContent=e.message}
    }),room);
    base.append(actions,status)
