@@ -148,6 +148,12 @@ const fieldReader=(()=>{
    copy.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14l4-4m-6 0-3 3a4.25 4.25 0 0 0 6 6l3-3m2-2 3-3a4.25 4.25 0 0 0-6-6l-3 3"/></svg>';
    n.querySelector('.story-actions').append(see,copy)}
   const meta=(metadata||{})[story.key]||{};const newsroom=story.sourceName||story.source||'Publisher';
+  if(story.originalUrl&&story.key&&typeof Folio!=='undefined'&&location.protocol!=='file:'){
+   const full=meta.readMode==='full',action=({video:'Watch at source',audio:'Listen at source',gallery:'View photos at source',live:'Follow live at source'})[meta.readMode]||'Read original';
+   a.href=full?Folio.link(story.key,story.originalUrl):story.originalUrl;
+   a.setAttribute('aria-label',(full?'Read full article in Monsterra':action)+' · '+story.title);
+   a.title=full?'Read full publisher text in Monsterra':action;
+  }
   draft.textContent=meta.by?'By '+meta.by:'';draft.hidden=!meta.by;draft.title=meta.by?'Author credited in '+(meta.method||'publisher metadata'):'Publisher · no reporter byline supplied';
   const sum=a.querySelector('.summary');sum.textContent=meta.first||'';sum.title=meta.first?'Publisher excerpt · '+(meta.method||'feed'):'';
   inkCard(n,story);
@@ -210,7 +216,7 @@ const fieldReader=(()=>{
    const status=el('p','','field-count');status.setAttribute('role','status');
    const send=async share=>{status.textContent=await Folio.copy(url,share,story.title)};
    const room=el('a','My room →');room.href='room/';room.target='_blank';room.rel='noopener';
-   actions.append(ext('Story page ↗',url),button('Copy link',()=>send(false)),button('Share',()=>send(true)),button('＋ Reading room',()=>{
+   actions.append(ext(m.readMode==='full'?'Full reader ↗':m.readVariant==='text-only'?'Read publisher text without photos ↗':'Publisher preview ↗',url),button('Copy link',()=>send(false)),button('Share',()=>send(true)),button('＋ Reading room',()=>{
     try{status.textContent=Folio.add(story.key,story.originalUrl,story.title)}catch(e){status.textContent=e.message}
    }),room);
    base.append(actions,status)

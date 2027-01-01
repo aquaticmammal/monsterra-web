@@ -87,7 +87,7 @@ class ReleaseVersion(unittest.TestCase):
             package=collect.assemble(rows,then,archive=True)
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
-            for name in ('build.py','release_meta.py','releases.json','collect.py','sources.json','text_edition.py','portable.py','reader_metadata.py','reading.py','topic_pages.py','classic_refresh.py','classic-baseline-sha256.json','classic-1.4-exact-archive.zip'):
+            for name in ('build.py','release_meta.py','releases.json','collect.py','sources.json','text_edition.py','portable.py','reader_metadata.py','reader_policy.py','reading.py','topic_pages.py','classic_refresh.py','classic-baseline-sha256.json','classic-1.4-exact-archive.zip'):
                 shutil.copyfile(ROOT/name,root/name)
             shutil.copytree(ROOT/'reader',root/'reader')
             def make(packet):

@@ -315,7 +315,7 @@ def extract(raw,v,metadata=None):
             for m in (i.get('_embedded') or {}).get('wp:featuredmedia',[]):
                 if isinstance(m,dict):imgs.append(m.get('source_url'))
             if safe(url,v) and title and when:
-                field.put(metadata,url,field.wp(i,title));yield [title,url,when,first_photo(imgs,v)]
+                field.put(metadata,url,field.wp(i,title,url,v));yield [title,url,when,first_photo(imgs,v)]
         return
     require(v.get('feedFormat','') in ('','reddit-rss'),'unsupported feed format')
     require(len(raw)<=MAX_RAW and b'\0' not in raw and b'<!ENTITY' not in raw.upper(),'unsupported XML')
@@ -333,6 +333,8 @@ def extract(raw,v,metadata=None):
         if (link.get('rel') or '').lower()=='enclosure'
         and (link.get('type') or '').split(';',1)[0].strip().lower() in raster_types]
         for entry in root.findall(atom+'entry')} if root.tag==atom+'feed' else {}
+    observations={entry:field.observe(entry) for entry in root.iter() if entry.tag in ('item','{http://purl.org/rss/1.0/}item',atom+'entry')} if metadata is not None else {}
+    author_refs={entry:field.feed_author(entry) for entry in observations}
     for e in root.iter():e.tag=e.tag.split('}')[-1]
     require(root.tag.lower() in ('rss','feed','rdf'),'not RSS or Atom')
     for i in (list(root.iter('item'))+list(root.iter('entry')))[:300]:
@@ -348,7 +350,7 @@ def extract(raw,v,metadata=None):
         when=source_date(next((i.findtext(k) for k in ['pubDate','published','date','updated'] if i.findtext(k)),''),v)
         title=title_text(i.findtext('title') or '')
         if safe(url,v) and title and when:
-            field.put(metadata,url,field.xml(i,title));yield [title,url,when,picture(i,v,attachment_refs.get(i,()))]
+            field.put(metadata,url,field.xml(i,title,url,v,observations.get(i,([], '', set())),author_refs.get(i,'')));yield [title,url,when,picture(i,v,attachment_refs.get(i,()))]
 
 def failure_label(error):
     # Never publish arbitrary exception text, response fragments or URLs.
@@ -576,7 +578,7 @@ def assist_article_photos(result,prior,now,metadata=None):
                 if status not in (200,206) or not prefix:stats['blocked']+=1;continue
                 if metadata is not None:
                     import reader_metadata as field
-                    extra=field.head_fields(prefix,row[0])
+                    extra=field.head_fields(prefix,row[0],v)
                     if extra:
                         existing=metadata.get(url,{})
                         merged={**extra,**existing}

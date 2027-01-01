@@ -76,7 +76,7 @@ def main():
     bodies={}
     publication_info.update(reader_metadata.build_files(package,sources,ROOT,bodies=bodies))
     publication_info.update(reading.make(package,sources,publication_info,bodies))
-    publication_info.update(portable.light(package))
+    publication_info.update(portable.light(package,bodies))
     publication_info.update(text_pages(package))
     plates={name:secure_path(ROOT/'reader'/'assets'/'river-archive'/name).read_bytes() for name in RIVER_ARCHIVE}
     module=secure_path(ROOT/'reader'/'hosted-modules'/'hosted-modules.js').read_text('utf8')

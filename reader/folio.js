@@ -25,14 +25,17 @@
  }
  function article(main){
   const k=main.dataset.key,u=one('#original').getAttribute('href'),t=one('h1').textContent;
-  const img=one('figure img'),photo=one('#loadphoto');
-  if(img&&photo){
-   photo.hidden=false;
+  for(const fig of main.querySelectorAll('.reader-photo')){
+   const photo=fig.querySelector('.show-inline-photo'),img=fig.querySelector('img[data-photo]');
+   if(!photo||!img)continue;
+   const initial=photo.textContent;photo.hidden=false;
    photo.onclick=()=>{
-    photo.disabled=true;photo.textContent='Loading…';
-    img.onload=()=>{photo.hidden=true;img.hidden=false;img.parentElement.classList.add('ready')};
-    img.onerror=()=>{photo.disabled=false;photo.textContent='Retry photo';notify('Photo unavailable')};
-    img.src=img.dataset.photo
+    if(!img.hidden){img.hidden=true;photo.textContent=initial;photo.setAttribute('aria-expanded','false');return}
+    if(img.getAttribute('src')&&img.complete&&img.naturalWidth){img.hidden=false;photo.textContent='Hide photo';photo.setAttribute('aria-expanded','true');return}
+    photo.disabled=true;photo.textContent='Loading photo…';
+    img.onload=()=>{photo.disabled=false;photo.textContent='Hide photo';img.hidden=false;photo.setAttribute('aria-expanded','true')};
+    img.onerror=()=>{photo.disabled=false;photo.textContent='Retry photo';notify('Photo unavailable; the original is still linked.')};
+    img.src=img.dataset.photo;
    }
   }
   one('#add').onclick=()=>{try{notify(Folio.add(k,u,t))}catch(e){notify(e.message)}};
@@ -62,13 +65,18 @@
   bar.append(action('Copy room link',()=>send(false)),action('Share room',()=>send(true)));bar.firstChild.className='primary';
   main.append(bar,node('p','Anyone with this link can read this selection. Later edits won’t change copies already sent.'),count,list);
   let allowed={};try{allowed=await hosts()}catch{notify('Source directory unavailable. Try again later.')}
+  let readable=new Set(),textOnly=new Set();
+  try{
+   const res=await fetch('/field/readable.json',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
+   if(res.ok){const data=await res.json();if(Array.isArray(data.full))readable=new Set(data.full.filter(k=>typeof k==='string'));if(Array.isArray(data.textOnly))textOnly=new Set(data.textOnly.filter(k=>typeof k==='string'))}
+  }catch{} // Old edition, offline or failed sidecar: visiting the original still works.
   const verified=new Set();
   await Promise.all(r.items.map(async a=>{if(await matches(a.u,a.k,allowed))verified.add(a)}));
   function draw(){
    list.replaceChildren();count.textContent=r.items.length+(r.items.length===1?' story':' stories');bar.hidden=!r.items.length;
    r.items.forEach((a,i)=>{
-    const li=node('li',''),ok=verified.has(a),item=ok?anchor('',Folio.link(a.k,a.u)):node('div','');
-    const line=node('span',a.t);line.dir='auto';item.append(node('small',ok?new URL(a.u).hostname:'Publisher unavailable'),line);li.append(item);
+    const li=node('li',''),ok=verified.has(a),item=ok?anchor('',readable.has(a.k)?Folio.link(a.k,a.u):a.u):node('div','');
+    const line=node('span',a.t);line.dir='auto';item.append(node('small',ok?new URL(a.u).hostname:'Publisher unavailable'),line);li.append(item);if(ok&&!readable.has(a.k))li.append(anchor(textOnly.has(a.k)?'Read publisher text without photos':'Publisher preview',Folio.link(a.k,a.u)));
     if(!shared){
      const move=direction=>{r.items.splice(i,1);if(direction!==0)r.items.splice(i+direction,0,a);remember();draw();list.children[Math.min(i+direction,r.items.length-1)]?.querySelector('button:not(:disabled)')?.focus()};
      const up=action('↑',()=>move(-1)),down=action('↓',()=>move(1));up.disabled=!i;down.disabled=i===r.items.length-1;up.setAttribute('aria-label','Move story up');down.setAttribute('aria-label','Move story down');

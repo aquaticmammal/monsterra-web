@@ -1,6 +1,6 @@
 {
-  "softwareVersion": "2.0",
-  "lastConfirmed": "1.6.1",
+  "softwareVersion": "2.0.1",
+  "lastConfirmed": "2.0",
   "confirmedReleases": {
     "1.6": "38fa3270205527c78063bbd7b513ed851302bfff",
     "1.5": "8961d13fbd04f693ca1535350c4d2b6302f16645",
@@ -9,7 +9,8 @@
     "1.3": "b525acffc7790104f97d463586fa5d854a62a553",
     "1.3.1": "6f353af3cec08af142e3581373b5e662909e4d25",
     "1.4": "d1fbd7791b08a3c0a26d940c2ed20588030df039",
-    "1.6.1": "43c622d846b749dc57b901c058dd60519914f1f5"
+    "1.6.1": "43c622d846b749dc57b901c058dd60519914f1f5",
+    "2.0": "69d3ba6b2cb650ce005ae9ef781dc00e56f368af"
   },
   "notes": {
     "1.6.1": [
@@ -83,6 +84,10 @@
     ],
     "2.0": [
       "Story pages, shareable desk fronts and personal reading rooms. Direct publisher links remain available."
+    ],
+    "2.0.1": [
+      "Corrects incomplete mirror links: summaries, media-first stories and uncertain copies now open their publisher; verified reusable article bodies keep their text, headings, credits and permitted photos. Existing reader URLs remain previews when needed.",
+      "Fixes namespaced author metadata, misleading CMS credits, multilingual excerpt/media labels and source routing across the wall, Light and reading rooms."
     ]
   }
 }

@@ -59,3 +59,11 @@ article .prose{font:clamp(19px,1.35vw,22px)/1.58 Georgia,serif;color:#1c3027;max
  .subnav span{display:none}#viewer p{font-size:12px}
 }
 @media(max-width:380px){.actions a,button,.utility button{font-size:13px}.utility{gap:9px}nav a{font-size:12px}nav .brand{font-size:20px}}
+
+figure.reader-photo{display:block;margin:1.1rem 0}
+.reader-photo figcaption{text-align:start}
+.prose h2,.prose h3,.prose h4{margin:1.3em 0 .35em}
+.prose figure img{margin:.45em 0}
+.prose table{display:block;max-width:100%;overflow:auto}
+
+.text-only{margin:1.2rem 0}.text-only summary{color:var(--red);cursor:pointer;font-weight:700}

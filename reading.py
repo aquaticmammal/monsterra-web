@@ -4,6 +4,7 @@ from html import escape
 from urllib.parse import urlsplit, quote
 import json
 import re
+from reader_policy import ACTIONS, media_mode
 
 ORIGIN='https://monsterra-news.pages.dev'
 KEY=re.compile(r'[0-9a-f]{24}')
@@ -13,10 +14,11 @@ def stamp(n):
     return datetime.fromtimestamp(n,timezone.utc).strftime('%d %b %Y Â· %H:%M UTC')
 def ref(key,u):
     return '/read/'+key+'/#'+quote(u,safe='')
-def markup(title,desc,path,picture,contents,frame=None):
+def markup(title,desc,path,picture,contents,frame=None,photo_hosts=()):
     social='summary_large_image' if picture else 'summary'
     photo=f'<meta property="og:image" content="{h(picture)}"><meta name="twitter:image" content="{h(picture)}">' if picture else ''
-    csp="default-src 'self';script-src 'self';object-src 'none';connect-src 'self';base-uri 'none';form-action 'none';frame-src 'none';img-src 'self'"+(' https://'+urlsplit(picture).hostname if picture else '')+';'
+    permitted_hosts=set(photo_hosts)|({urlsplit(picture).hostname} if picture else set())
+    csp="default-src 'self';script-src 'self';object-src 'none';connect-src 'self';base-uri 'none';form-action 'none';frame-src 'none';img-src 'self'"+''.join(' https://'+host for host in sorted(permitted_hosts))+';'
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="{h(csp)}"><meta name="referrer" content="no-referrer">
@@ -52,9 +54,15 @@ def make(package,pubs,info,bodies=None):
             items.setdefault(k,(r,desk,side.get(k,{})))
             byurl[r[2]]=k
     groups={byurl[rows[int(i)]['u']]:[byurl[rows[j]['u']] for j in ids if int(i)!=j] for i,ids in idx['groups'].items()}
+    def proof(k):
+        r=items[k][0];m=(bodies or {}).get(r[2])
+        return m if isinstance(m,dict) and m.get('mode') in ACTIONS else {'mode':media_mode(r[2],r[1],pubs[r[0]]) or 'source','why':'unknown'}
+    def primary(k):
+        u=items[k][0][2]
+        return ref(k,u) if proof(k)['mode']=='full' else u
     def link(k):
         a=items[k][0]
-        return f'<li><a href="{h(ref(k,a[2]))}"><small>{h(pubs[a[0]]["name"])} Â· {stamp(a[3])}</small><span dir="auto">{h(a[1])}</span></a></li>'
+        return f'<li><a href="{h(primary(k))}"><small>{h(pubs[a[0]]["name"])} Â· {stamp(a[3])}</small><span dir="auto">{h(a[1])}</span></a></li>'
     def related(keys,heading):
         return f'<section id="more"><h2>{heading}</h2><ol>{"".join(link(k) for k in keys)}</ol></section>'
     fronts={}
@@ -81,21 +89,30 @@ def make(package,pubs,info,bodies=None):
         pos=choices.index(k) if k in choices else -1
         more=(choices[pos+1:pos+5]+choices[:max(0,4-(len(choices)-pos-1))])
         more=[x for x in more if x!=k]
-        nxt=f'<a class="next" href="{h(ref(more[0],items[more[0]][0][2]))}">Next â†’</a>' if more else ''
+        nxt=f'<a class="next" href="{h(primary(more[0]))}">Next â†’</a>' if more else ''
         sub=related(nearby,'Compare coverage') if nearby else related(more[:3],'Also on this desk')
-        poster=f'<figure><img hidden data-photo="{h(pic)}" alt="" referrerpolicy="no-referrer"><figcaption>{h(pub)}</figcaption></figure>' if pic else ''
-        original=f'<a id="original" class="primary" target="_blank" rel="noopener noreferrer" href="{h(url)}">Read original â†—</a>'
-        lines=(bodies or {}).get(url,[])
-        photo_action='<button hidden id="loadphoto">Show photo</button>' if poster else ''
-        content=mast(desk,labels[desk],nxt)+f'''<main data-key="{k}" data-pub="{h(pub)}">
+        dest=proof(k);mode=dest['mode'];full=mode=='full'
+        original=f'<a id="original" class="primary" target="_blank" rel="noopener noreferrer" href="{h(url)}">{ACTIONS[mode]} &#8599;</a>'
+        if full:
+            license_link=f'<a href="{h(dest["license"])}" rel="noopener noreferrer">Publisher license</a>'
+            note=f'<small>Full publisher text. Reader formatting. {license_link}.</small>'
+            maincopy=note+'<div class="prose" dir="auto">'+dest['html']+'</div><div class="actions">'+original+'</div>'
+        else:
+            names={'video':'Video or broadcast','audio':'Audio program','gallery':'Photo story','live':'Live coverage','source':'Publisher preview'}
+            note='<small>Illustrated original · publisher text also available below.</small>' if dest.get('textHtml') else f'<small>{names[mode]} · not a full local article.</small>'
+            maincopy=note+f'<div class="actions">{original}</div>'+('<blockquote dir="auto">'+h(copy)+'</blockquote>' if copy else '')
+            if dest.get('textHtml'):
+                maincopy+=('<details class="text-only"><summary>Read the publisher’s text here, without photos</summary>'
+                           '<p>Photographs and their captions are on the original. The publisher’s full article text follows in reader formatting. '
+                           '<a href="'+h(dest['license'])+'" rel="noopener noreferrer">Publisher license</a>.</p>'
+                           '<div class="prose" dir="auto">'+dest['textHtml']+'</div></details>')
+        content=mast(desk,labels[desk],nxt)+f'''<main data-key="{k}" data-pub="{h(pub)}" data-read-mode="{h(mode)}">
 <article><div class="by"><b><a href="{h(url)}" target="_blank" rel="noopener noreferrer">{h(pub)} â†—</a></b>{by}</div><small>{stamp(n)}</small>
-<h1 dir="auto">{h(title)}</h1>{photo_action}{poster}
-{story_text(lines,copy)}
-<div class="actions">{original}</div>
+<h1 dir="auto">{h(title)}</h1>{maincopy}
 <div class="actions utility"><button data-copy>Copy link</button><button data-share>Share</button><button id="add">ï¼‹ Reading room</button><button id="poster">Save card</button></div>
 </article><aside>{sub}<a class="return" href="/#{desk}">Browse {h(labels[desk])} â†’</a></aside>
 </main>'''
-        out['read/'+k+'/index.html']=markup(title,desc,'/read/'+k+'/',pic,content,url)
+        out['read/'+k+'/index.html']=markup(title,desc,'/read/'+k+'/','',content,url,dest.get('hosts',()))
     out['room/index.html']=markup('Reading room','A handpicked collection of publisher links.','/room/','',mast()+'<main id="room"><h1>Reading room</h1><noscript>Enable JavaScript to open a personal collection.</noscript></main>')
     from collect import publisher_hosts
     hosts={host:source["name"] for source in pubs.values() for host in publisher_hosts(source)}

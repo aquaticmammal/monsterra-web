@@ -24,7 +24,7 @@ def utc(ts):
     return datetime.fromtimestamp(ts, timezone.utc).strftime('%d %b %Y · %H:%M UTC')
 
 
-def headline(row, hosts):
+def headline(row, hosts, routes=None):
     sid, title, url, date, *extra = row
     pub = sources[sid]
     require(safe(url, pub), 'unsafe light link')
@@ -36,7 +36,14 @@ def headline(row, hosts):
         option = (f'<button hidden data-photo="{h(image)}" aria-expanded="false" '
                   f'title="External photo from {h(host)} · unknown size">Photo</button>')
     from hashlib import sha256
-    path="/read/"+sha256(url.encode()).hexdigest()[:24]+"/"
+    from reading import ref
+    path=h(ref(sha256(url.encode()).hexdigest()[:24],url))
+    preview=path
+    proof=(routes or {}).get(url,{})
+    if proof.get('mode')!='full':
+        path=h(url)
+        label='Read text without photos' if proof.get('textHtml') else 'Preview'
+        option+=' <a href="'+preview+'">'+label+'</a>'
     language = pub.get('language','en')
     if language.split('-')[0] != 'en':
         dest = urlencode(dict(sl=language,tl='en',u=url))
@@ -45,7 +52,7 @@ def headline(row, hosts):
             f'<footer><b>{h(pub["name"])}</b> {utc(date)} <a href="{h(url)}">Original ↗</a> {option}</footer></li>')
 
 
-def light(package):
+def light(package,routes=None):
     manifest = package['manifest']
     entries = [e for e in manifest['desks'] if e['state'] != 'module']
     pages = {}
@@ -72,7 +79,7 @@ def light(package):
             for lane, keys in zip(info['lanes'],lanes):
                 selected = keys[start:start+CHUNK]
                 if not selected:continue
-                rows = ''.join(headline(doc['stories'][k],hosts) for k in selected)
+                rows = ''.join(headline(doc['stories'][k],hosts,routes) for k in selected)
                 body.append(f'<section><h2>{h(lane["lane"])}</h2><ol start="{start+1}">{rows}</ol></section>')
             policy="img-src 'self' data: "+' '.join('https://'+host for host in sorted(hosts))
             pages[path] = f"""<!doctype html>

@@ -1235,7 +1235,6 @@ function createStoryItem(story, now) {
   const translateAction = node.querySelector(".copy-translate");
   const divider = node.querySelector(".plant-divider");
   const archiveUrl = mirrorUrlFor(story.originalUrl);
-  const preferredUrl = preferredUrlFor(story);
   const translateUrl = translateUrlFor(story.originalUrl, story.language);
   const storySeed = `${story.sourceName} ${story.title} ${story.originalUrl}`;
   const generation = state.photoGeneration;
@@ -1251,8 +1250,10 @@ function createStoryItem(story, now) {
   node.classList.toggle("has-placeholder-image", state.imageAssist && !presentRealImage);
   node.classList.toggle("is-fresh-story", story.date && now - story.date.getTime() <= RECENT_STORY_MS);
   node.classList.toggle("is-opened-story", isStoryOpened(story.originalUrl));
-  storyLink.href = story.key && typeof Folio !== 'undefined' && location.protocol !== 'file:'
-    ? Folio.link(story.key, story.originalUrl) : preferredUrl;
+  // Safe before the current edition's verified body sidecar arrives.
+  storyLink.href = story.originalUrl;
+  storyLink.rel = "noopener noreferrer";
+  storyLink.referrerPolicy = "no-referrer";
   storyLink.draggable = false;
   if (state.imageAssist && !presentRealImage) storyLink.style.setProperty("--story-backdrop", `url("${fallbackImage}")`);
   storyLink.setAttribute("aria-label", `Open story · ${story.title}`);

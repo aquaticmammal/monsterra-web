@@ -44,6 +44,7 @@ jobs:
           python3 -B tests_night.py
           python3 -B tests_reader15.py
           python3 -B -m unittest discover -s tests -p test_release_version.py
+          python3 -B -m unittest discover -s tests -p test_reader_routing.py
           node --check reader/readership.js
           node --check reader/app.js
           node --check reader/field.js

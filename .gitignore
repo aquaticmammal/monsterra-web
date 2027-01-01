@@ -13,3 +13,13 @@
 !.github/
 !.github/workflows/
 !.github/workflows/edition.yml
+
+# Isolated content provenance / route regression suite
+!reader_policy.py
+!READER-FIX.md
+!tests/
+!tests/test_reader_routing.py
+!tests/make-reader-review.py
+!tests/reader-routing-browser.cjs
+
+!tests/audit-reader-feeds.py
