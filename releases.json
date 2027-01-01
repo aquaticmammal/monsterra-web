@@ -1,6 +1,6 @@
 {
-  "softwareVersion": "2.0.1",
-  "lastConfirmed": "2.0",
+  "softwareVersion": "2.0.2",
+  "lastConfirmed": "2.0.1",
   "confirmedReleases": {
     "1.6": "38fa3270205527c78063bbd7b513ed851302bfff",
     "1.5": "8961d13fbd04f693ca1535350c4d2b6302f16645",
@@ -10,7 +10,8 @@
     "1.3.1": "6f353af3cec08af142e3581373b5e662909e4d25",
     "1.4": "d1fbd7791b08a3c0a26d940c2ed20588030df039",
     "1.6.1": "43c622d846b749dc57b901c058dd60519914f1f5",
-    "2.0": "69d3ba6b2cb650ce005ae9ef781dc00e56f368af"
+    "2.0": "69d3ba6b2cb650ce005ae9ef781dc00e56f368af",
+    "2.0.1": "ee910eceac0db57730354049ad5e207f43cf562e"
   },
   "notes": {
     "1.6.1": [
@@ -88,6 +89,10 @@
     "2.0.1": [
       "Corrects incomplete mirror links: summaries, media-first stories and uncertain copies now open their publisher; verified reusable article bodies keep their text, headings, credits and permitted photos. Existing reader URLs remain previews when needed.",
       "Fixes namespaced author metadata, misleading CMS credits, multilingual excerpt/media labels and source routing across the wall, Light and reading rooms."
+    ],
+    "2.0.2": [
+      "Restores the full publisher-supplied RSS reading experience. Complete-looking feed bodies and verified full texts open locally; source-first stories retain a visible feed preview, with an honest completeness label and an always-available publisher link.",
+      "Restores multiple opt-in publisher feed images without automatic remote loads. Keeps source-specific reuse restrictions, exact article/Light/Reading Room routes, prior credits and frozen Classic. Fixes false truncation on unrelated newsletter links and recognizes the legitimate HTTPS RSS namespace."
     ]
   }
 }

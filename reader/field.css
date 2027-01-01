@@ -562,3 +562,9 @@ html[data-mast]:is([data-reader-skin=night],[data-reader-skin=dark]) #toolbarCon
 #fieldBody .folio-tools :is(button,a){padding:8px 10px;background:var(--f-deep);border:1px solid var(--f-line);color:var(--f-on);border-radius:5px;cursor:pointer;font:700 13px/1.25 system-ui}
 #fieldBody .folio-tools :is(button,a):hover{background:var(--f-accent);color:var(--f-surface)}
 #fieldBody .folio-tools+p:empty{display:none}
+
+/* The compact second destination is visible even when the title goes to source. */
+#feedGrid .folio-preview{white-space:nowrap}
+@media(max-width:480px){#feedGrid .story-actions .folio-copy{display:none!important}#feedGrid .story-actions .folio-preview{font-size:12px;padding-inline:3px}}
+
+#feedGrid .story-card[data-local-reader=yes] .copy-original{display:none!important}

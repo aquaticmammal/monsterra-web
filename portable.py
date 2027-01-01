@@ -40,9 +40,9 @@ def headline(row, hosts, routes=None):
     path=h(ref(sha256(url.encode()).hexdigest()[:24],url))
     preview=path
     proof=(routes or {}).get(url,{})
-    if proof.get('mode')!='full':
+    if proof.get('mode') not in ('full','feed'):
         path=h(url)
-        label='Read text without photos' if proof.get('textHtml') else 'Preview'
+        label='Preview in Monsterra' if proof.get('previewHtml') else 'Preview'
         option+=' <a href="'+preview+'">'+label+'</a>'
     language = pub.get('language','en')
     if language.split('-')[0] != 'en':

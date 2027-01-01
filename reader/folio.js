@@ -68,7 +68,7 @@
   let readable=new Set(),textOnly=new Set();
   try{
    const res=await fetch('/field/readable.json',{credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
-   if(res.ok){const data=await res.json();if(Array.isArray(data.full))readable=new Set(data.full.filter(k=>typeof k==='string'));if(Array.isArray(data.textOnly))textOnly=new Set(data.textOnly.filter(k=>typeof k==='string'))}
+   if(res.ok){const data=await res.json();if(Array.isArray(data.local||data.full))readable=new Set((data.local||data.full).filter(k=>typeof k==='string'));if(Array.isArray(data.textOnly))textOnly=new Set(data.textOnly.filter(k=>typeof k==='string'))}
   }catch{} // Old edition, offline or failed sidecar: visiting the original still works.
   const verified=new Set();
   await Promise.all(r.items.map(async a=>{if(await matches(a.u,a.k,allowed))verified.add(a)}));
@@ -76,7 +76,7 @@
    list.replaceChildren();count.textContent=r.items.length+(r.items.length===1?' story':' stories');bar.hidden=!r.items.length;
    r.items.forEach((a,i)=>{
     const li=node('li',''),ok=verified.has(a),item=ok?anchor('',readable.has(a.k)?Folio.link(a.k,a.u):a.u):node('div','');
-    const line=node('span',a.t);line.dir='auto';item.append(node('small',ok?new URL(a.u).hostname:'Publisher unavailable'),line);li.append(item);if(ok&&!readable.has(a.k))li.append(anchor(textOnly.has(a.k)?'Read publisher text without photos':'Publisher preview',Folio.link(a.k,a.u)));
+    const line=node('span',a.t);line.dir='auto';item.append(node('small',ok?new URL(a.u).hostname:'Publisher unavailable'),line);li.append(item);if(ok)li.append(anchor(readable.has(a.k)?'Original at publisher':'Preview in Monsterra',readable.has(a.k)?a.u:Folio.link(a.k,a.u)));
     if(!shared){
      const move=direction=>{r.items.splice(i,1);if(direction!==0)r.items.splice(i+direction,0,a);remember();draw();list.children[Math.min(i+direction,r.items.length-1)]?.querySelector('button:not(:disabled)')?.focus()};
      const up=action('↑',()=>move(-1)),down=action('↓',()=>move(1));up.disabled=!i;down.disabled=i===r.items.length-1;up.setAttribute('aria-label','Move story up');down.setAttribute('aria-label','Move story down');

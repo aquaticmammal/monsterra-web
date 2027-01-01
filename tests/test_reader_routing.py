@@ -121,4 +121,67 @@ class Route(unittest.TestCase):
     _,m=get(item('<p>Complete story.</p>',url='https://venezuelanalysis.com/news/story/',by='ricardo'),pub)
     self.assertNotIn('by',m)
     self.assertNotIn('by',md.head_fields(b'<head><meta name="author" content="ricardo"></head>','T',pub))
+class PreserveFeed(unittest.TestCase):
+ def shown(self,raw,v=PUB,cover=''):
+    row,m=get(raw,v);from reader_policy import display_feed
+    p=validated(m['reader'],row[1],row[0],v,m.get('by'),cover)
+    return display_feed(p,m.get('feed'),row[1],v,cover,None,m.get('first',''))
+ def test_complete_looking_encoded_body_without_full_proof(self):
+    text=''.join('<p>Publisher provided paragraph number '+str(i)+' with enough actual words to make a proper news field.</p>' for i in range(7))
+    d=self.shown(item(text,mark=False,lic=''))
+    self.assertEqual(d['mode'],'feed');self.assertEqual(d['feedStatus'],'publisher-feed')
+    self.assertEqual(d['html'].count('<p'),7);self.assertIn('paragraph number 6',d['html'])
+ def test_long_rss_description_can_be_feed_body(self):
+    text=''.join('<p>A substantial signed news paragraph from the publisher description field with meaningful context.</p>' for _ in range(12))
+    d=self.shown(item(text,kind='description',mark=False,lic=''))
+    self.assertEqual(d['mode'],'feed');self.assertEqual(d['html'].count('<p'),12)
+ def test_short_excerpt_remains_visible_at_local_preview(self):
+    d=self.shown(item('<p>Actual publisher intro, but short.</p>',kind='description',mark=False,lic=''))
+    self.assertEqual(d['mode'],'source');self.assertIn('Actual publisher intro',d['previewHtml'])
+ def test_media_first_still_has_supplied_preview(self):
+    long=''.join('<p>Actual transcript with many distinct words supplied by the publisher in each paragraph.</p>' for _ in range(15))
+    d=self.shown(item(long,url='https://example.org/video/interview',mark=False,lic=''))
+    self.assertEqual(d['mode'],'video');self.assertIn('Actual transcript',d['previewHtml']);self.assertNotIn('<iframe',d['previewHtml'])
+ def test_truncated_body_cannot_be_called_complete(self):
+    long='<p>Actual material in an excerpt. </p>'*50+'<p>Read more.</p>'
+    d=self.shown(item(long,mark=False,lic=''))
+    self.assertEqual(d['mode'],'source');self.assertIn('Actual material',d['previewHtml'])
+ def test_known_tracker_condition_keeps_excerpt_only(self):
+    v=collect.sources['propublica-2c3f9057'];url='https://www.propublica.org/article/example'
+    d=self.shown(item('<p>Long article under source reprint restrictions.</p>'*50,url=url,summary='A real public RSS summary of this article. It explains the context and source of the report, the important details and the exact action described by the publisher in the feed available to readers today.',mark=False,lic=''),v)
+    self.assertEqual(d['mode'],'source');self.assertIn('real public RSS summary',d['previewHtml']);self.assertIn('readers today',d['previewHtml']);self.assertNotIn('Long article',d['previewHtml'])
+ def test_supplementary_enclosure_not_automatic_audio_routing(self):
+    long='<p>Substantive publisher text with explanatory detail and a sample attachment, not a program.</p>'*14
+    d=self.shown(item(long,mark=False,lic='',extra='<enclosure type="audio/mpeg" url="https://example.org/sample.mp3"/>'))
+    self.assertEqual(d['mode'],'feed')
+ def test_opt_in_multiple_feed_images_and_caption(self):
+    long='<p>Substantive publisher supplied story paragraph with further words and a genuine news report.</p>'*12
+    raw=item(long+photo('/example1.jpg',False)+photo('/example2.jpg',False),mark=False,lic='')
+    d=self.shown(raw,cover='https://example.org/example1.jpg')
+    self.assertEqual(d['mode'],'feed');self.assertEqual(d['photos'],2);self.assertIn('Lia Reed',d['html'])
+    self.assertNotIn(' src=',d['html']);self.assertNotIn('srcset=',d['html'])
+ def test_verified_text_without_photo_is_local(self):
+    d=self.shown(item('<p>Full publisher prose remains.</p>'+photo('/unknown.jpg',False)))
+    self.assertEqual(d['mode'],'feed');self.assertEqual(d['feedStatus'],'verified-text');self.assertIn('Full publisher prose',d['html'])
+ def test_legacy_feed_text_restored(self):
+    from reader_policy import display_feed
+    d=display_feed({'mode':'source','why':'unknown'},None,U,PUB,legacy=['Publisher retained text fragment with enough wording to form a complete paragraph.']*12)
+    self.assertEqual(d['mode'],'feed');self.assertIn('Publisher retained text',d['html'])
+ def test_exact_https_content_namespace_preserves_real_publisher_body(self):
+    text='<p>Actual article paragraph, supplied with all other text.</p>'*12
+    raw=item(text,mark=False,lic='').replace(b'http://purl.org/rss/1.0/modules/content/',b'https://purl.org/rss/1.0/modules/content/')
+    d=self.shown(raw)
+    self.assertEqual(d['mode'],'feed');self.assertEqual(d['html'].count('<p'),12)
+ def test_syndication_footer_and_photo_credit_are_not_reuse_bans(self):
+    text='<p>Actual article paragraph, supplied with all other text and no claim of reuse.</p>'*12
+    raw=item(text+'<p>Photo courtesy of the publisher.</p><p>This post first appeared on the publisher.</p>',mark=False,lic='',summary='Short summary of this news.')
+    self.assertEqual(self.shown(raw)['mode'],'feed')
+    banned=item(text+'<p>This article may not be republished.</p>',mark=False,lic='',summary='Short summary of this news.')
+    d=self.shown(banned);self.assertEqual(d['mode'],'source');self.assertNotIn('Actual article paragraph',d['previewHtml'])
+ def test_newsletter_other_article_cta_is_not_truncated_copy(self):
+    text='<p>Actual article paragraph, given in full as feed material with additional detail.</p>'*14
+    raw=item(text+'<p><a href="https://example.org/another">Read more</a></p>',mark=False,lic='')
+    self.assertEqual(self.shown(raw)['mode'],'feed')
+    raw=item(text+'<p><a href="https://example.org/notes?utm_source=rss">Read more</a></p>',mark=False,lic='')
+    self.assertEqual(self.shown(raw)['mode'],'source')
 if __name__=='__main__':unittest.main()

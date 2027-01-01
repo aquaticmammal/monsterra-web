@@ -59,10 +59,11 @@ def make(package,pubs,info,bodies=None):
         return m if isinstance(m,dict) and m.get('mode') in ACTIONS else {'mode':media_mode(r[2],r[1],pubs[r[0]]) or 'source','why':'unknown'}
     def primary(k):
         u=items[k][0][2]
-        return ref(k,u) if proof(k)['mode']=='full' else u
+        return ref(k,u) if proof(k)['mode'] in ('full','feed') else u
     def link(k):
         a=items[k][0]
-        return f'<li><a href="{h(primary(k))}"><small>{h(pubs[a[0]]["name"])} Â· {stamp(a[3])}</small><span dir="auto">{h(a[1])}</span></a></li>'
+        preview=(f'<a class="secondary-preview" href="{h(ref(k,a[2]))}">Preview in Monsterra</a>' if proof(k).get('previewHtml') else '')
+        return f'<li><a href="{h(primary(k))}"><small>{h(pubs[a[0]]["name"])} · {stamp(a[3])}</small><span dir="auto">{h(a[1])}</span></a>{preview}</li>'
     def related(keys,heading):
         return f'<section id="more"><h2>{heading}</h2><ol>{"".join(link(k) for k in keys)}</ol></section>'
     fronts={}
@@ -93,19 +94,26 @@ def make(package,pubs,info,bodies=None):
         sub=related(nearby,'Compare coverage') if nearby else related(more[:3],'Also on this desk')
         dest=proof(k);mode=dest['mode'];full=mode=='full'
         original=f'<a id="original" class="primary" target="_blank" rel="noopener noreferrer" href="{h(url)}">{ACTIONS[mode]} &#8599;</a>'
+        action=f'<div class="actions">{original}</div>'
         if full:
             license_link=f'<a href="{h(dest["license"])}" rel="noopener noreferrer">Publisher license</a>'
-            note=f'<small>Full publisher text. Reader formatting. {license_link}.</small>'
-            maincopy=note+'<div class="prose" dir="auto">'+dest['html']+'</div><div class="actions">'+original+'</div>'
+            note=f'<small class="reader-status">Full publisher text. Reader formatting. {license_link}.</small>'
+            maincopy=note+action+'<div class="prose" dir="auto">'+dest['html']+'</div>'
+        elif mode=='feed':
+            if dest.get('feedStatus')=='verified-text':
+                note='<small class="reader-status">Full publisher text; illustrations and their credits are on the original. <a href="'+h(dest['license'])+'" rel="noopener noreferrer">Publisher license</a>.</small>'
+            else:
+                note='<small class="reader-status">Publisher feed text; completeness not verified against the original. Read the article as supplied in the feed.</small>'
+            maincopy=note+action+'<div class="prose" dir="auto">'+dest['html']+'</div>'
         else:
-            names={'video':'Video or broadcast','audio':'Audio program','gallery':'Photo story','live':'Live coverage','source':'Publisher preview'}
-            note='<small>Illustrated original · publisher text also available below.</small>' if dest.get('textHtml') else f'<small>{names[mode]} · not a full local article.</small>'
-            maincopy=note+f'<div class="actions">{original}</div>'+('<blockquote dir="auto">'+h(copy)+'</blockquote>' if copy else '')
-            if dest.get('textHtml'):
-                maincopy+=('<details class="text-only"><summary>Read the publisher’s text here, without photos</summary>'
-                           '<p>Photographs and their captions are on the original. The publisher’s full article text follows in reader formatting. '
-                           '<a href="'+h(dest['license'])+'" rel="noopener noreferrer">Publisher license</a>.</p>'
-                           '<div class="prose" dir="auto">'+dest['textHtml']+'</div></details>')
+            names={'video':'Video or broadcast','audio':'Audio program','gallery':'Photo story','live':'Live coverage','source':'Publisher feed excerpt'}
+            if mode=='source' and dest.get('feedStatus') in ('preview-unverified','publisher-feed'):names['source']='Publisher feed preview; completeness not verified'
+            note=f'<small class="reader-status">{names[mode]} · open the original for the complete publication.</small>'
+            maincopy=note+action
+            if dest.get('previewHtml'):
+                maincopy+='<div class="prose" dir="auto">'+dest['previewHtml']+'</div>'
+            elif copy:maincopy+='<blockquote dir="auto">'+h(copy)+'</blockquote>'
+            else:maincopy+='<small>No article text was supplied in this edition.</small>'
         content=mast(desk,labels[desk],nxt)+f'''<main data-key="{k}" data-pub="{h(pub)}" data-read-mode="{h(mode)}">
 <article><div class="by"><b><a href="{h(url)}" target="_blank" rel="noopener noreferrer">{h(pub)} â†—</a></b>{by}</div><small>{stamp(n)}</small>
 <h1 dir="auto">{h(title)}</h1>{maincopy}

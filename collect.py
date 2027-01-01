@@ -390,7 +390,11 @@ def collect_feeds(metadata=None):
             else:
                 metrics['http_success']+=1
                 metrics['received_body_bytes']+=len(raw)
-                # The bytes are cached for every alias/desk: no second fetch.
+                # Normally one byte packet is shared by all aliases. teleSUR
+                # intermittently returns an invalid XML response and a valid
+                # one immediately after. Permit exactly one fresh same-URL
+                # retry; never repair unsafe XML or bypass the parser guard.
+                retried=False
                 for sid in sids:
                     try:
                         rows=list(extract(raw,sources[sid],metadata))
@@ -398,6 +402,17 @@ def collect_feeds(metadata=None):
                         result[sid]=rows
                         print(sid,len(rows),stamp(max(i[2] for i in rows))[:10],flush=True)
                     except Exception as e:
+                        if (sid=='telesur-english-ce590f08' and not retried and time.monotonic()+18<deadline
+                            and failure_label(e) in ('ParseError','unsupported XML')):
+                            retried=True
+                            try:
+                                time.sleep(.5);raw=fetch(url,allowed_endpoints=allow)
+                                metrics['received_body_bytes']+=len(raw)
+                                rows=list(extract(raw,sources[sid],metadata));require(rows,'no usable links')
+                                result[sid]=rows
+                                print(sid,len(rows),'verified retry',stamp(max(i[2] for i in rows))[:10],flush=True)
+                                continue
+                            except Exception as second:e=second
                         print(sid,'failed:',failure_label(e),flush=True)
                         result[sid]=None
                 if any(result.get(sid) for sid in sids):metrics['parsed_endpoints']+=1

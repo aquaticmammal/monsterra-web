@@ -15,7 +15,7 @@ class Links(HTMLParser):
         self.links=[]
         self.media=[]
         self.counts=Counter()
-        self.article_modes=[];self.originals=[];self.text_only=0
+        self.article_modes=[];self.originals=[];self.text_only=0;self.prose=0
 
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
@@ -28,6 +28,7 @@ class Links(HTMLParser):
         if tag=='main' and 'data-read-mode' in a:self.article_modes.append(a['data-read-mode'])
         if tag=='a' and a.get('id')=='original':self.originals.append(a.get('href'))
         if tag=='details' and a.get('class')=='text-only':self.text_only+=1
+        if tag=='div' and a.get('class')=='prose':self.prose+=1
 
 def check(base,reader_root=None):
     root=Path(base)
@@ -50,12 +51,12 @@ def check(base,reader_root=None):
     pocket=dict(read(catalog['pocket']))
     entries=set()
     articles={}
-    full=set();text_only=set()
+    full=set();feed=set();local=set();text_only=set();preview=set()
     if reader_root:
         proof=json.loads((reader_root/'field/readable.json').read_bytes())
         assert proof['checked']==publication['checked']
-        full=set(proof['full']);text_only=set(proof['textOnly'])
-        assert not full & text_only
+        full=set(proof['full']);feed=set(proof['feed']);local=set(proof['local']);text_only=set(proof['textOnly']);preview=set(proof['preview'])
+        assert not full & feed and local==full|feed and text_only<=feed and not preview & local
     coverage=Counter()
     photos=Counter()
     for item in catalog['desks']:
@@ -80,12 +81,12 @@ def check(base,reader_root=None):
                 row=original['stories'][key]
                 assert hashlib.sha256(row[2].encode()).hexdigest()[:24]==key
                 articles[key]=row[2]
-                route='/read/'+key+'/#'+quote(row[2],safe='') if reader_root and key in full else row[2]
+                route='/read/'+key+'/#'+quote(row[2],safe='') if reader_root and key in local else row[2]
                 coverage[route]+=1
                 if len(row)>4 and row[4]:photos[row[4]]+=1
     bodies=0
     if root==reader_root:
-        assert (full|text_only)<=articles.keys()
+        assert (local|preview)<=articles.keys()
         # Every exact article URL remains a useful local preview after the
         # primary headline moves to its publisher. Do not confuse a valid
         # direct link with an absent local preview or missing edition entry.
@@ -96,10 +97,11 @@ def check(base,reader_root=None):
             assert len(parsed.article_modes)==1
             mode=parsed.article_modes[0]
             assert (mode=='full')==(key in full)
-            assert parsed.text_only==int(key in text_only)
+            assert (mode=='feed')==(key in feed)
+            assert parsed.prose==int(key in local or key in preview)
             assert parsed.originals==[original]
             bodies+=int('class="prose"' in article)
-        print(f'{bodies}/{len(articles)} story pages include verified publisher text.')
+        print(f'{len(local)}/{len(articles)} local body readers, including {len(full)} verified full and {len(text_only)} verified text-only; {len(preview)} source-first pages retain a visible feed preview.')
     found=Counter()
     pages=0
     for mode in ('light','text','offline','topics'):

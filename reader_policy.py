@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 
 ATOM='{http://www.w3.org/2005/Atom}'
 ENC='{http://purl.org/rss/1.0/modules/content/}encoded'
+ENC_HTTPS='{https://purl.org/rss/1.0/modules/content/}encoded'
 MRSS='{http://search.yahoo.com/mrss/}'
 CC='{http://backend.userland.com/creativeCommonsRssModule}license'
 CC2='{http://creativecommons.org/ns#}license'
@@ -54,7 +55,7 @@ def observe(item):
     body=[]; rights=''; evidence=set(); attachments=[]
     for el in list(item):
         tag=el.tag;typ=(el.get('type') or '').split(';')[0].lower()
-        if rss and tag==ENC and not el.get('src'):body.append(('rss:encoded',elem_text(el)))
+        if rss and tag in (ENC,ENC_HTTPS) and not el.get('src'):body.append(('rss:encoded',elem_text(el)))
         elif atom and tag==ATOM+'content' and not el.get('src') and typ in ('','text','html','xhtml','text/html','application/xhtml+xml'):
             body.append(('atom:content',elem_text(el)))
         elif (rss and tag in ('description','{http://purl.org/rss/1.0/}description')) or (atom and tag==ATOM+'summary'):
@@ -86,7 +87,7 @@ def feed_author(item):
     if item.tag==ATOM+'entry':
         return ' / '.join(dict.fromkeys(WORDS(a.findtext(ATOM+'name')) for a in item.findall(ATOM+'author') if WORDS(a.findtext(ATOM+'name'))))
     if item.tag in ('item',RSS1+'item'):
-        for tag in (DC+'creator','{http://purl.org/dc/terms/}creator','creator','author',RSS1+'author'):
+        for tag in (DC+'creator','{https://purl.org/dc/elements/1.1/}creator','{http://purl.org/dc/terms/}creator','{https://purl.org/dc/terms/}creator','creator','author',RSS1+'author'):
             found=[WORDS(elem_text(a)) for a in item.findall(tag) if WORDS(elem_text(a))]
             if found:return ' / '.join(dict.fromkeys(found))
     return ''
@@ -332,7 +333,7 @@ def serialize(root,base,pub):
 
 
 MODES={'full','source','gallery','video','audio','live'}
-ACTIONS={'source':'Read original','video':'Watch at source','audio':'Listen at source','gallery':'View photos at source','live':'Follow live at source','full':'Read original'}
+ACTIONS={'source':'Read original','video':'Watch at source','audio':'Listen at source','gallery':'View photos at source','live':'Follow live at source','full':'Read original','feed':'Read original'}
 def checked_doc(doc,base,pub):
     """Validate the private sidecar on build too. No raw strings become elements."""
     from collect import usable_photo_reference
@@ -396,3 +397,58 @@ def validated(proof,url,title,pub,by,cover=''):
         except (ValueError,TypeError,IndexError,RecursionError):return baseline
         return {'mode':'full','why':'publisher-body','html':markup,'hosts':sorted(hosts),'photos':count,'license':license_url(proof.get('license'))}
     return {'mode':baseline['mode'] if mode=='source' else mode,'why':str(proof.get('why','unknown'))[:65]}
+
+
+def display_feed(verified,feed,url,pub,cover='',legacy=None,excerpt=''):
+    """Keep a feed reading surface even when complete-page proof is absent.
+
+    A separate mode makes no claim of exact/full webpage equivalence. This
+    preserves the previous RSS reader's usable feed text and does not scrape.
+    The source route stays primary for genuine previews or media-first items.
+    """
+    from collect import usable_photo_reference
+    if verified['mode']=='full':return verified
+    if verified.get('textHtml'):
+        return {**verified,'mode':'feed','feedStatus':'verified-text','html':verified['textHtml'],
+                'hosts':[],'photos':0}
+    if not isinstance(feed,dict) or feed.get('v')!=1:
+        if isinstance(legacy,list) and legacy:
+            feed={'v':1,'paragraphs':legacy,'local':len(legacy)>=3 and sum(len(str(x).split()) for x in legacy)>=120,
+                  'status':'publisher-feed','why':'legacy-feed-body','restricted':False}
+        elif excerpt:
+            feed={'v':1,'paragraphs':[excerpt],'local':False,'status':'excerpt','why':'publisher-feed-excerpt','restricted':False}
+        else:return verified
+    lines=feed.get('paragraphs')
+    if not isinstance(lines,list) or not lines or len(lines)>3000 or any(not isinstance(x,str) or not x.strip() for x in lines) or sum(map(len,lines))>180000:
+        return verified
+    local=bool(feed.get('local')) and not feed.get('restricted') and (verified['mode']=='source' or (verified['mode'] in ('video','audio') and feed.get('attachmentOnly') is True and not media_mode(url,'',pub)))
+    html=''.join('<p dir="auto">'+escape(x)+'</p>' for x in lines);hosts=set();count=0;structured=set()
+    if feed.get('doc') and not feed.get('restricted'):
+        try:
+            rich,hh,cc=checked_doc(feed['doc'],url,pub)
+            if rich.strip() and cc==feed.get('photos'):
+                html=rich;hosts.update(hh);count=cc;structured={n[1] for n in walk_doc(feed['doc']) if n[0]=='photo'}
+        except (ValueError,TypeError,IndexError,RecursionError):pass
+    # Existing card image is an opt-in publisher reference, not an image copy.
+    # Preserve in the feed viewer along with additional safe feed figures.
+    from reader_metadata import FEED_RESTRICTED,MEDIA_RESTRICTED
+    if not feed.get('restricted') and urlsplit(url).hostname not in FEED_RESTRICTED|MEDIA_RESTRICTED:
+        candidates=feed.get('feedPhotos',[])
+        if not isinstance(candidates,list):candidates=[]
+        pics=[]
+        for item in candidates[:24]+([[cover,'','', '', '']] if cover else []):
+            if not isinstance(item,list) or len(item)!=5 or not all(isinstance(x,str) for x in item):continue
+            u,alt,cap,credit,lic=item
+            if not u or u in structured or TRACK.search(u) or not usable_photo_reference(u,pub):continue
+            structured.add(u);hosts.add(urlsplit(u).hostname);count+=1
+            attrs=' data-photo="'+escape(u,quote=True)+'" alt="'+escape(alt,quote=True)+'"'
+            description=' · '.join(dict.fromkeys(x for x in (cap,credit) if x))
+            credit_html=escape(description) if description else 'Publisher-supplied image reference; credit at source.'
+            if license_url(lic):credit_html+=' · <a href="'+escape(license_url(lic),quote=True)+'" rel="noopener noreferrer">Image license</a>'
+            pics.append('<figure class="reader-photo"><button type="button" hidden class="show-inline-photo" aria-expanded="false">Show photo '+str(count)+'</button><img hidden'+attrs+' referrerpolicy="no-referrer" decoding="async"><figcaption>'+credit_html+'</figcaption></figure>')
+        if pics:html+='<section class="feed-pictures" aria-label="Publisher feed pictures"><h2>Publisher feed pictures</h2>'+''.join(pics)+'</section>'
+    result={**verified,'mode':'feed' if local else verified['mode'],'why':feed.get('why','publisher-feed-excerpt'),
+            'feedStatus':'publisher-feed' if local else ('media-feed' if verified['mode'] in ('video','audio','live','gallery') else feed.get('status','excerpt')),
+            'hosts':sorted(hosts),'photos':count}
+    result['html' if local else 'previewHtml']=html
+    return result

@@ -67,3 +67,5 @@ figure.reader-photo{display:block;margin:1.1rem 0}
 .prose table{display:block;max-width:100%;overflow:auto}
 
 .text-only{margin:1.2rem 0}.text-only summary{color:var(--red);cursor:pointer;font-weight:700}
+
+.reader-status{display:block;font-weight:650;color:var(--ink)}.secondary-preview{font-size:14px}.feed-pictures{margin-top:1.5em}
