@@ -25,7 +25,7 @@ class Links(HTMLParser):
         if 'data-photo' in a:self.media.append(a['data-photo'])
         if tag=='a' and a.get('class')=='headline':self.headlines.append(a['href'])
 
-def check(base):
+def check(base,reader_root=None):
     root=Path(base)
     def read(meta):
         p=(root/'offline'/meta['path']).resolve()
@@ -68,15 +68,15 @@ def check(base):
             for key in lane:
                 row=original['stories'][key]
                 assert hashlib.sha256(row[2].encode()).hexdigest()[:24]==key
-                coverage['/read/'+key+'/']+=1
+                coverage['/read/'+key+'/' if reader_root else row[2]]+=1
                 if len(row)>4 and row[4]:photos[row[4]]+=1
     bodies=0
-    for route in coverage:
+    for route in (coverage if root==reader_root else ()):
         article=(root/route[1:]/'index.html').read_text('utf8')
         parsed=Links();parsed.feed(article)
         assert not parsed.counts['iframe'] and parsed.counts['article']==1
         bodies+=int('class="prose"' in article)
-    print(f'{bodies}/{len(coverage)} story pages include publisher feed text (length varies).')
+    if root==reader_root:print(f'{bodies}/{len(coverage)} story pages include publisher feed text (length varies).')
     found=Counter()
     pages=0
     for mode in ('light','text','offline','topics'):
@@ -92,7 +92,7 @@ def check(base):
                 if url.scheme=='data':continue
                 assert url.scheme=='https',link
                 if url.hostname!='test.invalid':continue
-                target=root/url.path[1:]
+                target=(reader_root if reader_root and link.startswith('/read/') else root)/url.path[1:]
                 if target.is_dir():target=target/'index.html'
                 assert target.is_file(),(file,link)
     assert found==coverage
@@ -101,11 +101,11 @@ def check(base):
     print(f'{pages} documents, {sum(found.values())} lane entries, {len(entries)} distinct originals, {len(meta)} desks, 14 verified thumbnails. All internal links resolve.')
 if __name__=='__main__':
     root=Path(sys.argv[1] if len(sys.argv)>1 else 'dist')
-    check(root)
+    check(root,root)
     classic=root/'classic';frozen=root/'classic-archive'
     if classic.is_dir() or frozen.is_dir():
         assert classic.is_dir() and frozen.is_dir()
-        check(classic);check(frozen)
+        check(classic,root);check(frozen)
         original=json.loads((Path(__file__).resolve().parents[1]/'classic-baseline-sha256.json').read_bytes())
         actual={p.relative_to(frozen).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in frozen.rglob('*') if p.is_file()}
         assert actual==original
