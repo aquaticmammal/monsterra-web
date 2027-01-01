@@ -318,7 +318,7 @@ def text_pages(package,bodies=None,info=None):
             if data:
                 keys = {k for lane in data['lanes'] for k in lane}
                 count = f'{len(keys)} headlines'
-                if rows:
+                if any(k in rows and rows[k][8] for k in keys):
                     count += f' · {sum(bool(rows[k][8]) for k in keys)} with text'
                 count += ' · ' if info.get('freshness') in ('retained','mixed') or info['state']=='delayed' else ''
             body.append('<li>' + anchor(local_link(index, desk_file(info['id'])), info['label'])
