@@ -254,6 +254,7 @@ const fieldReader=(()=>{
  const baseline=new Map(), seen=new Set(), toneCache=new Map(), openedHere=new Map();
  function storyLink(r,label=r.t){
   const a=ext(label,r.u);
+  if(label===r.t&&/^[0-9a-f]{24}$/.test(r.key)&&r.local&&typeof Folio!=='undefined')a.href=Folio.link(r.key,r.u);
   function mark(e){
    if(e.defaultPrevented||!state.imageAssist||(e.type==='auxclick'&&e.button!==1))return;
    markStoryOpened(r.u);openedHere.set(r.u,r);

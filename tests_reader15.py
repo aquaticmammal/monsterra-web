@@ -25,6 +25,43 @@ class Reader15(unittest.TestCase):
   self.assertEqual(len(check(page)['lines']),3)
   self.assertIsNone(check('<meta name="robots" content="noarchive">'+page))
   self.assertIsNone(check(page.replace('Good news','Log in to read')))
+ def test_archive_identity(self):
+  from wayback import capture
+  url='https://example.org/story'
+  row=dict(available=True,status='200',timestamp='20270101000000',url='http://web.archive.org/web/20270101000000/'+url)
+  data={'archived_snapshots':{'closest':row}}
+  self.assertTrue(capture(data,url,1798761600))
+  self.assertFalse(capture(data,url+'2',1798761600))
+  self.assertFalse(capture(data,url,1798761600+20*86400))
+  row['status']='403';self.assertFalse(capture(data,url,1798761600))
+ def test_cache_and_restrictions(self):
+  import article_text as a
+  from unittest.mock import patch
+  import time
+  sid='middle-east-eye-48194092';url='https://www.middleeasteye.net/news/story';title='A test story'
+  row=(sid,title,url);lines=['This is paragraph '+str(x)+' with reporting.'*25 for x in range(4)]
+  doc=dict(lines=lines,at=int(time.time()),heads=[],author='J. Smith')
+  def run(rules):
+   with patch.object(a,'metadata_prefix',return_value=(200,rules,True)) as get:
+    out=a.gather([row],cache={a.identity(*row):doc})
+    self.assertEqual(get.call_count,1)
+    return out
+  self.assertIn(url,run(b'User-agent: *\nAllow: /'))
+  self.assertFalse(run(b'User-agent: *\nDisallow: /news'))
+  self.assertNotEqual(a.identity(*row),a.identity(sid,title+' edited',url))
+  self.assertFalse(a.safe_text(dict(doc,lines=lines+['<script>alert(1)</script>'])))
+  self.assertFalse(a.safe_text(dict(doc,lines=lines+['Continue reading'])))
+  self.assertFalse(a.safe_text(dict(doc,lines=lines+['Already a subscriber?'])))
+ def test_paper_reader(self):
+  import article_text as a
+  sid='middle-east-eye-48194092';url='https://www.middleeasteye.net/news/story'
+  end='The final sentence ends here.'
+  doc=dict(lines=['Text and detail. '*40,'Subheading','Details. '*40,end],at=1,heads=['Subheading'],author='Ada')
+  v=a.present({},dict(pageText=doc),url,sid,'The title')
+  self.assertIn('<h2 dir="auto">Subheading</h2>',v['html'])
+  self.assertTrue(v['html'].endswith(end+'</p>'))
+  self.assertFalse(a.present({},dict(pageText=doc),'https://unknown.invalid/no',sid,'The title'))
+
  def test_clean(self):
   self.assertEqual(md.author('wire@bad.example'),'')
   self.assertEqual(md.author('bot@example.org (Jane Doe)'),'Jane Doe')

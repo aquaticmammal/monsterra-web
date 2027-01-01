@@ -73,6 +73,7 @@ def identity(sid,title,url):
 
 def safe_text(doc):
     if not isinstance(doc,dict):return False
+    if doc.get('snapshot') and (type(doc.get('captured')) is not int or not isinstance(doc.get('snapshot'),str) or not 0<doc['captured']<=int(time.time())):return False
     lines=doc.get('lines')
     if not isinstance(lines,list) or not 3<=len(lines)<=750 or not all(isinstance(t,str) and t.strip() for t in lines):return False
     text=' '.join(lines)
@@ -97,7 +98,7 @@ def prior_cache():
     return result
 
 def gather(rows,limit=2000,seconds=240,cache=None):
-    groups=defaultdict(list);counts=Counter();out={};cache=cache or {};now=int(time.time())
+    outages=[];groups=defaultdict(list);counts=Counter();out={};cache=cache or {};now=int(time.time())
     for sid,title,url in rows:
         if eligible(sid,url,title):groups[https_host(url)].append((sid,title,url))
     deadline=time.monotonic()+seconds
@@ -123,8 +124,9 @@ def gather(rows,limit=2000,seconds=240,cache=None):
                 time.sleep(max(1,wait))
                 try:code,data,done=metadata_prefix(url,1500000,False,article=True)
                 except (OSError,ValueError,TimeoutError):
-                    counts['transport']+=1;continue
+                    counts['transport']+=1;outages.append((url,title));continue
                 counts[code]+=1
+                if code in (500,502,504):outages.append((url,title))
                 if code in (401,403,429,503):break
                 if code!=200 or not done:continue
                 try:
@@ -133,6 +135,8 @@ def gather(rows,limit=2000,seconds=240,cache=None):
                 except (RecursionError,ValueError,AssertionError):continue
         except Exception as e:counts[type(e).__name__]+=1
     with futures.ThreadPoolExecutor(12) as ex:list(ex.map(per_host,groups.items()))
+    from wayback import recover
+    recover(outages,out)
     common=Counter((https_host(u),t) for u,d in out.items() for t in set(d['lines']))
     for u,d in list(out.items()):
         # Repeated peripheral material is normally a widget. Preserve repeated
@@ -179,5 +183,11 @@ def present(proof,m,url,sid,title):
     preview=proof.get('previewHtml','')
     if '<section class="feed-pictures"' in preview:
         markup.append(preview[preview.index('<section class="feed-pictures"'):])
-    return dict(mode='feed',why='article-page',feedStatus='article-page',license=license_url(m.get('articleLicense') or doc.get('license')),
+    snapshot=''
+    if doc.get('snapshot'):
+        from wayback import capture
+        parsed=capture({'archived_snapshots':{'closest':{'available':True,'url':doc['snapshot'],'status':'200','timestamp':time.strftime('%Y%m%d%H%M%S',time.gmtime(doc['captured']))}}},url,doc['at'])
+        if not parsed:return proof
+        snapshot=parsed[1]
+    return dict(mode='feed',snapshot=snapshot,why='article-page',feedStatus='article-page',license=license_url(m.get('articleLicense') or doc.get('license')),
         html=''.join(markup),hosts=proof.get('hosts',[]),photos=proof.get('photos',0),pageAt=doc['at'])

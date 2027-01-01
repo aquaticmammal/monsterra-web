@@ -23,7 +23,40 @@
   }catch{main.append(node('p','No verified publisher address was available for this link.'))}
   main.append(anchor('Return to the live wall →','/','return'))
  }
+function setupReading(){
+ const bar=one('header nav'),opts=bar.querySelector('.type'),menu=bar.querySelector('.explore');
+ if(!opts)return;
+ opts.hidden=false;
+ const pref='monsterra.paper.v1',html=document.documentElement;
+ let values={};
+ try{values=JSON.parse(localStorage.getItem(pref))||{}}catch{}
+ let size=[17,19,21,23,26,30,34].includes(values.size)?values.size:21;
+ const sizes=[17,19,21,23,26,30,34],toggles=['night','sans','focus'];
+ function render(save){
+  html.dataset.point=size;one('#size').textContent=size+' px';
+  one('#less').disabled=size===sizes[0];one('#larger').disabled=size===sizes.at(-1);
+  for(const k of toggles){
+   html.classList.toggle('paper-'+k,values[k]===true);
+   one('#'+k).setAttribute('aria-pressed',String(values[k]===true))
+  }
+  if(save)try{localStorage.setItem(pref,JSON.stringify({...values,size}))}catch{}
+ }
+ render(false);
+ for(const k of toggles)one('#'+k).onclick=()=>{values[k]=!values[k];render(true)};
+ one('#less').onclick=()=>{size=sizes[Math.max(0,sizes.indexOf(size)-1)];render(true)};
+ one('#larger').onclick=()=>{size=sizes[Math.min(sizes.length-1,sizes.indexOf(size)+1)];render(true)};
+ one('#reset').onclick=()=>{values={};size=21;render(true)};
+ for(const d of [opts,menu])d.ontoggle=()=>{if(d.open)(d===menu?opts:menu).open=false};
+ document.addEventListener('pointerdown',e=>{for(const d of [opts,menu])if(!d.contains(e.target))d.open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const d of [opts,menu])if(d.open){d.open=false;d.querySelector('summary').focus()}});
+ one('.jump').onclick=e=>{
+  e.preventDefault();opts.open=menu.open=false;
+  one('#more').focus({preventScroll:true});one('#more').scrollIntoView({block:'start'})
+ }
+}
+
  function article(main){
+  setupReading();
   const k=main.dataset.key,u=one('#original').getAttribute('href'),t=one('h1').textContent;
   for(const fig of main.querySelectorAll('.reader-photo')){
    const photo=fig.querySelector('.show-inline-photo'),img=fig.querySelector('img[data-photo]');

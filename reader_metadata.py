@@ -361,6 +361,10 @@ def build_files(package,pubs,root,*,bodies=None):
                 if proof.get('previewHtml'):m['hasPreview']=True
     bydesk,index,hist=make(package,pubs,metadata,prior)
     enc=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))
+    from hashlib import sha256
+    for row in index['rows']:
+        if (bodies or {}).get(row['u'],{}).get('mode') in ('feed','full'):
+            row.update(key=sha256(row['u'].encode()).hexdigest()[:24],local=True)
     out={'field/coverage.json':enc(index)}
     if bodies is not None:
         for i,chunk in enumerate(cache):

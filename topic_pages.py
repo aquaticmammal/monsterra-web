@@ -89,7 +89,9 @@ def generate(index, pubs, metadata, manifest):
                 lead=m.get('first','')
                 by=f'<span class="by">By {escape(credit)}</span>' if isinstance(credit,str) and credit else ''
                 desc=f'<p class="lead">{escape(lead)}</p>' if isinstance(lead,str) and lead else ''
-                headline=a(row['u'],row['t'],' rel="noreferrer" referrerpolicy="no-referrer" class="headline" dir="auto"')
+                from hashlib import sha256
+                from reading import ref
+                headline=a(ref(sha256(row['u'].encode()).hexdigest()[:24],row['u']) if m.get('readMode') in ('full','feed') else row['u'],row['t'],' rel="noreferrer" referrerpolicy="no-referrer" class="headline" dir="auto"')
                 body.append(f'<li>{headline}<div class="meta"><strong>{escape(pub["name"])}</strong>{by}{time(row["n"])}</div>{desc}</li>')
             turns=[]
             if n>1:turns.append(a(local(current,path(name,n-1)),'← Previous',' rel="prev"'))
